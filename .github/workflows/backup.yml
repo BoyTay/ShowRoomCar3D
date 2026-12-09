@@ -1,0 +1,60 @@
+# Daily encrypted logical backup of the demo database (NFR-08).
+# 19:43 UTC = 02:43 Vietnam time. Only the .gpg file ever leaves the runner.
+name: Backup
+
+on:
+  schedule:
+    - cron: "43 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # Installs the Supabase CLI at the exact version pinned in package.json.
+      - run: npm ci
+
+      - name: Dump roles, schema and data
+        env:
+          # Session pooler connection string (IPv4): GitHub runners have no IPv6.
+          DEMO_DB_URL: ${{ secrets.DEMO_DB_URL }}
+        run: |
+          mkdir -p backup
+          npx supabase db dump --remote="$DEMO_DB_URL" -f backup/roles.sql --role-only
+          npx supabase db dump --remote="$DEMO_DB_URL" -f backup/schema.sql
+          # Storage internals are not restorable by the postgres role, and the
+          # files themselves are not in pg_dump; Storage backup comes in phase 2.
+          npx supabase db dump --remote="$DEMO_DB_URL" -f backup/data.sql \
+            --data-only --use-copy -s public,auth
+          test -s backup/schema.sql && test -s backup/data.sql
+
+      - name: Compress and encrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          stamp="$(date -u +%Y-%m-%d)"
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          tar czf "db-$stamp.tar.gz" -C backup roles.sql schema.sql data.sql
+          gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
+            --passphrase "$BACKUP_PASSPHRASE" -o "db-$stamp.tar.gz.gpg" "db-$stamp.tar.gz"
+          rm -rf backup "db-$stamp.tar.gz"
+          bash scripts/backup/encrypt-check.sh "db-$stamp.tar.gz.gpg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ env.STAMP }}
+          path: db-${{ env.STAMP }}.tar.gz.gpg
+          retention-days: 14
+          if-no-files-found: error

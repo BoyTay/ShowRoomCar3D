@@ -1,0 +1,66 @@
+# Quarterly restore drill (NFR-08): restores the newest backup into a blank local
+# Supabase stack on the runner and checks the data came back. Touches no project.
+name: Restore drill
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Download the newest backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id="$(gh run list --workflow backup.yml --status success --limit 1 \
+            --json databaseId --jq '.[0].databaseId')"
+          test -n "$run_id" || { echo "no successful backup run" >&2; exit 1; }
+          gh run download "$run_id" --pattern 'db-backup-*' --dir dl
+          find dl -name '*.gpg' -exec mv {} backup.tar.gz.gpg \;
+
+      - name: Decrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          gpg --batch --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" \
+            -o backup.tar.gz -d backup.tar.gz.gpg
+          mkdir restore && tar xzf backup.tar.gz -C restore
+
+      # A blank project (no migrations, no seed) gives the auth/storage schemas
+      # a hosted project has, so the dump restores as it would there.
+      - name: Start a blank Supabase stack
+        run: |
+          mkdir drill && cd drill
+          npx --prefix .. supabase init
+          npx --prefix .. supabase start \
+            -x realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta,mailpit
+
+      - name: Restore roles, schema and data
+        env:
+          DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          psql "$DB_URL" -q -v ON_ERROR_STOP=1 --single-transaction \
+            -c "SET session_replication_role = replica" \
+            -f restore/roles.sql -f restore/schema.sql -f restore/data.sql
+
+      - name: Check the restored data
+        env:
+          DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          cars="$(psql "$DB_URL" -tAc 'select count(*) from public.cars')"
+          tables="$(psql "$DB_URL" -tAc "select count(*) from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE'")"
+          echo "cars=$cars public_tables=$tables"
+          test "$cars" -gt 0
+          test "$tables" -eq 22

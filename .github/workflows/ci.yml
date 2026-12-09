@@ -27,6 +27,8 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+      - name: No secrets in the client bundle
+        run: node scripts/check-client-bundle.mjs
 
   database:
     runs-on: ubuntu-latest
@@ -43,3 +45,22 @@ jobs:
         run: npm run db:test
       - name: Generated database types are up to date
         run: npm run db:types:check
+
+  e2e:
+    needs: database
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Start local Supabase (with auth email in Mailpit)
+        run: npx supabase start -x realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - name: Write .env.local from the local stack
+        run: npx supabase status -o json | node scripts/ci/write-env-local.mjs
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: npx playwright test --trace off

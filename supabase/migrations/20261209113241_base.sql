@@ -28,7 +28,15 @@ create type public.sender_type as enum ('customer', 'staff', 'bot');
 
 -- Bilingual display text: {"vi": "...", "en": "..."} (SRS 6.3).
 create domain public.i18n_text as jsonb
-  check (jsonb_typeof(value -> 'vi') = 'string' and jsonb_typeof(value -> 'en') = 'string');
+  -- NULL is allowed (nullable columns); a present value must carry both languages as strings.
+  check (
+    value is null
+    or (
+      jsonb_typeof(value) = 'object'
+      and coalesce(jsonb_typeof(value -> 'vi') = 'string', false)
+      and coalesce(jsonb_typeof(value -> 'en') = 'string', false)
+    )
+  );
 
 -- Private schema: helper and SECURITY DEFINER functions, never exposed through the Data API.
 create schema if not exists private;

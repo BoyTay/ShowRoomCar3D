@@ -1,0 +1,45 @@
+# Showroom 3D
+
+Website showroom siêu xe 3D: xem xe, cấu hình, đặt lịch lái thử và đặt cọc. Next.js 16 + Supabase, giao diện tiếng Việt và tiếng Anh.
+
+Kế hoạch: [`docs/superpowers/plans/2026-12-09-phase-1-nen-mong.md`](docs/superpowers/plans/2026-12-09-phase-1-nen-mong.md) (Giai đoạn 1 – Nền móng).
+
+## Chạy trên máy
+
+Cần Node 24 và Docker Desktop đang chạy.
+
+```bash
+npm ci
+cp .env.example .env.local      # rồi điền khoá từ `npx supabase status`
+npm run db:start                # Supabase local: Postgres, Auth, Storage, Mailpit
+npm run dev                     # http://localhost:3000
+```
+
+Tài khoản thử (chỉ local và CI, mật khẩu `Showroom!Test2026`): `admin@showroom.test`, `staff@showroom.test`, `khach.a@showroom.test`, `khach.b@showroom.test`. Email xác minh và đặt lại mật khẩu xem ở Mailpit: http://127.0.0.1:54324.
+
+## Lệnh
+
+| Lệnh | Làm gì |
+| --- | --- |
+| `npm run typecheck` / `lint` / `format:check` | kiểm tra tĩnh |
+| `npm test` | unit test (Vitest) |
+| `npm run db:reset` | dựng lại DB local từ migration + seed |
+| `npm run db:test` | test RLS và schema (pgTAP) |
+| `npm run db:types` / `db:types:check` | sinh / kiểm `src/types/database.ts` |
+| `npm run build && npm run e2e` | E2E (Playwright) trên bản build |
+| `npm run check:bundle` | quét bí mật trong bundle trình duyệt (sau build) |
+
+## Tài liệu vận hành
+
+- [Môi trường và biến](docs/runbooks/environments.md)
+- [Sao lưu, khôi phục, triển khai migration](docs/runbooks/backup-restore.md)
+- [Quyết định: nguồn schema](docs/decisions/0001-schema-source.md)
+
+## Nghiệm thu cổng G1
+
+| Tiêu chí | Cách kiểm | Kết quả |
+| --- | --- | --- |
+| 100% bảng bật RLS, 0 lỗi pgTAP | job `database` của CI (`supabase/tests/00_rls_coverage.test.sql` + 6 tệp khác) | Local: 95/95 xanh. Chờ link run CI xanh. |
+| Đăng ký, xác minh email, đăng nhập (cả Google) chạy trên demo | làm tay trên URL demo | Local: luồng email đã chạy (E2E + tay); Google chưa thử vì tắt ở local. Chờ project demo. |
+| Khôi phục được một bản pg_dump lên project dev | `restore-drill.yml`, rồi khôi phục tay theo runbook | Local: 5 xe, 22 bảng, 5 người dùng. Chờ project dev. |
+| Không có secret key trong bundle trình duyệt | bước `check-client-bundle` trong job `quality` | Local: sạch (đã thử cài khoá giả để chắc bộ quét bắt được). |

@@ -1,0 +1,41 @@
+# Applies new migrations to a hosted project. Run by hand; the `demo`
+# environment requires a reviewer's approval before the job starts.
+name: DB deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which project to migrate
+        required: true
+        type: choice
+        options: [dev, demo]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-deploy-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    env:
+      # Scoped personal access token limited to the dev and demo projects.
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx supabase link --project-ref "$SUPABASE_PROJECT_REF"
+      - name: Show pending migrations
+        run: npx supabase db push --remote --dry-run --password "$SUPABASE_DB_PASSWORD"
+      - name: Apply migrations
+        run: npx supabase db push --remote --yes --password "$SUPABASE_DB_PASSWORD"

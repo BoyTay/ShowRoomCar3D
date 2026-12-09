@@ -1,0 +1,12 @@
+<!-- Copy into Dashboard → Authentication → Emails → Reset password on hosted projects. -->
+<h2>Đặt lại mật khẩu / Reset your password</h2>
+<p>
+  Bấm vào liên kết dưới đây để đặt mật khẩu mới.<br />
+  Follow the link below to choose a new password.
+</p>
+<p>
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery"
+    >Đặt lại mật khẩu / Reset password</a
+  >
+</p>
+<p>Nếu bạn không yêu cầu, hãy bỏ qua email này. / If you did not ask for this, ignore this email.</p>

@@ -11,3 +11,18 @@ build/
 Thumbs.db
 .vscode/
 .idea/
+
+# Superpowers workspace
+.superpowers/
+
+# Next / tooling
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+/coverage
+supabase/.temp
+supabase/.branches
+playwright-report/
+test-results/
+*.dump*
+*.gpg

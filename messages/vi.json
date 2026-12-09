@@ -1,0 +1,168 @@
+{
+  "Metadata": {
+    "title": "Showroom siêu xe 3D",
+    "description": "Dạo sảnh trưng bày siêu xe ba chiều, xem chi tiết và đặt cọc trực tuyến."
+  },
+  "Home": {
+    "title": "Showroom siêu xe 3D",
+    "subtitle": "Sảnh trưng bày 3D đang được xây dựng."
+  },
+  "LocaleSwitcher": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "NotFound": {
+    "title": "Không tìm thấy trang",
+    "description": "Trang bạn tìm không tồn tại hoặc đã bị chuyển đi.",
+    "home": "Về trang chủ"
+  },
+  "Header": {
+    "brand": "Showroom 3D",
+    "login": "Đăng nhập",
+    "account": "Tài khoản",
+    "admin": "Quản trị",
+    "logout": "Đăng xuất"
+  },
+  "Auth": {
+    "email": "Email",
+    "password": "Mật khẩu",
+    "fullName": "Họ và tên",
+    "confirmPassword": "Nhập lại mật khẩu",
+    "login": {
+      "title": "Đăng nhập",
+      "submit": "Đăng nhập",
+      "google": "Tiếp tục với Google",
+      "or": "hoặc",
+      "noAccount": "Chưa có tài khoản?",
+      "register": "Đăng ký",
+      "forgot": "Quên mật khẩu?",
+      "resend": "Gửi lại email xác minh",
+      "resent": "Đã gửi lại email xác minh, hãy kiểm tra hộp thư."
+    },
+    "register": {
+      "title": "Tạo tài khoản",
+      "submit": "Đăng ký",
+      "haveAccount": "Đã có tài khoản?",
+      "login": "Đăng nhập",
+      "acceptTerms": "Tôi đồng ý với <terms>Điều khoản sử dụng</terms> và <privacy>Chính sách quyền riêng tư</privacy>.",
+      "checkEmail": "Gần xong rồi! Hãy mở email chúng tôi vừa gửi để xác minh tài khoản."
+    },
+    "reset": {
+      "title": "Quên mật khẩu",
+      "description": "Nhập email, chúng tôi sẽ gửi liên kết đặt lại mật khẩu.",
+      "submit": "Gửi liên kết",
+      "sent": "Nếu email này có tài khoản, liên kết đặt lại mật khẩu đã được gửi.",
+      "back": "Quay lại đăng nhập"
+    },
+    "update": {
+      "title": "Đặt mật khẩu mới",
+      "submit": "Lưu mật khẩu",
+      "done": "Đã đổi mật khẩu.",
+      "toAccount": "Đến trang tài khoản"
+    },
+    "consent": {
+      "title": "Đồng ý điều khoản",
+      "description": "Trước khi tiếp tục, vui lòng đọc và đồng ý với điều khoản và chính sách quyền riêng tư.",
+      "submit": "Đồng ý và tiếp tục"
+    },
+    "errors": {
+      "invalidInput": "Thông tin chưa hợp lệ, vui lòng kiểm tra lại.",
+      "invalidCredentials": "Email hoặc mật khẩu không đúng.",
+      "emailNotConfirmed": "Email chưa được xác minh. Hãy mở email xác minh hoặc gửi lại.",
+      "weakPassword": "Mật khẩu quá yếu. Dùng ít nhất 8 ký tự, khó đoán hơn.",
+      "rateLimited": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
+      "passwordMismatch": "Hai mật khẩu không khớp.",
+      "unauthenticated": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      "callback": "Liên kết đăng nhập không hợp lệ hoặc đã hết hạn.",
+      "generic": "Đã có lỗi xảy ra. Vui lòng thử lại."
+    }
+  },
+  "Legal": {
+    "draft": "Bản nháp – chưa có hiệu lực pháp lý. Nội dung chính thức sẽ được hoàn thiện trước khi website nhận thanh toán thật.",
+    "terms": {
+      "title": "Điều khoản sử dụng",
+      "body": "Website trưng bày xe và nhận đặt cọc trực tuyến. Thông tin xe, giá và tình trạng chỉ có giá trị theo dữ liệu trên hệ thống tại thời điểm xem. Chính sách đặt cọc và hoàn cọc sẽ được công bố trước khi mở thanh toán thật."
+    },
+    "privacy": {
+      "title": "Chính sách quyền riêng tư",
+      "body": "Chúng tôi chỉ thu thập email, họ tên, số điện thoại, lịch sử đơn và nội dung trao đổi cần cho việc tư vấn. Bạn có thể xem, sửa hoặc yêu cầu xoá dữ liệu của mình bất cứ lúc nào. Chúng tôi không lưu thông tin thẻ hay tài khoản ngân hàng."
+    }
+  },
+  "Account": {
+    "title": "Tài khoản của tôi",
+    "profile": {
+      "title": "Thông tin cá nhân",
+      "email": "Email",
+      "fullName": "Họ và tên",
+      "phone": "Số điện thoại",
+      "phoneHint": "9–15 chữ số, có thể bắt đầu bằng +. Để trống nếu không muốn cung cấp.",
+      "locale": "Ngôn ngữ ưu tiên",
+      "save": "Lưu thay đổi",
+      "saved": "Đã lưu thông tin."
+    },
+    "avatar": {
+      "title": "Ảnh đại diện",
+      "alt": "Ảnh đại diện của bạn",
+      "choose": "Chọn ảnh",
+      "uploading": "Đang tải lên…",
+      "hint": "JPG, PNG hoặc WebP, tối đa 2 MB.",
+      "tooLarge": "Ảnh lớn hơn 2 MB.",
+      "badType": "Chỉ nhận ảnh JPG, PNG hoặc WebP.",
+      "saved": "Đã cập nhật ảnh đại diện.",
+      "failed": "Không tải được ảnh lên. Vui lòng thử lại."
+    },
+    "password": {
+      "title": "Đổi mật khẩu",
+      "new": "Mật khẩu mới",
+      "confirm": "Nhập lại mật khẩu mới",
+      "save": "Đổi mật khẩu",
+      "saved": "Đã đổi mật khẩu."
+    },
+    "errors": {
+      "invalid": "Thông tin chưa hợp lệ, vui lòng kiểm tra lại.",
+      "unauthenticated": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      "weak_password": "Mật khẩu quá yếu. Dùng ít nhất 8 ký tự, khó đoán hơn."
+    }
+  },
+  "Admin": {
+    "title": "Quản trị",
+    "nav": {
+      "home": "Tổng quan",
+      "users": "Người dùng"
+    },
+    "home": {
+      "welcome": "Chào mừng đến khu quản trị. Các mục quản lý xe, đơn hàng và lịch hẹn sẽ có ở các giai đoạn sau."
+    },
+    "users": {
+      "title": "Người dùng",
+      "search": "Tìm",
+      "searchLabel": "Tìm theo email hoặc họ tên",
+      "email": "Email",
+      "fullName": "Họ tên",
+      "role": "Vai trò",
+      "createdAt": "Ngày tạo",
+      "change": "Đổi vai trò",
+      "save": "Lưu",
+      "saved": "Đã đổi vai trò.",
+      "confirm": "Đổi vai trò của {email} thành {role}?",
+      "empty": "Không có người dùng nào khớp.",
+      "prev": "Trang trước",
+      "next": "Trang sau",
+      "pageOf": "Trang {page}/{pages} · {total} người dùng",
+      "you": "bạn"
+    },
+    "roles": {
+      "customer": "Khách hàng",
+      "staff": "Nhân viên",
+      "admin": "Quản trị viên"
+    },
+    "errors": {
+      "forbidden": "Bạn không có quyền làm việc này.",
+      "self_change": "Bạn không thể tự đổi vai trò của mình.",
+      "last_admin": "Phải còn ít nhất một quản trị viên. Hãy cấp quyền cho người khác trước.",
+      "not_found": "Không tìm thấy người dùng này.",
+      "invalid": "Yêu cầu không hợp lệ."
+    }
+  }
+}

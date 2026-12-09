@@ -1,0 +1,168 @@
+{
+  "Metadata": {
+    "title": "3D Supercar Showroom",
+    "description": "Walk a 3D supercar showroom, explore every car and reserve it online."
+  },
+  "Home": {
+    "title": "3D Supercar Showroom",
+    "subtitle": "The 3D showroom is under construction."
+  },
+  "LocaleSwitcher": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has moved.",
+    "home": "Back to home"
+  },
+  "Header": {
+    "brand": "3D Showroom",
+    "login": "Sign in",
+    "account": "Account",
+    "admin": "Admin",
+    "logout": "Sign out"
+  },
+  "Auth": {
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "confirmPassword": "Confirm password",
+    "login": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "google": "Continue with Google",
+      "or": "or",
+      "noAccount": "No account yet?",
+      "register": "Sign up",
+      "forgot": "Forgot password?",
+      "resend": "Resend verification email",
+      "resent": "Verification email sent again, please check your inbox."
+    },
+    "register": {
+      "title": "Create an account",
+      "submit": "Sign up",
+      "haveAccount": "Already have an account?",
+      "login": "Sign in",
+      "acceptTerms": "I agree to the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>.",
+      "checkEmail": "Almost there! Open the email we just sent to verify your account."
+    },
+    "reset": {
+      "title": "Forgot password",
+      "description": "Enter your email and we will send you a reset link.",
+      "submit": "Send link",
+      "sent": "If this email has an account, a password reset link is on its way.",
+      "back": "Back to sign in"
+    },
+    "update": {
+      "title": "Set a new password",
+      "submit": "Save password",
+      "done": "Password changed.",
+      "toAccount": "Go to my account"
+    },
+    "consent": {
+      "title": "Accept the terms",
+      "description": "Before you continue, please read and accept the terms and the privacy policy.",
+      "submit": "Accept and continue"
+    },
+    "errors": {
+      "invalidInput": "Some fields are not valid, please check them.",
+      "invalidCredentials": "Wrong email or password.",
+      "emailNotConfirmed": "Your email is not verified yet. Open the verification email or resend it.",
+      "weakPassword": "Password is too weak. Use at least 8 characters that are hard to guess.",
+      "rateLimited": "Too many attempts. Please try again in a few minutes.",
+      "passwordMismatch": "The passwords do not match.",
+      "unauthenticated": "Your session has expired. Please sign in again.",
+      "callback": "The sign-in link is invalid or has expired.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "Legal": {
+    "draft": "Draft – not legally binding. The final text will be published before the site accepts real payments.",
+    "terms": {
+      "title": "Terms of use",
+      "body": "This website showcases cars and takes online deposits. Car details, prices and availability are valid only as shown by the system at the time you view them. The deposit and refund policy will be published before real payments open."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "body": "We only collect your email, name, phone number, order history and conversations needed to advise you. You can view, edit or ask us to delete your data at any time. We never store card or bank account details."
+    }
+  },
+  "Account": {
+    "title": "My account",
+    "profile": {
+      "title": "Personal details",
+      "email": "Email",
+      "fullName": "Full name",
+      "phone": "Phone number",
+      "phoneHint": "9–15 digits, may start with +. Leave empty if you prefer not to share it.",
+      "locale": "Preferred language",
+      "save": "Save changes",
+      "saved": "Your details were saved."
+    },
+    "avatar": {
+      "title": "Profile picture",
+      "alt": "Your profile picture",
+      "choose": "Choose a picture",
+      "uploading": "Uploading…",
+      "hint": "JPG, PNG or WebP, up to 2 MB.",
+      "tooLarge": "The picture is larger than 2 MB.",
+      "badType": "Only JPG, PNG or WebP pictures are accepted.",
+      "saved": "Profile picture updated.",
+      "failed": "The picture could not be uploaded. Please try again."
+    },
+    "password": {
+      "title": "Change password",
+      "new": "New password",
+      "confirm": "Repeat the new password",
+      "save": "Change password",
+      "saved": "Your password was changed."
+    },
+    "errors": {
+      "invalid": "Some details are not valid, please check them.",
+      "unauthenticated": "Your session has expired. Please sign in again.",
+      "weak_password": "That password is too weak. Use at least 8 characters that are hard to guess."
+    }
+  },
+  "Admin": {
+    "title": "Admin",
+    "nav": {
+      "home": "Overview",
+      "users": "Users"
+    },
+    "home": {
+      "welcome": "Welcome to the admin area. Cars, orders and appointments arrive in later phases."
+    },
+    "users": {
+      "title": "Users",
+      "search": "Search",
+      "searchLabel": "Search by email or name",
+      "email": "Email",
+      "fullName": "Name",
+      "role": "Role",
+      "createdAt": "Created",
+      "change": "Change role",
+      "save": "Save",
+      "saved": "Role changed.",
+      "confirm": "Change the role of {email} to {role}?",
+      "empty": "No users match.",
+      "prev": "Previous page",
+      "next": "Next page",
+      "pageOf": "Page {page} of {pages} · {total} users",
+      "you": "you"
+    },
+    "roles": {
+      "customer": "Customer",
+      "staff": "Staff",
+      "admin": "Admin"
+    },
+    "errors": {
+      "forbidden": "You are not allowed to do this.",
+      "self_change": "You cannot change your own role.",
+      "last_admin": "There must be at least one admin. Promote someone else first.",
+      "not_found": "This user was not found.",
+      "invalid": "The request is not valid."
+    }
+  }
+}

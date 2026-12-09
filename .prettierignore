@@ -1,0 +1,11 @@
+.next
+node_modules
+package-lock.json
+public
+.superpowers
+supabase/.temp
+src/types/database.ts
+*.md
+
+# Go-template emails pasted verbatim into the Supabase dashboard
+supabase/templates

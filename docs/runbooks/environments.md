@@ -64,4 +64,4 @@ Làm một lần cho mỗi project. Mục nào xong thì đánh dấu và ghi ng
 
 Biến repo đã có: `DEV_SUPABASE_URL`, `DEMO_SITE_URL`. Ruleset `main protection` trên `main`: bắt buộc PR (0 duyệt), check `quality`, `database`, `e2e`, chặn force-push.
 
-Migration: dev đã chạy *DB deploy* ngày 2026-12-09 (8 migration, [run 48347886896](https://github.com/BoyTay/ShowRoomCar3D/actions/runs/48347886896)). Demo chưa chạy: environment `demo` chưa có secret.
+Migration: dev đã chạy *DB deploy* ngày 2026-12-09 (8 migration, [run 48347886896](https://github.com/BoyTay/ShowRoomCar3D/actions/runs/48347886896)). Demo đã chạy cùng ngày, rồi nạp `01_settings.sql` + `02_catalog.sql` qua SQL Editor (5 xe, 45 tuỳ chọn). Keepalive xanh ([run 48349394372](https://github.com/BoyTay/ShowRoomCar3D/actions/runs/48349394372)).

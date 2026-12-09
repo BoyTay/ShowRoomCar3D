@@ -63,3 +63,5 @@ Làm một lần cho mỗi project. Mục nào xong thì đánh dấu và ghi ng
 | GitHub environment | `dev` + biến `SUPABASE_PROJECT_REF` | `demo` + biến `SUPABASE_PROJECT_REF`, BoyTay phải duyệt |
 
 Biến repo đã có: `DEV_SUPABASE_URL`, `DEMO_SITE_URL`. Ruleset `main protection` trên `main`: bắt buộc PR (0 duyệt), check `quality`, `database`, `e2e`, chặn force-push.
+
+Migration: dev đã chạy *DB deploy* ngày 2026-12-09 (8 migration, [run 48347886896](https://github.com/BoyTay/ShowRoomCar3D/actions/runs/48347886896)). Demo chưa chạy: environment `demo` chưa có secret.

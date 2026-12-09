@@ -56,10 +56,10 @@ Làm một lần cho mỗi project. Mục nào xong thì đánh dấu và ghi ng
 
 | Mục | dev | demo |
 | --- | --- | --- |
-| Project Supabase | `showroom-dev`, ref `rgereizaonpxpbrdbcbm`, Seoul (ap-northeast-2) | chưa tạo |
-| Redirect URLs | `http://localhost:3000/auth/callback**`, `…/auth/confirm**`, `https://showroom-demo-*-boytays-projects.vercel.app/**` | |
+| Project Supabase | `showroom-dev`, ref `rgereizaonpxpbrdbcbm`, Seoul (ap-northeast-2) | `showroom-demo`, ref `nksnwxfpkbsufagpnjsz`, Tokyo (ap-northeast-1) |
+| Redirect URLs | `http://localhost:3000/auth/callback**`, `…/auth/confirm**`, `https://showroom-demo-*-boytays-projects.vercel.app/**` | Site URL `https://showroom-demo-theta.vercel.app`; `…/auth/callback**`, `…/auth/confirm**` |
 | Mẫu email | chờ SMTP (Supabase chỉ cho sửa mẫu khi có SMTP riêng) | |
 | Vercel | preview của project `showroom-demo` | `https://showroom-demo-theta.vercel.app` (đội `boytays-projects`) |
-| GitHub environment | `dev` + biến `SUPABASE_PROJECT_REF` | `demo`, BoyTay phải duyệt |
+| GitHub environment | `dev` + biến `SUPABASE_PROJECT_REF` | `demo` + biến `SUPABASE_PROJECT_REF`, BoyTay phải duyệt |
 
 Biến repo đã có: `DEV_SUPABASE_URL`, `DEMO_SITE_URL`. Ruleset `main protection` trên `main`: bắt buộc PR (0 duyệt), check `quality`, `database`, `e2e`, chặn force-push.

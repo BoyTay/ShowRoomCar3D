@@ -124,5 +124,45 @@
       "unauthenticated": "Your session has expired. Please sign in again.",
       "weak_password": "That password is too weak. Use at least 8 characters that are hard to guess."
     }
+  },
+  "Admin": {
+    "title": "Admin",
+    "nav": {
+      "home": "Overview",
+      "users": "Users"
+    },
+    "home": {
+      "welcome": "Welcome to the admin area. Cars, orders and appointments arrive in later phases."
+    },
+    "users": {
+      "title": "Users",
+      "search": "Search",
+      "searchLabel": "Search by email or name",
+      "email": "Email",
+      "fullName": "Name",
+      "role": "Role",
+      "createdAt": "Created",
+      "change": "Change role",
+      "save": "Save",
+      "saved": "Role changed.",
+      "confirm": "Change the role of {email} to {role}?",
+      "empty": "No users match.",
+      "prev": "Previous page",
+      "next": "Next page",
+      "pageOf": "Page {page} of {pages} · {total} users",
+      "you": "you"
+    },
+    "roles": {
+      "customer": "Customer",
+      "staff": "Staff",
+      "admin": "Admin"
+    },
+    "errors": {
+      "forbidden": "You are not allowed to do this.",
+      "self_change": "You cannot change your own role.",
+      "last_admin": "There must be at least one admin. Promote someone else first.",
+      "not_found": "This user was not found.",
+      "invalid": "The request is not valid."
+    }
   }
 }

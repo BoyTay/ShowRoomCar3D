@@ -124,5 +124,45 @@
       "unauthenticated": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
       "weak_password": "Mật khẩu quá yếu. Dùng ít nhất 8 ký tự, khó đoán hơn."
     }
+  },
+  "Admin": {
+    "title": "Quản trị",
+    "nav": {
+      "home": "Tổng quan",
+      "users": "Người dùng"
+    },
+    "home": {
+      "welcome": "Chào mừng đến khu quản trị. Các mục quản lý xe, đơn hàng và lịch hẹn sẽ có ở các giai đoạn sau."
+    },
+    "users": {
+      "title": "Người dùng",
+      "search": "Tìm",
+      "searchLabel": "Tìm theo email hoặc họ tên",
+      "email": "Email",
+      "fullName": "Họ tên",
+      "role": "Vai trò",
+      "createdAt": "Ngày tạo",
+      "change": "Đổi vai trò",
+      "save": "Lưu",
+      "saved": "Đã đổi vai trò.",
+      "confirm": "Đổi vai trò của {email} thành {role}?",
+      "empty": "Không có người dùng nào khớp.",
+      "prev": "Trang trước",
+      "next": "Trang sau",
+      "pageOf": "Trang {page}/{pages} · {total} người dùng",
+      "you": "bạn"
+    },
+    "roles": {
+      "customer": "Khách hàng",
+      "staff": "Nhân viên",
+      "admin": "Quản trị viên"
+    },
+    "errors": {
+      "forbidden": "Bạn không có quyền làm việc này.",
+      "self_change": "Bạn không thể tự đổi vai trò của mình.",
+      "last_admin": "Phải còn ít nhất một quản trị viên. Hãy cấp quyền cho người khác trước.",
+      "not_found": "Không tìm thấy người dùng này.",
+      "invalid": "Yêu cầu không hợp lệ."
+    }
   }
 }

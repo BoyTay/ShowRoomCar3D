@@ -22,6 +22,8 @@ export default getRequestConfig(async ({ locale, requestLocale }) => {
   }
   return {
     locale,
+    // The showroom is in Vietnam: render dates in its time zone on server and client.
+    timeZone: "Asia/Ho_Chi_Minh",
     messages: (await import(`../../messages/${locale}.json`)).default,
   };
 });

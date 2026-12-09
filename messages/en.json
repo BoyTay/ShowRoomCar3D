@@ -90,6 +90,39 @@
     }
   },
   "Account": {
-    "title": "My account"
+    "title": "My account",
+    "profile": {
+      "title": "Personal details",
+      "email": "Email",
+      "fullName": "Full name",
+      "phone": "Phone number",
+      "phoneHint": "9–15 digits, may start with +. Leave empty if you prefer not to share it.",
+      "locale": "Preferred language",
+      "save": "Save changes",
+      "saved": "Your details were saved."
+    },
+    "avatar": {
+      "title": "Profile picture",
+      "alt": "Your profile picture",
+      "choose": "Choose a picture",
+      "uploading": "Uploading…",
+      "hint": "JPG, PNG or WebP, up to 2 MB.",
+      "tooLarge": "The picture is larger than 2 MB.",
+      "badType": "Only JPG, PNG or WebP pictures are accepted.",
+      "saved": "Profile picture updated.",
+      "failed": "The picture could not be uploaded. Please try again."
+    },
+    "password": {
+      "title": "Change password",
+      "new": "New password",
+      "confirm": "Repeat the new password",
+      "save": "Change password",
+      "saved": "Your password was changed."
+    },
+    "errors": {
+      "invalid": "Some details are not valid, please check them.",
+      "unauthenticated": "Your session has expired. Please sign in again.",
+      "weak_password": "That password is too weak. Use at least 8 characters that are hard to guess."
+    }
   }
 }

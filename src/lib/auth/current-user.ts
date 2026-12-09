@@ -1,9 +1,10 @@
 import "server-only";
 import { cache } from "react";
 import { createServerSupabase } from "@/lib/supabase/server";
-import type { Enums, Tables } from "@/types/database";
+import type { Tables } from "@/types/database";
+import type { UserRole } from "./roles";
 
-export type UserRole = Enums<"user_role">;
+export type { UserRole };
 
 export type CurrentUser = {
   id: string;

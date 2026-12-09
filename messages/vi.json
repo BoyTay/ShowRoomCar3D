@@ -90,6 +90,39 @@
     }
   },
   "Account": {
-    "title": "Tài khoản của tôi"
+    "title": "Tài khoản của tôi",
+    "profile": {
+      "title": "Thông tin cá nhân",
+      "email": "Email",
+      "fullName": "Họ và tên",
+      "phone": "Số điện thoại",
+      "phoneHint": "9–15 chữ số, có thể bắt đầu bằng +. Để trống nếu không muốn cung cấp.",
+      "locale": "Ngôn ngữ ưu tiên",
+      "save": "Lưu thay đổi",
+      "saved": "Đã lưu thông tin."
+    },
+    "avatar": {
+      "title": "Ảnh đại diện",
+      "alt": "Ảnh đại diện của bạn",
+      "choose": "Chọn ảnh",
+      "uploading": "Đang tải lên…",
+      "hint": "JPG, PNG hoặc WebP, tối đa 2 MB.",
+      "tooLarge": "Ảnh lớn hơn 2 MB.",
+      "badType": "Chỉ nhận ảnh JPG, PNG hoặc WebP.",
+      "saved": "Đã cập nhật ảnh đại diện.",
+      "failed": "Không tải được ảnh lên. Vui lòng thử lại."
+    },
+    "password": {
+      "title": "Đổi mật khẩu",
+      "new": "Mật khẩu mới",
+      "confirm": "Nhập lại mật khẩu mới",
+      "save": "Đổi mật khẩu",
+      "saved": "Đã đổi mật khẩu."
+    },
+    "errors": {
+      "invalid": "Thông tin chưa hợp lệ, vui lòng kiểm tra lại.",
+      "unauthenticated": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      "weak_password": "Mật khẩu quá yếu. Dùng ít nhất 8 ký tự, khó đoán hơn."
+    }
   }
 }

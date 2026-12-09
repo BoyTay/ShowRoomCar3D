@@ -26,6 +26,8 @@ const eslintConfig = defineConfig([
               "i18n(ext)?",
               "t",
               "t\\.(rich|markup|has)",
+              // Extra translators for another namespace: tAuth, tLang…
+              "t[A-Z][A-Za-z]*",
               "require",
               "addEventListener",
               "removeEventListener",

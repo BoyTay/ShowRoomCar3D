@@ -11,3 +11,6 @@ build/
 Thumbs.db
 .vscode/
 .idea/
+
+# Superpowers workspace
+.superpowers/

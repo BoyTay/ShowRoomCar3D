@@ -15,6 +15,12 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    # The build prerenders pages that read the public env. These are placeholders,
+    # not real keys: this job never talks to Supabase.
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

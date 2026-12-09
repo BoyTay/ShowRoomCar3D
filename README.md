@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Showroom 3D
 
-## Getting Started
+Website showroom siêu xe 3D: xem xe, cấu hình, đặt lịch lái thử và đặt cọc. Next.js 16 + Supabase, giao diện tiếng Việt và tiếng Anh.
 
-First, run the development server:
+Kế hoạch: [`docs/superpowers/plans/2026-12-09-phase-1-nen-mong.md`](docs/superpowers/plans/2026-12-09-phase-1-nen-mong.md) (Giai đoạn 1 – Nền móng).
+
+## Chạy trên máy
+
+Cần Node 24 và Docker Desktop đang chạy.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+cp .env.example .env.local      # rồi điền khoá từ `npx supabase status`
+npm run db:start                # Supabase local: Postgres, Auth, Storage, Mailpit
+npm run dev                     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Tài khoản thử (chỉ local và CI, mật khẩu `Showroom!Test2026`): `admin@showroom.test`, `staff@showroom.test`, `khach.a@showroom.test`, `khach.b@showroom.test`. Email xác minh và đặt lại mật khẩu xem ở Mailpit: http://127.0.0.1:54324.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Lệnh
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Lệnh | Làm gì |
+| --- | --- |
+| `npm run typecheck` / `lint` / `format:check` | kiểm tra tĩnh |
+| `npm test` | unit test (Vitest) |
+| `npm run db:reset` | dựng lại DB local từ migration + seed |
+| `npm run db:test` | test RLS và schema (pgTAP) |
+| `npm run db:types` / `db:types:check` | sinh / kiểm `src/types/database.ts` |
+| `npm run build && npm run e2e` | E2E (Playwright) trên bản build |
+| `npm run check:bundle` | quét bí mật trong bundle trình duyệt (sau build) |
 
-## Learn More
+## Tài liệu vận hành
 
-To learn more about Next.js, take a look at the following resources:
+- [Môi trường và biến](docs/runbooks/environments.md)
+- [Sao lưu, khôi phục, triển khai migration](docs/runbooks/backup-restore.md)
+- [Quyết định: nguồn schema](docs/decisions/0001-schema-source.md)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Nghiệm thu cổng G1
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Tiêu chí | Cách kiểm | Kết quả |
+| --- | --- | --- |
+| 100% bảng bật RLS, 0 lỗi pgTAP | job `database` của CI (`supabase/tests/00_rls_coverage.test.sql` + 6 tệp khác) | Local: 95/95 xanh. Chờ link run CI xanh. |
+| Đăng ký, xác minh email, đăng nhập (cả Google) chạy trên demo | làm tay trên URL demo | Local: luồng email đã chạy (E2E + tay); Google chưa thử vì tắt ở local. Chờ project demo. |
+| Khôi phục được một bản pg_dump lên project dev | `restore-drill.yml`, rồi khôi phục tay theo runbook | Local: 5 xe, 22 bảng, 5 người dùng. Chờ project dev. |
+| Không có secret key trong bundle trình duyệt | bước `check-client-bundle` trong job `quality` | Local: sạch (đã thử cài khoá giả để chắc bộ quét bắt được). |

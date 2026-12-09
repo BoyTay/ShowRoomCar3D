@@ -34,3 +34,20 @@
 Dùng **publishable key** (`sb_publishable_…`) và **secret key** (`sb_secret_…`) mới trong Dashboard → Project Settings → API Keys, không dùng `anon`/`service_role` JWT cũ. Lấy giá trị local bằng `npx supabase status`.
 
 Không bao giờ đặt secret key vào biến có tiền tố `NEXT_PUBLIC_`; `src/lib/env.ts` chặn trường hợp này khi chạy.
+
+## Dựng project thật (dev và demo)
+
+Làm một lần cho mỗi project. Mục nào xong thì đánh dấu và ghi ngày.
+
+1. **Tạo project** Supabase Free, region Singapore: `showroom-dev`, `showroom-demo`.
+2. **Auth → URL Configuration**
+   - Site URL: URL Vercel của môi trường (demo: Production, dev: URL preview cố định nếu có).
+   - Redirect URLs: `<site>/auth/callback**` và `<site>/auth/confirm**` (có `**` vì ứng dụng gắn `?next=`). Project dev thêm wildcard preview của Vercel, ví dụ `https://showroom-*-<team>.vercel.app/**`.
+3. **Auth → Emails**: dán `supabase/templates/confirmation.html` vào *Confirm signup* và `supabase/templates/recovery.html` vào *Reset password* (cùng tiêu đề như trong `supabase/config.jsonc`). Liên kết dạng `token_hash` mở được trên thiết bị khác với thiết bị đã đăng ký.
+4. **SMTP riêng cho demo** (NFR-13): SMTP mặc định của Supabase chỉ gửi vài email mỗi giờ và chỉ tới thành viên team. Chọn dịch vụ có gói miễn phí khi làm, ghi tên và hạn mức vào đây.
+5. **Google**: tạo OAuth client trên Google Cloud, Authorized redirect URI `https://<ref>.supabase.co/auth/v1/callback`; dán Client ID/Secret vào Auth → Providers → Google.
+6. **Migration**: chạy workflow *DB deploy* với `dev`, rồi `demo` (xem [backup-restore.md](backup-restore.md)).
+7. **Dữ liệu mẫu cho demo**: nạp `supabase/seeds/01_settings.sql` và `02_catalog.sql` bằng `psql`. **Không** nạp `90_test_users.sql` (mật khẩu công khai).
+8. **Admin thật**: đăng ký bằng email của bạn trên demo, xác minh, rồi chạy một lần trong SQL Editor: `update public.profiles set role = 'admin' where email = '<email>';` (SQL Editor chạy bằng `postgres` nên trigger chặn đổi vai trò cho phép).
+9. **Vercel**: import repo; biến Production = khoá demo, Preview = khoá dev; `CRON_SECRET` chỉ ở Production.
+10. **GitHub**: secrets, variables, environments theo [backup-restore.md](backup-restore.md); branch protection cho `main` với các check bắt buộc `quality`, `database`, `e2e`.

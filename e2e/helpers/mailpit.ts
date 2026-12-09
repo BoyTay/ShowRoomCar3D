@@ -21,10 +21,15 @@ export async function getLatestEmailLink(
     if (latest) {
       const msg = (await (
         await fetch(`${MAILPIT_URL}/api/v1/message/${latest.ID}`)
-      ).json()) as { Text: string };
-      const link = msg.Text.match(/https?:\/\/\S+\/auth\/v1\/verify\S+/)?.[0];
-      if (!link) throw new Error(`no auth link in the email to ${to}`);
-      return link;
+      ).json()) as { HTML: string; Text: string };
+      // Our templates link to /auth/confirm (token_hash); Supabase's default to /auth/v1/verify.
+      const href = [...msg.HTML.matchAll(/href="([^"]+)"/g)]
+        .map((m) => m[1]!.replaceAll("&amp;", "&"))
+        .find(
+          (h) => h.includes("/auth/confirm") || h.includes("/auth/v1/verify"),
+        );
+      if (!href) throw new Error(`no auth link in the email to ${to}`);
+      return href;
     }
     await new Promise((r) => setTimeout(r, 500));
   }

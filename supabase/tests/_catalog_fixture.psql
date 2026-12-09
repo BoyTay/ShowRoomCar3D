@@ -1,0 +1,7 @@
+-- Minimal catalog for tests outside 10_catalog: brand, model, published cars X and Y.
+insert into brands (id, name, slug) values ('30000000-0000-0000-0000-000000000001', 'Fixture Brand', 'fixture-brand');
+insert into car_models (id, brand_id, name, slug, body_type)
+  values ('30000000-0000-0000-0000-000000000002', '30000000-0000-0000-0000-000000000001', 'Fixture', 'fixture', 'coupe');
+insert into cars (id, model_id, slug, year, price, condition, fuel_type, is_published) values
+  ('30000000-0000-0000-0000-00000000000a', '30000000-0000-0000-0000-000000000002', 'fixture-x', 2024, 10000000000, 'new', 'petrol', true),
+  ('30000000-0000-0000-0000-00000000000b', '30000000-0000-0000-0000-000000000002', 'fixture-y', 2024, 12000000000, 'new', 'hybrid', true);

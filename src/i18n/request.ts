@@ -4,10 +4,20 @@ import { notFound } from "next/navigation";
 import * as rootParams from "next/root-params";
 import { routing } from "./routing";
 
-export default getRequestConfig(async ({ locale }) => {
+/** Root params exist while rendering a route, but not inside a Server Action. */
+async function rootLocale(): Promise<string | undefined> {
+  try {
+    return await rootParams.locale();
+  } catch {
+    return undefined;
+  }
+}
+
+export default getRequestConfig(async ({ locale, requestLocale }) => {
   if (!locale) {
-    const paramValue = await rootParams.locale();
-    if (hasLocale(routing.locales, paramValue)) locale = paramValue;
+    // In a Server Action, fall back to the locale header the proxy sets on every request.
+    const candidate = (await rootLocale()) ?? (await requestLocale);
+    if (hasLocale(routing.locales, candidate)) locale = candidate;
     else notFound();
   }
   return {

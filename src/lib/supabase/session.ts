@@ -1,18 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
-import { type NextRequest, NextResponse } from "next/server";
+import type { NextRequest, NextResponse } from "next/server";
 import { publicEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
 
-const CACHE_HEADERS = ["cache-control", "expires", "pragma"] as const;
+const CACHE_HEADERS = new Set(["cache-control", "expires", "pragma"]);
 
 /**
- * Refreshes the Supabase session for this request and copies any refreshed
- * auth cookies (and no-cache headers) onto `response`, which is returned.
+ * Refreshes the Supabase session for this request, copies refreshed auth cookies
+ * (and no-cache headers) onto `response`, and returns the verified user id, if any.
  */
 export async function updateSession(
   request: NextRequest,
   response: NextResponse,
-): Promise<NextResponse> {
+): Promise<{ response: NextResponse; userId: string | null }> {
   const env = publicEnv();
   const supabase = createServerClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
@@ -29,13 +29,8 @@ export async function updateSession(
             response.cookies.set(name, value, options);
           }
           for (const [key, value] of Object.entries(headers ?? {})) {
-            if (
-              CACHE_HEADERS.includes(
-                key.toLowerCase() as (typeof CACHE_HEADERS)[number],
-              )
-            ) {
+            if (CACHE_HEADERS.has(key.toLowerCase()))
               response.headers.set(key, value);
-            }
           }
         },
       },
@@ -43,6 +38,20 @@ export async function updateSession(
   );
 
   // Do not run code between createServerClient and getClaims(): it refreshes the token.
-  await supabase.auth.getClaims();
-  return response;
+  const { data } = await supabase.auth.getClaims();
+  const sub = data?.claims?.sub;
+  return { response, userId: typeof sub === "string" ? sub : null };
+}
+
+/** Copies auth cookies and cache headers from one response to another (e.g. onto a redirect). */
+export function carrySession(
+  from: NextResponse,
+  to: NextResponse,
+): NextResponse {
+  for (const cookie of from.cookies.getAll()) to.cookies.set(cookie);
+  for (const key of CACHE_HEADERS) {
+    const value = from.headers.get(key);
+    if (value) to.headers.set(key, value);
+  }
+  return to;
 }

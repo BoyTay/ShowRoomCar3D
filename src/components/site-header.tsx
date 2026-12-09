@@ -1,0 +1,56 @@
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import { getCurrentUser } from "@/lib/auth/current-user";
+
+async function UserMenu() {
+  const [t, user] = await Promise.all([
+    getTranslations("Header"),
+    getCurrentUser(),
+  ]);
+  if (!user) {
+    return (
+      <Link href="/login" className="text-sm underline">
+        {t("login")}
+      </Link>
+    );
+  }
+  return (
+    <div className="flex items-center gap-3 text-sm">
+      {user.role !== "customer" ? (
+        <Link href="/admin" className="underline">
+          {t("admin")}
+        </Link>
+      ) : null}
+      <Link href="/account/profile" className="underline">
+        {t("account")}
+      </Link>
+      <form action="/auth/signout" method="post">
+        <Button type="submit" variant="ghost" size="sm">
+          {t("logout")}
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+export async function SiteHeader() {
+  const t = await getTranslations("Header");
+  return (
+    <header className="border-b">
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-3">
+        <Link href="/" className="font-semibold">
+          {t("brand")}
+        </Link>
+        <div className="flex items-center gap-4">
+          <LocaleSwitcher />
+          <Suspense>
+            <UserMenu />
+          </Suspense>
+        </div>
+      </div>
+    </header>
+  );
+}

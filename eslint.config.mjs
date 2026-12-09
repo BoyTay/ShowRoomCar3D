@@ -12,10 +12,44 @@ const eslintConfig = defineConfig([
     ignores: ["src/components/ui/**"],
     plugins: { i18next },
     rules: {
-      "i18next/no-literal-string": ["error", { mode: "jsx-only" }],
+      "i18next/no-literal-string": [
+        "error",
+        {
+          mode: "jsx-only",
+          // Only attributes a person reads; href, name, variant etc. are code.
+          "jsx-attributes": {
+            include: ["alt", "title", "placeholder", "aria-label"],
+          },
+          // Defaults plus next-intl's t.rich / t.markup / t.has message lookups.
+          callees: {
+            exclude: [
+              "i18n(ext)?",
+              "t",
+              "t\\.(rich|markup|has)",
+              "require",
+              "addEventListener",
+              "removeEventListener",
+              "postMessage",
+              "getElementById",
+              "dispatch",
+              "commit",
+              "includes",
+              "indexOf",
+              "endsWith",
+              "startsWith",
+            ],
+          },
+        },
+      ],
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "src/types/database.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    "src/types/database.ts",
+  ]),
 ]);
 
 export default eslintConfig;

@@ -16,5 +16,80 @@
     "title": "Page not found",
     "description": "The page you are looking for does not exist or has moved.",
     "home": "Back to home"
+  },
+  "Header": {
+    "brand": "3D Showroom",
+    "login": "Sign in",
+    "account": "Account",
+    "admin": "Admin",
+    "logout": "Sign out"
+  },
+  "Auth": {
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "confirmPassword": "Confirm password",
+    "login": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "google": "Continue with Google",
+      "or": "or",
+      "noAccount": "No account yet?",
+      "register": "Sign up",
+      "forgot": "Forgot password?",
+      "resend": "Resend verification email",
+      "resent": "Verification email sent again, please check your inbox."
+    },
+    "register": {
+      "title": "Create an account",
+      "submit": "Sign up",
+      "haveAccount": "Already have an account?",
+      "login": "Sign in",
+      "acceptTerms": "I agree to the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>.",
+      "checkEmail": "Almost there! Open the email we just sent to verify your account."
+    },
+    "reset": {
+      "title": "Forgot password",
+      "description": "Enter your email and we will send you a reset link.",
+      "submit": "Send link",
+      "sent": "If this email has an account, a password reset link is on its way.",
+      "back": "Back to sign in"
+    },
+    "update": {
+      "title": "Set a new password",
+      "submit": "Save password",
+      "done": "Password changed.",
+      "toAccount": "Go to my account"
+    },
+    "consent": {
+      "title": "Accept the terms",
+      "description": "Before you continue, please read and accept the terms and the privacy policy.",
+      "submit": "Accept and continue"
+    },
+    "errors": {
+      "invalidInput": "Some fields are not valid, please check them.",
+      "invalidCredentials": "Wrong email or password.",
+      "emailNotConfirmed": "Your email is not verified yet. Open the verification email or resend it.",
+      "weakPassword": "Password is too weak. Use at least 8 characters that are hard to guess.",
+      "rateLimited": "Too many attempts. Please try again in a few minutes.",
+      "passwordMismatch": "The passwords do not match.",
+      "unauthenticated": "Your session has expired. Please sign in again.",
+      "callback": "The sign-in link is invalid or has expired.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "Legal": {
+    "draft": "Draft – not legally binding. The final text will be published before the site accepts real payments.",
+    "terms": {
+      "title": "Terms of use",
+      "body": "This website showcases cars and takes online deposits. Car details, prices and availability are valid only as shown by the system at the time you view them. The deposit and refund policy will be published before real payments open."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "body": "We only collect your email, name, phone number, order history and conversations needed to advise you. You can view, edit or ask us to delete your data at any time. We never store card or bank account details."
+    }
+  },
+  "Account": {
+    "title": "My account"
   }
 }

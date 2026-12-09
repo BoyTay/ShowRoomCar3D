@@ -10,7 +10,7 @@
 | `BACKUP_PASSPHRASE` | backup, restore-drill | Chuỗi ngẫu nhiên dài (≥ 32 ký tự). **Lưu thêm một bản trong trình quản lý mật khẩu**: mất chuỗi này là mất mọi bản sao lưu. |
 | `CRON_SECRET` | keepalive | Trùng với biến `CRON_SECRET` trên Vercel (≥ 16 ký tự). |
 
-**Repository variables**: `DEMO_SITE_URL` (ví dụ `https://showroom-demo.vercel.app`, không có `/` cuối), `DEV_SUPABASE_URL`, `DEV_PUBLISHABLE_KEY` (khoá publishable, công khai được).
+**Repository variables**: `DEMO_SITE_URL` (ví dụ `https://showroom-demo.vercel.app`, không có `/` cuối), `DEV_SUPABASE_URL`, `DEV_PUBLISHABLE_KEY` (khoá publishable, công khai được; đặt là variable hay secret đều được).
 
 **Environments** `dev` và `demo` (Settings → Environments), mỗi cái có:
 

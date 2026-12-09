@@ -29,7 +29,7 @@ jobs:
       - name: Ping dev project directly
         env:
           DEV_SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
-          DEV_PUBLISHABLE_KEY: ${{ vars.DEV_PUBLISHABLE_KEY }}
+          DEV_PUBLISHABLE_KEY: ${{ vars.DEV_PUBLISHABLE_KEY || secrets.DEV_PUBLISHABLE_KEY }}
         run: |
           bash scripts/ci/expect-200.sh \
             "${DEV_SUPABASE_URL%/}/rest/v1/app_settings?select=key&limit=1" \

@@ -51,3 +51,15 @@ Làm một lần cho mỗi project. Mục nào xong thì đánh dấu và ghi ng
 8. **Admin thật**: đăng ký bằng email của bạn trên demo, xác minh, rồi chạy một lần trong SQL Editor: `update public.profiles set role = 'admin' where email = '<email>';` (SQL Editor chạy bằng `postgres` nên trigger chặn đổi vai trò cho phép).
 9. **Vercel**: import repo; biến Production = khoá demo, Preview = khoá dev; `CRON_SECRET` chỉ ở Production.
 10. **GitHub**: secrets, variables, environments theo [backup-restore.md](backup-restore.md); branch protection cho `main` với các check bắt buộc `quality`, `database`, `e2e`.
+
+### Tình trạng (cập nhật 2026-12-09)
+
+| Mục | dev | demo |
+| --- | --- | --- |
+| Project Supabase | `showroom-dev`, ref `rgereizaonpxpbrdbcbm`, Seoul (ap-northeast-2) | chưa tạo |
+| Redirect URLs | `http://localhost:3000/auth/callback**`, `…/auth/confirm**`, `https://showroom-demo-*-boytays-projects.vercel.app/**` | |
+| Mẫu email | chờ SMTP (Supabase chỉ cho sửa mẫu khi có SMTP riêng) | |
+| Vercel | preview của project `showroom-demo` | `https://showroom-demo-theta.vercel.app` (đội `boytays-projects`) |
+| GitHub environment | `dev` + biến `SUPABASE_PROJECT_REF` | `demo`, BoyTay phải duyệt |
+
+Biến repo đã có: `DEV_SUPABASE_URL`, `DEMO_SITE_URL`. Ruleset `main protection` trên `main`: bắt buộc PR (0 duyệt), check `quality`, `database`, `e2e`, chặn force-push.

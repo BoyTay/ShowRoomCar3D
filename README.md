@@ -39,7 +39,7 @@ Tài khoản thử (chỉ local và CI, mật khẩu `Showroom!Test2026`): `admi
 
 | Tiêu chí | Cách kiểm | Kết quả |
 | --- | --- | --- |
-| 100% bảng bật RLS, 0 lỗi pgTAP | job `database` của CI (`supabase/tests/00_rls_coverage.test.sql` + 6 tệp khác) | Local: 95/95 xanh. Chờ link run CI xanh. |
-| Đăng ký, xác minh email, đăng nhập (cả Google) chạy trên demo | làm tay trên URL demo | Local: luồng email đã chạy (E2E + tay); Google chưa thử vì tắt ở local. Chờ project demo. |
-| Khôi phục được một bản pg_dump lên project dev | `restore-drill.yml`, rồi khôi phục tay theo runbook | Local: 5 xe, 22 bảng, 5 người dùng. Chờ project dev. |
-| Không có secret key trong bundle trình duyệt | bước `check-client-bundle` trong job `quality` | Local: sạch (đã thử cài khoá giả để chắc bộ quét bắt được). |
+| 100% bảng bật RLS, 0 lỗi pgTAP | job `database` của CI (`supabase/tests/00_rls_coverage.test.sql` + 6 tệp khác) | Local: 97/97. CI xanh trên [PR 1](https://github.com/BoyTay/ShowRoomCar3D/pull/1). Migration đã chạy trên dev và demo. |
+| Đăng ký, xác minh email, đăng nhập (cả Google) chạy trên demo | làm tay trên URL demo | Local: luồng email đã chạy (E2E + tay). Demo: chờ SMTP và Google OAuth. |
+| Khôi phục được một bản pg_dump lên project dev | `restore-drill.yml`, rồi khôi phục tay theo runbook | Local: 5 xe, 22 bảng, 5 người dùng. Hosted: backup demo mã hoá và khôi phục thử xanh, 5 xe, 22 bảng ([run 48351634055](https://github.com/BoyTay/ShowRoomCar3D/actions/runs/48351634055)). |
+| Không có secret key trong bundle trình duyệt | bước `check-client-bundle` trong job `quality` | Local và CI: sạch (đã thử cài khoá giả để chắc bộ quét bắt được). |

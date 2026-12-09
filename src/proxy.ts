@@ -1,12 +1,16 @@
-import { type NextRequest, NextResponse } from "next/server";
+import createIntlMiddleware from "next-intl/middleware";
+import type { NextRequest } from "next/server";
+import { routing } from "@/i18n/routing";
 import { updateSession } from "@/lib/supabase/session";
 
+const intl = createIntlMiddleware(routing);
+
 export async function proxy(request: NextRequest) {
-  return updateSession(request, NextResponse.next({ request }));
+  // Locale negotiation first (may redirect/rewrite), then refresh the Supabase session on that response.
+  return updateSession(request, intl(request));
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
-  ],
+  // Skip API routes, auth callbacks, Next internals and files with an extension.
+  matcher: ["/((?!api|auth|_next|_vercel|.*\..*).*)"],
 };

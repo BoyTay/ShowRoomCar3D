@@ -1,0 +1,20 @@
+{
+  "Metadata": {
+    "title": "3D Supercar Showroom",
+    "description": "Walk a 3D supercar showroom, explore every car and reserve it online."
+  },
+  "Home": {
+    "title": "3D Supercar Showroom",
+    "subtitle": "The 3D showroom is under construction."
+  },
+  "LocaleSwitcher": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has moved.",
+    "home": "Back to home"
+  }
+}

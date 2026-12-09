@@ -1,0 +1,20 @@
+{
+  "Metadata": {
+    "title": "Showroom siêu xe 3D",
+    "description": "Dạo sảnh trưng bày siêu xe ba chiều, xem chi tiết và đặt cọc trực tuyến."
+  },
+  "Home": {
+    "title": "Showroom siêu xe 3D",
+    "subtitle": "Sảnh trưng bày 3D đang được xây dựng."
+  },
+  "LocaleSwitcher": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "NotFound": {
+    "title": "Không tìm thấy trang",
+    "description": "Trang bạn tìm không tồn tại hoặc đã bị chuyển đi.",
+    "home": "Về trang chủ"
+  }
+}

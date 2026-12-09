@@ -1,6 +1,6 @@
 begin;
 \ir _helpers.psql
-select plan(9);
+select plan(11);
 -- Storage blocks SQL deletes (the API deletes for real); allow them so RLS is what we test.
 set local storage.allow_delete_query = 'true';
 
@@ -59,6 +59,17 @@ select tests.login_as_anon();
 select throws_ok(
   $$insert into storage.objects (bucket_id, name) values ('avatars', 'x/avatar.webp')$$,
   '42501', null, 'anon cannot upload avatars');
+
+-- avatar_url is written only by the server (updateAvatar), never straight from the API.
+select tests.login_as('khach.a@showroom.test');
+select throws_ok(
+  format($$update public.profiles set avatar_url = 'https://tracker.example/p.gif' where id = '%s'$$,
+         tests.uid('khach.a@showroom.test')),
+  '42501', null, 'customer cannot point avatar_url at an arbitrary URL');
+select is(
+  tests.affected(format($$update public.profiles set full_name = 'Still editable' where id = '%s'$$,
+                        tests.uid('khach.a@showroom.test'))),
+  1::bigint, 'customer can still edit their own name');
 
 select * from finish();
 rollback;

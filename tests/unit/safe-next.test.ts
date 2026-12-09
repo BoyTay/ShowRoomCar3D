@@ -16,6 +16,13 @@ describe("safeNextPath", () => {
     "/%5Cevil.com",
     "\\\\evil.com",
     "javascript:alert(1)",
+    // URL parsers strip tab/CR/LF, turning "/\t/evil.com" into "//evil.com".
+    "/\t/evil.com",
+    "/%09/evil.com",
+    "/\n/evil.com",
+    "/%0d/evil.com",
+    "/%0A/evil.com",
+    "/\u007f/evil.com",
     "account",
     "",
     null,

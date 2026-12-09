@@ -7,6 +7,7 @@ import {
   type AvatarExtension,
   avatarPath,
 } from "@/lib/avatar";
+import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { newPasswordSchema } from "@/lib/validation/auth";
 import { profileSchema } from "@/lib/validation/profile";
@@ -59,7 +60,8 @@ export async function updateAvatar(
   const { data } = supabase.storage
     .from("avatars")
     .getPublicUrl(avatarPath(userId, ext));
-  const { error } = await supabase
+  // The column is not writable by API roles; userId comes from the verified JWT.
+  const { error } = await createAdminSupabase()
     .from("profiles")
     .update({ avatar_url: `${data.publicUrl}?v=${Date.now()}` })
     .eq("id", userId);

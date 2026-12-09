@@ -47,3 +47,14 @@ test("khách không đọc được hồ sơ người khác qua API", async () =
     .eq("id", auth.user!.id);
   expect(escalation?.code).toBe("42501");
 });
+
+test("đăng nhập không chuyển hướng ra trang ngoài qua next", async ({
+  page,
+}) => {
+  await page.goto("/login?next=/%09/evil.example");
+  await page.getByLabel("Email").fill("khach.b@showroom.test");
+  await page.getByLabel("Mật khẩu").fill(SEED_PASSWORD);
+  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expect(page).toHaveURL(/^http:\/\/localhost:3000\//);
+  await expect(page).not.toHaveURL(/evil\.example/);
+});

@@ -6,3 +6,6 @@ public
 supabase/.temp
 src/types/database.ts
 *.md
+
+# Go-template emails pasted verbatim into the Supabase dashboard
+supabase/templates

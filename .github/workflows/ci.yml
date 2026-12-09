@@ -41,3 +41,5 @@ jobs:
         run: npx supabase start -x realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
       - name: RLS and schema tests (pgTAP)
         run: npm run db:test
+      - name: Generated database types are up to date
+        run: npm run db:types:check

@@ -51,6 +51,10 @@ Chỉ làm khi cần dữ liệu thật để điều tra; **không bao giờ kh
    ```
 5. Đặt lại các khoá trên Vercel nếu project đích đổi. Xoá thư mục `restore` và tệp đã giải mã khi xong: chúng là dữ liệu cá nhân ở dạng rõ.
 
+### Cách nhanh cho dev: workflow *Restore backup to dev*
+
+Dev đã có schema từ migration nên chỉ cần nạp dữ liệu. Actions → **Restore backup to dev** → Run workflow: tải bản backup mới nhất, giải mã, lấy chuỗi Session pooler qua Management API, từ chối nếu dev đã có dữ liệu, rồi nạp `data.sql` và đếm lại. Muốn chạy lại thì reset dev trước (`npx supabase db reset --linked` sau khi link dev), vì workflow không ghi đè dữ liệu có sẵn.
+
 ## Giới hạn cần biết
 
 - **Storage không nằm trong bản sao lưu.** pg_dump không chứa tệp, và bảng nội bộ của schema `storage` không khôi phục được bằng role `postgres`, nên data dump chỉ lấy `public` và `auth`. Ảnh đại diện (Task 13) mất được thì người dùng tải lại; sao lưu Storage làm ở Giai đoạn 2 khi có tệp GLB.

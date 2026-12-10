@@ -62,3 +62,5 @@ Chỉ làm khi cần dữ liệu thật để điều tra; **không bao giờ kh
 | Ngày | Run | Kết quả |
 | --- | --- | --- |
 | 2026-12-09 | thử cục bộ (stack trống, bản dump local) | 5 xe, 22 bảng `public`, 5 người dùng |
+
+> **`DEMO_DB_URL` phải là chuỗi Session pooler** (Dashboard → Connect → Session pooler, cổng 5432, host `aws-…pooler.supabase.com`). Chuỗi Direct connection dùng IPv6, runner GitHub không kết nối được (`Network is unreachable`).

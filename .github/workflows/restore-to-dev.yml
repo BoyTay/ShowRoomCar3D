@@ -1,0 +1,80 @@
+# Restores the data of the newest demo backup into the dev project (G1: "a pg_dump
+# restores onto the dev project"). Dev already has the schema from its migrations,
+# so only data.sql is loaded, and only when dev's public tables are empty.
+# Never points at demo: the target is the `dev` environment's project.
+name: Restore backup to dev
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: restore-to-dev
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - name: Download the newest backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow backup.yml --status success --limit 1 \
+            --json databaseId --jq '.[0].databaseId')"
+          test -n "$run_id" || { echo "no successful backup run" >&2; exit 1; }
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --pattern 'db-backup-*' --dir dl
+          find dl -name '*.gpg' -exec mv {} backup.tar.gz.gpg \;
+
+      - name: Decrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          gpg --batch --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" \
+            -o backup.tar.gz -d backup.tar.gz.gpg
+          mkdir restore && tar xzf backup.tar.gz -C restore
+          test -s restore/data.sql
+
+      # Runners have no IPv6, so use the IPv4 session pooler (port 5432), looked up
+      # with the scoped access token (permission database_pooling_config_read).
+      - name: Build the dev connection string
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+        run: |
+          curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/config/database/pooler" > pooler.json
+          read -r host user name < <(jq -r '[.[] | select(.database_type == "PRIMARY")][0] | "\(.db_host) \(.db_user) \(.db_name)"' pooler.json)
+          test -n "$host" && test "$host" != null || { echo "no pooler host in API response" >&2; exit 1; }
+          pass="$(python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["SUPABASE_DB_PASSWORD"], safe=""))')"
+          echo "::add-mask::$pass"
+          echo "DB_URL=postgresql://$user:$pass@$host:5432/$name?sslmode=require" >> "$GITHUB_ENV"
+          rm pooler.json
+
+      - name: Refuse unless dev holds no data
+        run: |
+          rows="$(psql "$DB_URL" -tAc 'select (select count(*) from public.cars) + (select count(*) from public.profiles) + (select count(*) from public.app_settings)')"
+          echo "existing rows=$rows"
+          test "$rows" -eq 0 || { echo "dev already has data; reset it first (see runbook)" >&2; exit 1; }
+
+      - name: Restore data
+        run: |
+          psql "$DB_URL" -q -v ON_ERROR_STOP=1 --single-transaction \
+            -c "SET session_replication_role = replica" \
+            -f restore/data.sql
+
+      - name: Check the restored data
+        run: |
+          cars="$(psql "$DB_URL" -tAc 'select count(*) from public.cars')"
+          options="$(psql "$DB_URL" -tAc 'select count(*) from public.config_options')"
+          echo "cars=$cars config_options=$options"
+          test "$cars" -gt 0
+
+      - name: Remove plaintext data
+        if: always()
+        run: rm -rf restore backup.tar.gz backup.tar.gz.gpg dl

@@ -45,6 +45,7 @@ Làm một lần cho mỗi project. Mục nào xong thì đánh dấu và ghi ng
    - Redirect URLs: `<site>/auth/callback**` và `<site>/auth/confirm**` (có `**` vì ứng dụng gắn `?next=`). Project dev thêm wildcard preview của Vercel, ví dụ `https://showroom-*-<team>.vercel.app/**`.
 3. **Auth → Emails**: dán `supabase/templates/confirmation.html` vào *Confirm signup* và `supabase/templates/recovery.html` vào *Reset password* (cùng tiêu đề như trong `supabase/config.jsonc`). Liên kết dạng `token_hash` mở được trên thiết bị khác với thiết bị đã đăng ký.
 4. **SMTP riêng cho demo** (NFR-13): SMTP mặc định của Supabase chỉ gửi vài email mỗi giờ và chỉ tới thành viên team. Chọn dịch vụ có gói miễn phí khi làm, ghi tên và hạn mức vào đây.
+   - **Đã chọn (2026-12-12): Gmail SMTP** — `smtp.gmail.com:587`, Username là địa chỉ Gmail, Password là App Password 16 ký tự (cần bật xác minh 2 bước), Sender email phải trùng địa chỉ Gmail. Hạn mức khoảng 500 thư/ngày. Brevo không dùng được. Lỗi `535 Username and Password not accepted` trong Auth logs nghĩa là App Password sai.
 5. **Google**: tạo OAuth client trên Google Cloud, Authorized redirect URI `https://<ref>.supabase.co/auth/v1/callback`; dán Client ID/Secret vào Auth → Providers → Google.
 6. **Migration**: chạy workflow *DB deploy* với `dev`, rồi `demo` (xem [backup-restore.md](backup-restore.md)).
 7. **Dữ liệu mẫu cho demo**: nạp `supabase/seeds/01_settings.sql` và `02_catalog.sql` bằng `psql`. **Không** nạp `90_test_users.sql` (mật khẩu công khai).
@@ -58,7 +59,7 @@ Làm một lần cho mỗi project. Mục nào xong thì đánh dấu và ghi ng
 | --- | --- | --- |
 | Project Supabase | `showroom-dev`, ref `rgereizaonpxpbrdbcbm`, Seoul (ap-northeast-2) | `showroom-demo`, ref `nksnwxfpkbsufagpnjsz`, Tokyo (ap-northeast-1) |
 | Redirect URLs | `http://localhost:3000/auth/callback**`, `…/auth/confirm**`, `https://showroom-demo-*-boytays-projects.vercel.app/**` | Site URL `https://showroom-demo-theta.vercel.app`; `…/auth/callback**`, `…/auth/confirm**` |
-| Mẫu email | chờ SMTP (Supabase chỉ cho sửa mẫu khi có SMTP riêng) | |
+| Mẫu email | đã dán mẫu xác nhận và đặt lại mật khẩu lên demo (2026-12-12) | |
 | Vercel | preview của project `showroom-demo` | `https://showroom-demo-theta.vercel.app` (đội `boytays-projects`) |
 | GitHub environment | `dev` + biến `SUPABASE_PROJECT_REF` | `demo` + biến `SUPABASE_PROJECT_REF`, BoyTay phải duyệt |
 

@@ -47,6 +47,7 @@ Làm một lần cho mỗi project. Mục nào xong thì đánh dấu và ghi ng
 4. **SMTP riêng cho demo** (NFR-13): SMTP mặc định của Supabase chỉ gửi vài email mỗi giờ và chỉ tới thành viên team. Chọn dịch vụ có gói miễn phí khi làm, ghi tên và hạn mức vào đây.
    - **Đã chọn (2026-12-12): Gmail SMTP** — `smtp.gmail.com:587`, Username là địa chỉ Gmail, Password là App Password 16 ký tự (cần bật xác minh 2 bước), Sender email phải trùng địa chỉ Gmail. Hạn mức khoảng 500 thư/ngày. Brevo không dùng được. Lỗi `535 Username and Password not accepted` trong Auth logs nghĩa là App Password sai.
 5. **Google**: tạo OAuth client trên Google Cloud, Authorized redirect URI `https://<ref>.supabase.co/auth/v1/callback`; dán Client ID/Secret vào Auth → Providers → Google.
+   - Đã bật trên demo (2026-12-12). Consent screen đang ở chế độ Testing: chỉ email trong Test users đăng nhập được, muốn mở cho mọi người thì Publish app. Lỗi `invalid_client` trong Auth logs nghĩa là Client Secret trong Supabase sai.
 6. **Migration**: chạy workflow *DB deploy* với `dev`, rồi `demo` (xem [backup-restore.md](backup-restore.md)).
 7. **Dữ liệu mẫu cho demo**: nạp `supabase/seeds/01_settings.sql` và `02_catalog.sql` bằng `psql`. **Không** nạp `90_test_users.sql` (mật khẩu công khai).
 8. **Admin thật**: đăng ký bằng email của bạn trên demo, xác minh, rồi chạy một lần trong SQL Editor: `update public.profiles set role = 'admin' where email = '<email>';` (SQL Editor chạy bằng `postgres` nên trigger chặn đổi vai trò cho phép).

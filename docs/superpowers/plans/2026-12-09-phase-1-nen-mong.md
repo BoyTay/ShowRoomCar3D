@@ -535,8 +535,8 @@ Tổng: 17 bảng gốc theo SRS 6.1–6.2 + 5 bảng mới SRS 6.3 = 22 bảng.
 
 Không có mã mới; task này nối các phần trên vào hạ tầng thật và kiểm từng tiêu chí của G1.
 
-- [ ] **Step 1:** Tạo 2 project Supabase Free `showroom-dev` và `showroom-demo` (region Singapore). Bật Google provider (OAuth client trên Google Cloud, redirect `https://<ref>.supabase.co/auth/v1/callback`), đặt Site URL và Redirect URLs (`<site>/auth/callback`, `<site>/auth/confirm`, và wildcard preview của Vercel cho project dev).
-  > Chưa xong (2026-12-10): đã tạo `showroom-dev` (Seoul) và `showroom-demo` (Tokyo); Google provider chưa bật.
+- [x] **Step 1:** Tạo 2 project Supabase Free `showroom-dev` và `showroom-demo` (region Singapore). Bật Google provider (OAuth client trên Google Cloud, redirect `https://<ref>.supabase.co/auth/v1/callback`), đặt Site URL và Redirect URLs (`<site>/auth/callback`, `<site>/auth/confirm`, và wildcard preview của Vercel cho project dev).
+  > Xong (2026-12-12): `showroom-dev` (Seoul) và `showroom-demo` (Tokyo); Google provider bật trên demo.
 - [x] **Step 2:** Cấu hình SMTP riêng cho demo bằng một dịch vụ có gói miễn phí (chọn khi làm, ghi hạn mức vào `environments.md` – NFR-13); sau đó sửa mẫu email xác nhận/đặt lại mật khẩu sang dạng `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=…` để liên kết mở được trên thiết bị khác (PKCE `code` chỉ chạy trên cùng trình duyệt đã đăng ký).
   > Xong (2026-12-12): Gmail SMTP (App Password, ~500 thư/ngày); đã dán mẫu xác nhận và đặt lại mật khẩu.
 - [x] **Step 3:** Chạy `db-deploy.yml` với `dev`, rồi `demo`. Nạp `01_settings.sql` và `02_catalog.sql` lên demo bằng `psql` (không nạp `90_test_users.sql`). Tạo tài khoản admin thật bằng cách đăng ký rồi chạy một lần `update profiles set role = 'admin' where email = …` trong SQL Editor; ghi vào runbook.
@@ -544,8 +544,8 @@ Không có mã mới; task này nối các phần trên vào hạ tầng thật 
 - [x] **Step 5:** Tạo GitHub Secrets/Environments theo runbook; chạy tay `keepalive.yml` và `backup.yml`. Expected: cả hai xanh, artifact `.gpg` có trong run.
 - [x] **Step 6:** Chạy `restore-drill.yml`. Expected: xanh. Sau đó khôi phục tay bản đó lên project dev theo runbook (yêu cầu của G1), kiểm đếm bảng = 22 và số xe = 5.
   > Xong (2026-12-10): `restore-drill.yml` xanh (5 xe, 22 bảng); khôi phục lên dev bằng `restore-to-dev.yml` (5 xe, 45 tuỳ chọn).
-- [ ] **Step 7: Nghiệm thu G1** – ghi kết quả từng dòng vào `README.md`:
-  > Một phần (2026-12-12): đăng ký và xác minh email trên demo đã chạy; còn đăng nhập Google.
+- [x] **Step 7: Nghiệm thu G1** – ghi kết quả từng dòng vào `README.md`:
+  > Xong (2026-12-12): đăng ký, xác minh email và đăng nhập Google trên demo đều chạy.
   - 100% bảng bật RLS, 0 lỗi pgTAP → link run CI xanh.
   - Đăng ký, xác minh email, đăng nhập Google chạy trên demo → làm tay trên URL demo.
   - Khôi phục được một bản pg_dump lên project dev → Step 6.

@@ -1,0 +1,44 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { GUEST_A, signIn, STAFF } from "./helpers/supabase";
+
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+async function expectNoViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(WCAG_TAGS)
+    .analyze();
+  expect(violations).toEqual([]);
+}
+
+test("/cars không có lỗi truy cập", async ({ page }) => {
+  await page.goto("/cars");
+  await expect(page.getByRole("article")).toHaveCount(5);
+  await expectNoViolations(page);
+});
+
+test("trang chi tiết xe không có lỗi truy cập", async ({ page }) => {
+  await page.goto("/cars/ferrari-296-gtb-2024");
+  await expect(
+    page.getByRole("heading", { level: 1, name: /Ferrari 296 GTB/ }),
+  ).toBeVisible();
+  await expectNoViolations(page);
+});
+
+test("/account/favorites không có lỗi truy cập", async ({ page }) => {
+  await signIn(page, GUEST_A);
+  await page.goto("/account/favorites");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Xe yêu thích" }),
+  ).toBeVisible();
+  // Settled state: the list (or its empty message) has replaced the loading text.
+  await expect(page.getByText("Đang tải danh sách yêu thích…")).toHaveCount(0);
+  await expectNoViolations(page);
+});
+
+test("/admin/cars không có lỗi truy cập", async ({ page }) => {
+  await signIn(page, STAFF);
+  await page.goto("/admin/cars");
+  await expect(page.getByRole("table")).toBeVisible();
+  await expectNoViolations(page);
+});

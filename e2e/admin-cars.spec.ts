@@ -1,0 +1,111 @@
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+import { adminClient, randomToken, signIn, STAFF } from "./helpers/supabase";
+
+const FIXTURES = path.join(__dirname, "..", "tests", "fixtures");
+const ASTON_MARTIN_ID = "b0000000-0000-4000-8000-000000000005";
+
+// Unique per run, so a search for the model name finds only this car.
+const token = randomToken();
+const MODEL_NAME = `Zeta${token}`;
+const SLUG = `e2e-zeta-${token}`;
+let modelId: string;
+
+test.beforeAll(async () => {
+  const { data, error } = await adminClient()
+    .from("car_models")
+    .insert({
+      brand_id: ASTON_MARTIN_ID,
+      name: MODEL_NAME,
+      slug: `e2e-model-${token}`,
+      body_type: "coupe",
+    })
+    .select("id")
+    .single();
+  expect(error).toBeNull();
+  modelId = data!.id;
+});
+
+test.afterAll(async () => {
+  const admin = adminClient();
+  const { data: car } = await admin
+    .from("cars")
+    .select("id")
+    .eq("slug", SLUG)
+    .maybeSingle();
+  if (car) {
+    for (const bucket of ["car-media", "car-models"]) {
+      for (const folder of ["cover", "image", "model", "panorama", "video"]) {
+        const prefix = `cars/${car.id}/${folder}`;
+        const { data: files } = await admin.storage.from(bucket).list(prefix);
+        if (files?.length)
+          await admin.storage
+            .from(bucket)
+            .remove(files.map((f) => `${prefix}/${f.name}`));
+      }
+    }
+    await admin.from("cars").delete().eq("id", car.id);
+  }
+  await admin.from("car_models").delete().eq("id", modelId);
+});
+
+test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({ page }) => {
+  await signIn(page, STAFF);
+
+  await page.goto("/admin/cars/new");
+  await page
+    .getByLabel("Mẫu xe")
+    .selectOption({ label: `Aston Martin ${MODEL_NAME}` });
+  await page.getByLabel("Slug (đường dẫn)").fill(SLUG);
+  await page.getByLabel("Năm sản xuất").fill("2025");
+  await page.getByLabel("Giá (VND)").fill("12000000000");
+  await page.getByLabel("Mô tả (tiếng Việt)").fill("Xe thử nghiệm E2E.");
+  await page.getByRole("button", { name: "Thêm", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/cars\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { name: SLUG })).toBeVisible();
+
+  // Cover image: re-encoded to WebP in the browser, then uploaded straight to Storage.
+  const cover = page.locator("form").filter({
+    has: page.getByLabel("Ảnh bìa", { exact: true }),
+  });
+  await cover
+    .getByLabel("Ảnh bìa", { exact: true })
+    .setInputFiles(path.join(FIXTURES, "media", "tiny.jpg"));
+  await cover.getByRole("button", { name: "Tải lên" }).click();
+  await expect(cover.getByText("Đã tải lên.")).toBeVisible();
+  await expect(page.getByText("Xe đã có ảnh bìa.")).toBeVisible();
+
+  // The model needs its licence on record first.
+  const license = page.getByRole("region", { name: "Giấy phép mô hình" });
+  await license
+    .getByLabel("Giấy phép", { exact: true })
+    .selectOption("CC-BY-4.0");
+  await license.getByLabel("Tác giả").fill("Tác giả E2E");
+  await license
+    .getByLabel("Trang nguồn của mô hình")
+    .fill("https://example.com/models/e2e");
+  await license.getByLabel("Ngày tải về").fill("2026-12-01");
+  await license.getByRole("button", { name: "Lưu" }).click();
+  await expect(license.getByText("Đã lưu.")).toBeVisible();
+  await expect(page.getByText(/^Cần nhập đủ giấy phép/)).toHaveCount(0);
+
+  const model = page.locator("form").filter({
+    has: page.getByLabel("Mô hình 3D (.glb)"),
+  });
+  await model
+    .getByLabel("Mô hình 3D (.glb)")
+    .setInputFiles(path.join(FIXTURES, "glb", "ok.glb"));
+  await model.getByRole("button", { name: "Tải lên" }).click();
+  await expect(model.getByText("Đã tải lên.")).toBeVisible();
+  await expect(page.getByText("Xe đã có mô hình 3D.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Hiện xe" }).click();
+  await expect(page.getByRole("button", { name: "Ẩn xe" })).toBeVisible();
+
+  await page.goto(`/cars?q=${MODEL_NAME}`);
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await page.getByRole("link", { name: new RegExp(MODEL_NAME) }).click();
+  await expect(page).toHaveURL(new RegExp(`/cars/${SLUG}$`));
+  await expect(page.getByText(/Mô hình 3D/)).toBeVisible();
+  await expect(page.getByText(/CC-BY-4\.0/)).toBeVisible();
+});

@@ -198,6 +198,18 @@ export async function updateCar(
   }
 
   const supabase = await createServerSupabase();
+  if (values.part === "description" && !row.description) {
+    // The publish rule (a Vietnamese description) must keep holding after publishing.
+    const { data: car, error: loadError } = await supabase
+      .from("cars")
+      .select("is_published")
+      .eq("id", id.data)
+      .maybeSingle();
+    if (loadError)
+      return withValues(carFailure("updateCar", loadError), values);
+    if (car?.is_published)
+      return withValues({ ok: false, error: "needs_description" }, values);
+  }
   const { data, error } = await supabase
     .from("cars")
     .update(row)

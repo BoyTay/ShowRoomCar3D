@@ -1,22 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Currency } from "@/lib/money";
+import { isForeignCurrency, type ForeignCurrency } from "@/lib/money";
 import type { Database } from "@/types/database";
 
-export type ForeignCurrency = Exclude<Currency, "VND">;
+export type { ForeignCurrency };
 
 export type DisplayRates = {
   rates: Partial<Record<ForeignCurrency, number>>;
   fetchedAt: string | null;
   stale: boolean;
 };
-
-const FOREIGN: readonly ForeignCurrency[] = ["USD", "EUR"];
-
-function isForeign(value: unknown): value is ForeignCurrency {
-  return (
-    typeof value === "string" && (FOREIGN as readonly string[]).includes(value)
-  );
-}
 
 /** True when there is no timestamp, it is unparsable, or it is older than `maxHours`. */
 export function isStale(
@@ -43,7 +35,7 @@ export async function getDisplayRates(
     .eq("key", "display_currencies")
     .maybeSingle();
   if (setting.error || !Array.isArray(setting.data?.value)) return empty;
-  const wanted = setting.data.value.filter(isForeign);
+  const wanted = setting.data.value.filter(isForeignCurrency);
   if (wanted.length === 0) return empty;
 
   const { data, error } = await db
@@ -57,7 +49,8 @@ export async function getDisplayRates(
   const rates: DisplayRates["rates"] = {};
   let fetchedAt: string | null = null;
   for (const row of data) {
-    if (!isForeign(row.currency) || rates[row.currency] !== undefined) continue;
+    if (!isForeignCurrency(row.currency) || rates[row.currency] !== undefined)
+      continue;
     const rate = Number(row.rate_per_vnd);
     if (!Number.isFinite(rate) || rate <= 0) continue;
     rates[row.currency] = rate;

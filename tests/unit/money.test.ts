@@ -1,5 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { convertFromVnd, formatMoney } from "@/lib/money";
+import {
+  DISPLAY_CURRENCIES,
+  FOREIGN_CURRENCIES,
+  convertFromVnd,
+  formatMoney,
+  isForeignCurrency,
+} from "@/lib/money";
+
+describe("currency lists", () => {
+  it("defines the foreign currencies once and derives the display list", () => {
+    expect(FOREIGN_CURRENCIES).toEqual(["USD", "EUR"]);
+    expect(DISPLAY_CURRENCIES).toEqual(["VND", "USD", "EUR"]);
+  });
+
+  it("recognises only foreign currency codes", () => {
+    expect(isForeignCurrency("USD")).toBe(true);
+    expect(isForeignCurrency("EUR")).toBe(true);
+    expect(isForeignCurrency("VND")).toBe(false);
+    expect(isForeignCurrency("JPY")).toBe(false);
+    expect(isForeignCurrency(5)).toBe(false);
+  });
+});
 
 describe("formatMoney", () => {
   it("formats VND in Vietnamese with grouping dots and the dong sign", () => {

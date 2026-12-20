@@ -1,25 +1,19 @@
 import { NextResponse } from "next/server";
 import { verifyCronSecret } from "@/lib/cron";
 import { serverEnv } from "@/lib/env.server";
-import type { Currency } from "@/lib/money";
+import {
+  FOREIGN_CURRENCIES,
+  isForeignCurrency,
+  type ForeignCurrency,
+} from "@/lib/money";
 import { openErApiSource } from "@/lib/rates/open-er-api";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 
-type ForeignCurrency = Exclude<Currency, "VND">;
-
-const KNOWN: readonly ForeignCurrency[] = ["USD", "EUR"];
-
-function isForeign(value: unknown): value is ForeignCurrency {
-  return (
-    typeof value === "string" && (KNOWN as readonly string[]).includes(value)
-  );
-}
-
 /** `app_settings.display_currencies`, keeping known foreign codes; USD + EUR when unusable. */
 function currenciesFromSetting(value: unknown): ForeignCurrency[] {
-  if (!Array.isArray(value)) return [...KNOWN];
-  const wanted = [...new Set(value.filter(isForeign))];
-  return wanted.length > 0 ? wanted : [...KNOWN];
+  if (!Array.isArray(value)) return [...FOREIGN_CURRENCIES];
+  const wanted = [...new Set(value.filter(isForeignCurrency))];
+  return wanted.length > 0 ? wanted : [...FOREIGN_CURRENCIES];
 }
 
 /**

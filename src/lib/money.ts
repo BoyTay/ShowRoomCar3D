@@ -2,7 +2,22 @@ import type { Locale } from "@/i18n/routing";
 
 export type Currency = "VND" | "USD" | "EUR";
 
-export const DISPLAY_CURRENCIES: readonly Currency[] = ["VND", "USD", "EUR"];
+export type ForeignCurrency = Exclude<Currency, "VND">;
+
+/** The one list of foreign display currencies: rates, the cron job and the switcher derive from it. */
+export const FOREIGN_CURRENCIES: readonly ForeignCurrency[] = ["USD", "EUR"];
+
+export const DISPLAY_CURRENCIES: readonly Currency[] = [
+  "VND",
+  ...FOREIGN_CURRENCIES,
+];
+
+export function isForeignCurrency(value: unknown): value is ForeignCurrency {
+  return (
+    typeof value === "string" &&
+    (FOREIGN_CURRENCIES as readonly string[]).includes(value)
+  );
+}
 
 const INTL_LOCALE: Record<Locale, string> = { vi: "vi-VN", en: "en-US" };
 

@@ -2,7 +2,7 @@
 
 Website showroom siêu xe 3D: xem xe, cấu hình, đặt lịch lái thử và đặt cọc. Next.js 16 + Supabase, giao diện tiếng Việt và tiếng Anh.
 
-Kế hoạch: [`docs/superpowers/plans/2026-12-09-phase-1-nen-mong.md`](docs/superpowers/plans/2026-12-09-phase-1-nen-mong.md) (Giai đoạn 1 – Nền móng).
+Kế hoạch: [`docs/superpowers/plans/2026-12-09-phase-1-nen-mong.md`](docs/superpowers/plans/2026-12-09-phase-1-nen-mong.md) (Giai đoạn 1 – Nền móng, xong) · [`docs/superpowers/plans/2026-12-20-phase-2-danh-muc-xe.md`](docs/superpowers/plans/2026-12-20-phase-2-danh-muc-xe.md) (Giai đoạn 2 – Danh mục xe, thiết kế ở [`docs/superpowers/specs/2026-12-20-phase-2-danh-muc-xe-design.md`](docs/superpowers/specs/2026-12-20-phase-2-danh-muc-xe-design.md)).
 
 ## Chạy trên máy
 

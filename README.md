@@ -28,11 +28,15 @@ Tài khoản thử (chỉ local và CI, mật khẩu `Showroom!Test2026`): `admi
 | `npm run db:types` / `db:types:check` | sinh / kiểm `src/types/database.ts` |
 | `npm run build && npm run e2e` | E2E (Playwright) trên bản build |
 | `npm run check:bundle` | quét bí mật trong bundle trình duyệt (sau build) |
+| `npm run glb:fixtures` | sinh lại tệp mẫu GLB và ảnh cho unit test (`tests/fixtures`) |
+| `npm run glb:optimize -- <vào> <ra.glb> [--map …] [--list]` | chuẩn hoá mô hình GLB (xem runbook GLB) |
 
 ## Tài liệu vận hành
 
 - [Môi trường và biến](docs/runbooks/environments.md)
 - [Sao lưu, khôi phục, triển khai migration](docs/runbooks/backup-restore.md)
+- [Chuẩn hoá mô hình GLB](docs/runbooks/glb-pipeline.md)
+- [Giấy phép và ghi nguồn nội dung](docs/runbooks/content-licensing.md)
 - [Quyết định: nguồn schema](docs/decisions/0001-schema-source.md)
 
 ## Nghiệm thu cổng G1

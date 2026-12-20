@@ -19,7 +19,8 @@
     "db:types:check": "node scripts/check-db-types.mjs",
     "e2e": "playwright test --trace off",
     "check:bundle": "node scripts/check-client-bundle.mjs",
-    "glb:fixtures": "node scripts/glb/make-fixture.mjs"
+    "glb:fixtures": "node scripts/glb/make-fixture.mjs",
+    "glb:optimize": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/glb/optimize.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

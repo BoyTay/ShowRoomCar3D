@@ -53,7 +53,11 @@ test.describe("đổi tiền tệ", () => {
   }) => {
     await page.goto("/cars");
     // The header switcher is first a disabled placeholder while it streams in.
-    const currency = page.locator('select[name="currency"]:not([disabled])');
+    // With cacheComponents Next keeps the previous route (here the other locale)
+    // mounted but hidden after a navigation, so only match the visible switcher.
+    const currency = page.locator(
+      'select[name="currency"]:visible:not([disabled])',
+    );
     await currency.selectOption("USD");
     // Intl puts a no-break space before "US$" in Vietnamese; \s matches it.
     await expect(page.getByText(/≈\s[\d.]+\sUS\$/).first()).toBeVisible();

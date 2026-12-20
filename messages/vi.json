@@ -137,6 +137,11 @@
       "invalid": "Thông tin chưa hợp lệ, vui lòng kiểm tra lại.",
       "unauthenticated": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
       "weak_password": "Mật khẩu quá yếu. Dùng ít nhất 8 ký tự, khó đoán hơn."
+    },
+    "nav": {
+      "label": "Menu tài khoản",
+      "profile": "Hồ sơ",
+      "favorites": "Yêu thích"
     }
   },
   "Admin": {
@@ -313,5 +318,15 @@
       "source": "nguồn"
     },
     "loading": "Đang tải thông tin xe…"
+  },
+  "Favorites": {
+    "title": "Xe yêu thích",
+    "loading": "Đang tải danh sách yêu thích…",
+    "count": "{count} xe",
+    "empty": "Bạn chưa có xe yêu thích nào.",
+    "browse": "Xem danh sách xe",
+    "add": "Thêm {name} vào yêu thích",
+    "remove": "Bỏ {name} khỏi yêu thích",
+    "notFound": "Xe này không còn khả dụng."
   }
 }

@@ -1,0 +1,73 @@
+"use client";
+
+import { Heart } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useActionState } from "react";
+import { toggleFavorite } from "@/app/[locale]/account/favorites/actions";
+import { Button } from "@/components/ui/button";
+import type { ActionResult } from "@/lib/action-result";
+
+type State = ActionResult<"unauthenticated" | "not_found">;
+
+/**
+ * Heart toggle. A plain form posting to a Server Action, so it works without JS;
+ * `aria-pressed` carries the state. Must render inside <Suspense> (it reads the
+ * search params) which every call site already does. Inside a card it needs
+ * `relative z-10` on a wrapper to stay above the stretched card link.
+ */
+export function FavoriteButton({
+  carId,
+  favorited,
+  name,
+}: {
+  carId: string;
+  favorited: boolean;
+  /** Car name, so each heart in a grid has a distinct accessible name. */
+  name: string;
+}) {
+  const t = useTranslations("Favorites");
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const [state, formAction, pending] = useActionState<State, FormData>(
+    toggleFavorite,
+    { ok: true },
+  );
+
+  return (
+    <form action={formAction} className="flex items-center gap-2">
+      <input type="hidden" name="carId" value={carId} />
+      {/* Where to come back to after signing in; the action validates it. */}
+      <input
+        type="hidden"
+        name="next"
+        value={search ? `${pathname}?${search}` : pathname}
+      />
+      {state.ok ? null : (
+        <span
+          role="alert"
+          className="bg-background text-destructive rounded px-1.5 py-0.5 text-xs"
+        >
+          {t("notFound")}
+        </span>
+      )}
+      <Button
+        type="submit"
+        variant="outline"
+        size="icon"
+        aria-pressed={favorited}
+        aria-label={t(favorited ? "remove" : "add", { name })}
+        title={t(favorited ? "remove" : "add", { name })}
+        disabled={pending}
+        className="bg-background/90 rounded-full"
+      >
+        <Heart
+          aria-hidden
+          className={
+            favorited ? "fill-destructive text-destructive" : undefined
+          }
+        />
+      </Button>
+    </form>
+  );
+}

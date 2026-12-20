@@ -5,6 +5,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { cache, Suspense } from "react";
+import { FavoriteButton } from "@/components/catalog/favorite-button";
 import { Gallery, type GalleryItem } from "@/components/catalog/gallery";
 import { ModelCredit } from "@/components/catalog/model-credit";
 import { PanoramaViewer } from "@/components/catalog/panorama-viewer";
@@ -14,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { publicAssetUrl } from "@/lib/assets";
+import { getFavoriteIds } from "@/lib/catalog/favorites";
 import { getCarDetail, type CarMedia } from "@/lib/catalog/queries";
 import { canDeposit, statusBadge } from "@/lib/catalog/status";
 import { pickLocale, type I18nText } from "@/lib/i18n-text";
@@ -94,10 +96,11 @@ async function CarDetailBody({
   const detail = await loadCar(slug);
   if (!detail) notFound();
 
-  const [t, tCars, locale] = await Promise.all([
+  const [t, tCars, locale, favoriteIds] = await Promise.all([
     getTranslations("Car"),
     getTranslations("Cars"),
     getLocale().then((l) => l as Locale),
+    getFavoriteIds(),
   ]);
 
   const { car, brand, model, specs, media } = detail;
@@ -237,7 +240,14 @@ async function CarDetailBody({
                   {t("deposit.button")}
                 </Button>
               ) : null}
-              {/* Task 9: <FavoriteButton /> goes here. */}
+              {/* A draft (staff preview) cannot be favourited. */}
+              {car.is_published ? (
+                <FavoriteButton
+                  carId={car.id}
+                  favorited={favoriteIds.has(car.id)}
+                  name={name}
+                />
+              ) : null}
             </div>
             <p className="text-muted-foreground text-sm">
               {depositOpen

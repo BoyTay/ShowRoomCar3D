@@ -11,6 +11,7 @@ import {
   parseCarFilters,
   toSearchParams,
 } from "@/lib/catalog/filters";
+import { getFavoriteIds } from "@/lib/catalog/favorites";
 import { listCars, listFilterBrands } from "@/lib/catalog/queries";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -39,9 +40,11 @@ async function CarsResults({
   const filters = parseCarFilters(sp);
 
   const db = await createServerSupabase();
-  const [{ items, total }, brands] = await Promise.all([
+  // One favourites query for the whole page (empty for guests), not one per card.
+  const [{ items, total }, brands, favoriteIds] = await Promise.all([
     listCars(db, filters),
     listFilterBrands(db),
+    getFavoriteIds(),
   ]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -76,7 +79,7 @@ async function CarsResults({
           <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((car) => (
               <li key={car.id}>
-                <CarCard car={car} />
+                <CarCard car={car} favorited={favoriteIds.has(car.id)} />
               </li>
             ))}
           </ul>

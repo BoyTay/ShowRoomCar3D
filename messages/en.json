@@ -137,6 +137,11 @@
       "invalid": "Some details are not valid, please check them.",
       "unauthenticated": "Your session has expired. Please sign in again.",
       "weak_password": "That password is too weak. Use at least 8 characters that are hard to guess."
+    },
+    "nav": {
+      "label": "Account menu",
+      "profile": "Profile",
+      "favorites": "Favorites"
     }
   },
   "Admin": {
@@ -313,5 +318,15 @@
       "source": "source"
     },
     "loading": "Loading car details…"
+  },
+  "Favorites": {
+    "title": "Favorite cars",
+    "loading": "Loading your favorites…",
+    "count": "{count, plural, one {# car} other {# cars}}",
+    "empty": "You have no favorite cars yet.",
+    "browse": "Browse cars",
+    "add": "Add {name} to favorites",
+    "remove": "Remove {name} from favorites",
+    "notFound": "This car is no longer available."
   }
 }

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Suspense } from "react";
+import { FavoriteButton } from "@/components/catalog/favorite-button";
 import { Price } from "@/components/catalog/price";
 import { StatusBadge } from "@/components/catalog/status-badge";
 import { Link } from "@/i18n/navigation";
@@ -10,10 +11,15 @@ const PLACEHOLDER = "/placeholder-car.svg";
 
 /**
  * Listing card, reused by /cars and /account/favorites. The whole card is one
- * link (stretched). `favorited` is accepted for the favourite button that Task 9
- * adds in the top-right slot (needs `relative z-10` to stay above the link).
+ * link (stretched); the favourite heart sits above it (`relative z-10`).
  */
-export function CarCard({ car }: { car: CarCardData; favorited?: boolean }) {
+export function CarCard({
+  car,
+  favorited = false,
+}: {
+  car: CarCardData;
+  favorited?: boolean;
+}) {
   const name = `${car.brand_name} ${car.model_name}`;
   const src = car.thumbnail_url
     ? publicAssetUrl("car-media", car.thumbnail_url)
@@ -29,6 +35,9 @@ export function CarCard({ car }: { car: CarCardData; favorited?: boolean }) {
         unoptimized
         className="aspect-[8/5] w-full object-cover"
       />
+      <div className="absolute top-2 right-2 z-10">
+        <FavoriteButton carId={car.id} favorited={favorited} name={name} />
+      </div>
       <div className="flex flex-col gap-2 p-4">
         <h2 className="text-base leading-snug font-medium">
           <Link

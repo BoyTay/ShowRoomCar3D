@@ -1,6 +1,6 @@
 begin;
 \ir _helpers.psql
-select plan(16);
+select plan(18);
 -- Storage blocks SQL deletes (the API deletes for real); allow them so RLS is what we test.
 set local storage.allow_delete_query = 'true';
 \ir _catalog_fixture.psql
@@ -33,6 +33,16 @@ select lives_ok(
 select throws_ok(
   $$insert into storage.objects (bucket_id, name) values ('car-models', 'other/a.glb')$$,
   '42501', null, 'staff cannot upload outside cars/');
+
+-- A validated object cannot be replaced: signed uploads only insert, so staff have no UPDATE.
+select is(
+  tests.affected($$update storage.objects set metadata = '{"v":2}'
+                   where bucket_id = 'car-models' and name like 'cars/%'$$),
+  0::bigint, 'staff cannot overwrite a stored model');
+select is(
+  tests.affected($$update storage.objects set metadata = '{"v":2}'
+                   where bucket_id = 'car-media' and name like 'cars/%'$$),
+  0::bigint, 'staff cannot overwrite stored media');
 
 select tests.login_as('khach.a@showroom.test');
 select throws_ok(

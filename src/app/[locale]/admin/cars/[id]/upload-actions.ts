@@ -127,7 +127,7 @@ export async function createUploadUrl(input: {
   // The session client: the staff Storage policies are a second layer of defence.
   const { data, error } = await db.storage
     .from(bucket)
-    .createSignedUploadUrl(path);
+    .createSignedUploadUrl(path, { upsert: false });
   if (error || !data) return failed("createSignedUploadUrl", error);
   return { ok: true, data: { bucket, path, token: data.token } };
 }

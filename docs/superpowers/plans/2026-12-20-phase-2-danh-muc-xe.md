@@ -22,8 +22,9 @@
 | --- | --- | --- |
 | Nguồn tỷ giá | open.er-api.com (Open Access), gọi gốc USD, tính `rate_per_vnd = rates[X] / rates.VND`; bắt buộc link "Rates By Exchange Rate API" tới https://www.exchangerate-api.com | chủ dự án, 2026-12-20 |
 | Ngoại tệ hiển thị | USD, EUR (`app_settings.display_currencies`) | chủ dự án, 2026-12-20 |
-| Xe ban đầu | 5 xe hãng thật như seed, dòng "dữ liệu minh hoạ, không liên kết với hãng" trên mọi trang công khai; mô hình CC-BY-4.0/CC0 từ Sketchfab, ảnh từ Wikimedia Commons | **đề xuất, chờ chủ dự án xác nhận**; nếu đổi sang xe không thương hiệu thì chỉ Task 16 và chuỗi disclaimer đổi |
+| Xe ban đầu | 5 xe hãng thật như seed, dòng "dữ liệu minh hoạ, không liên kết với hãng" trên mọi trang công khai; mô hình CC-BY-4.0/CC0 từ Sketchfab, ảnh từ Wikimedia Commons | chủ dự án, 2026-12-20 |
 | Nén GLB | Meshopt + texture WebP, chạy bằng script trên máy | spec mục 4.1, 5.5 |
+| Cách thực hiện | Subagent-driven: mỗi task một subagent làm và một reviewer kiểm trước khi sang task sau | chủ dự án, 2026-12-20 |
 
 ## Global Constraints
 

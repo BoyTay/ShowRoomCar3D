@@ -1,6 +1,6 @@
 # Giai đoạn 2 – Danh mục xe và quản trị nội dung – Thiết kế
 
-Ngày: 2026-12-20 · Trạng thái: **đã chốt nguồn tỷ giá và ngoại tệ (2026-12-20); điểm xe ban đầu theo đề xuất, chờ xác nhận** · Nguồn: SRS (gốc repo), kế hoạch 6 giai đoạn (https://claude.ai/artifact/EpqzkXUTE9MoC29PZRNTGr) mục "Giai đoạn 2", kế hoạch và quyết định Giai đoạn 1 trong `docs/superpowers/plans/`.
+Ngày: 2026-12-20 · Trạng thái: **đã duyệt (2026-12-20)** · Nguồn: SRS (gốc repo), kế hoạch 6 giai đoạn (https://claude.ai/artifact/EpqzkXUTE9MoC29PZRNTGr) mục "Giai đoạn 2", kế hoạch và quyết định Giai đoạn 1 trong `docs/superpowers/plans/`.
 
 ## 1. Mục đích
 
@@ -88,7 +88,7 @@ Nhân viên đưa được xe thật lên hệ thống (thông số, mô tả ha
 
 **5.11. Kiểm thử**: unit (money, tham số lọc, `inspectGlb` với GLB mẫu tự sinh, `canDeposit`, adapter tỷ giá với fetch giả), pgTAP (mục 5.1), E2E (nhân viên tạo xe + upload GLB mẫu → xe hiện trên `/cars`; khách lọc, xem chi tiết, đổi tiền tệ; khách thêm/bỏ yêu thích; khách thường vào `/admin/cars` bị 404). Đo LCP bằng Lighthouse trên demo, ghi vào README như bảng G1.
 
-**5.12. Dữ liệu xe ban đầu** (đề xuất, chờ xác nhận): giữ 5 xe hãng thật như seed hiện tại vì bản demo là portfolio và người xem nhận ra xe ngay. Bù lại rủi ro nhãn hiệu (SRS 9.3, R9): mọi trang công khai có dòng "Dữ liệu minh hoạ, không liên kết với các hãng xe" và xe vẫn mang nhãn dữ liệu mẫu; quyết định này được xem lại ở GĐ6 trước khi nhận tiền thật. Claude tìm trên Sketchfab các mô hình CC-BY-4.0 hoặc CC0 khớp 5 xe (ưu tiên ≤ 50 MB bản gốc, có material tách sơn/mâm/nội thất), gửi danh sách để chủ dự án duyệt; người chủ dự án tự tải về (cần tài khoản Sketchfab). Xe nào không có mô hình đạt giấy phép thì đổi sang mẫu xe khác cùng hãng có mô hình đạt. Giấy phép CC-BY của tác giả mô hình không thay cho quyền nhãn hiệu của hãng: ghi rõ điều này trong runbook.
+**5.12. Dữ liệu xe ban đầu** (chủ dự án đã chốt 2026-12-20): giữ 5 xe hãng thật như seed hiện tại vì bản demo là portfolio và người xem nhận ra xe ngay. Bù lại rủi ro nhãn hiệu (SRS 9.3, R9): mọi trang công khai có dòng "Dữ liệu minh hoạ, không liên kết với các hãng xe" và xe vẫn mang nhãn dữ liệu mẫu; quyết định này được xem lại ở GĐ6 trước khi nhận tiền thật. Claude tìm trên Sketchfab các mô hình CC-BY-4.0 hoặc CC0 khớp 5 xe (ưu tiên ≤ 50 MB bản gốc, có material tách sơn/mâm/nội thất), gửi danh sách để chủ dự án duyệt; người chủ dự án tự tải về (cần tài khoản Sketchfab). Xe nào không có mô hình đạt giấy phép thì đổi sang mẫu xe khác cùng hãng có mô hình đạt. Giấy phép CC-BY của tác giả mô hình không thay cho quyền nhãn hiệu của hãng: ghi rõ điều này trong runbook.
 
 ## 6. Quyết định của Claude sau vòng đọc của người dựng (bạn kiểm lại khi đọc)
 

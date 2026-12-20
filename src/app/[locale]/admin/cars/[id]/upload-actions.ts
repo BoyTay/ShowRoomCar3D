@@ -67,13 +67,20 @@ function ownedPath(carId: string, url: string | null): string | null {
     : null;
 }
 
-type Car = { id: string; glb_url: string | null };
+type Car = {
+  id: string;
+  glb_url: string | null;
+  thumbnail_url: string | null;
+};
 
-/** The car, or the failure to return: staff read every car under RLS. */
+/**
+ * The car, or the failure to return: staff read every car under RLS. `id` is the database's own
+ * (lower-case) spelling: every path is built from and checked against it.
+ */
 async function loadCar(db: Session, carId: string): Promise<Car | Fail> {
   const { data, error } = await db
     .from("cars")
-    .select("id, glb_url")
+    .select("id, glb_url, thumbnail_url")
     .eq("id", carId)
     .maybeSingle();
   if (error) return failed("load car", error);
@@ -115,7 +122,7 @@ export async function createUploadUrl(input: {
   });
   if (!request.ok) return fail(request.error);
 
-  const path = buildObjectPath(carId.data, request.kind, request.ext);
+  const path = buildObjectPath(car.id, request.kind, request.ext);
   const { bucket } = UPLOAD_RULES[request.kind];
   // The session client: the staff Storage policies are a second layer of defence.
   const { data, error } = await db.storage
@@ -208,7 +215,7 @@ async function inspectUpload(
   return { ok: true, warnings: [] };
 }
 
-type MediaRow = { id: string; sort_order: number };
+type MediaRow = { id: string; sort_order: number; url: string };
 
 async function listMedia(
   db: Session,
@@ -216,7 +223,7 @@ async function listMedia(
 ): Promise<MediaRow[] | Fail> {
   const { data, error } = await db
     .from("car_media")
-    .select("id, sort_order")
+    .select("id, sort_order, url")
     .eq("car_id", carId)
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
@@ -262,7 +269,11 @@ export async function attachUpload(
   if (!isUploadKind(input.kind)) return fail("bad_kind");
   const kind = input.kind;
 
-  // Nothing is downloaded until every path is known to be this car's.
+  const db = await createServerSupabase();
+  const car = await loadCar(db, carId.data);
+  if (isFail(car)) return car;
+
+  // Nothing is downloaded until every path is known to be this car's, and unused.
   const paths: string[] = [input.path];
   if (kind === "cover") {
     if (typeof input.path640 !== "string") return fail("missing");
@@ -271,15 +282,27 @@ export async function attachUpload(
   if (
     new Set(paths).size !== paths.length ||
     !paths.every(
-      (p) => typeof p === "string" && isOwnUploadPath(carId.data, kind, p),
+      (p) => typeof p === "string" && isOwnUploadPath(car.id, kind, p),
     )
   )
     return fail("forbidden_path");
   const [path, path640] = paths as [string, string?];
 
-  const db = await createServerSupabase();
-  const car = await loadCar(db, carId.data);
-  if (isFail(car)) return car;
+  // A replayed or doubled-up call must not add a second row for a file that is already live, and
+  // must not delete it when a later step fails: such a call is refused before anything changes.
+  let rows: MediaRow[] = [];
+  if (kind === "model") {
+    if (ownedPath(car.id, car.glb_url) === path) return fail("forbidden_path");
+  } else {
+    const listed = await listMedia(db, car.id);
+    if (isFail(listed)) return listed;
+    rows = listed;
+    const inUse = new Set([
+      ...rows.map((r) => ownedPath(car.id, r.url)),
+      ownedPath(car.id, car.thumbnail_url),
+    ]);
+    if (paths.some((p) => inUse.has(p))) return fail("forbidden_path");
+  }
 
   const { bucket } = UPLOAD_RULES[kind];
   const admin = createAdminSupabase();
@@ -332,8 +355,6 @@ export async function attachUpload(
     return { ok: true, data: { warnings } };
   }
 
-  const rows = await listMedia(db, car.id);
-  if (isFail(rows)) return discard(rows);
   const meta = cleanMeta(input);
   const type = kind === "panorama" || kind === "video" ? kind : "image";
 

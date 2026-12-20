@@ -206,8 +206,12 @@ function jpeg(width: number, height: number, extra = 0): Uint8Array {
 }
 
 type World = {
-  car?: { id: string; glb_url: string | null } | null;
-  media?: { id: string; sort_order: number }[];
+  car?: {
+    id: string;
+    glb_url: string | null;
+    thumbnail_url?: string | null;
+  } | null;
+  media?: { id: string; sort_order: number; url?: string }[];
   mediaRow?: { id: string; car_id: string; type: string; url: string } | null;
   carUpdateError?: { code?: string; message: string };
   mediaInsertError?: { code?: string; message: string };
@@ -315,6 +319,13 @@ describe("createUploadUrl", () => {
     ]);
   });
 
+  it("builds the path from the database's lower-case id, not the caller's", async () => {
+    const res = await createUploadUrl({ ...input, carId: CAR.toUpperCase() });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.data.path.startsWith(`cars/${CAR}/image/`)).toBe(true);
+  });
+
   it("returns a failure when Storage refuses to sign", async () => {
     mocks.signed.error = { message: "boom" };
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -368,6 +379,100 @@ describe("attachUpload: validation before and after download", () => {
     expect(res).toEqual({ ok: false, error: "forbidden_path" });
     expect(mocks.downloads).toEqual([]);
     expect(mocks.removes).toEqual([]);
+  });
+
+  it("accepts an upper-case car id and checks paths against the stored lower-case id", async () => {
+    mocks.files.set(path("image"), fixture("media", "tiny.webp"));
+    const ok = await attachUpload({
+      carId: CAR.toUpperCase(),
+      kind: "image",
+      path: path("image"),
+    });
+    expect(ok).toEqual({ ok: true, data: { warnings: [] } });
+
+    const upper = `cars/${CAR.toUpperCase()}/image/abc-123.webp`;
+    const bad = await attachUpload({
+      carId: CAR.toUpperCase(),
+      kind: "image",
+      path: upper,
+    });
+    expect(bad).toEqual({ ok: false, error: "forbidden_path" });
+    expect(mocks.removes).toEqual([]);
+  });
+
+  describe("a path that is already in use", () => {
+    it("is refused for a model and nothing is deleted", async () => {
+      const used = path("model", "live", "glb");
+      world({ car: { id: CAR, glb_url: publicAssetUrl("car-models", used) } });
+      mocks.files.set(used, fixture("glb", "ok.glb"));
+      const res = await attachUpload({ carId: CAR, kind: "model", path: used });
+      expect(res).toEqual({ ok: false, error: "forbidden_path" });
+      expect(mocks.downloads).toEqual([]);
+      expect(mocks.removes).toEqual([]);
+      expect(opsOf("update:cars")).toEqual([]);
+    });
+
+    it("is refused for an image already in the gallery", async () => {
+      world({
+        media: [
+          {
+            id: "m1",
+            sort_order: 0,
+            url: publicAssetUrl("car-media", path("image")),
+          },
+        ],
+      });
+      mocks.files.set(path("image"), fixture("media", "tiny.webp"));
+      const res = await attachUpload({
+        carId: CAR,
+        kind: "image",
+        path: path("image"),
+      });
+      expect(res).toEqual({ ok: false, error: "forbidden_path" });
+      expect(mocks.downloads).toEqual([]);
+      expect(mocks.removes).toEqual([]);
+      expect(opsOf("insert:car_media")).toEqual([]);
+    });
+
+    it("is refused for a cover whose main file is already a gallery row", async () => {
+      world({
+        media: [
+          {
+            id: "m1",
+            sort_order: 0,
+            url: publicAssetUrl("car-media", path("cover", "big")),
+          },
+        ],
+      });
+      const res = await attachUpload({
+        carId: CAR,
+        kind: "cover",
+        path: path("cover", "big"),
+        path640: path("cover", "fresh"),
+      });
+      expect(res).toEqual({ ok: false, error: "forbidden_path" });
+      expect(mocks.removes).toEqual([]);
+      expect(opsOf("insert:car_media")).toEqual([]);
+    });
+
+    it("is refused for a cover whose 640 copy is the car's thumbnail", async () => {
+      world({
+        car: {
+          id: CAR,
+          glb_url: null,
+          thumbnail_url: publicAssetUrl("car-media", path("cover", "small")),
+        },
+      });
+      const res = await attachUpload({
+        carId: CAR,
+        kind: "cover",
+        path: path("cover", "fresh"),
+        path640: path("cover", "small"),
+      });
+      expect(res).toEqual({ ok: false, error: "forbidden_path" });
+      expect(mocks.removes).toEqual([]);
+      expect(opsOf("update:cars")).toEqual([]);
+    });
   });
 
   it("checks path640 against the same prefix before any download", async () => {

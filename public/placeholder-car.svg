@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Car">
+  <rect width="640" height="400" fill="#e5e7eb"/>
+  <g fill="#9ca3af">
+    <path d="M110 250c4-30 22-48 52-56l62-20c18-16 40-26 70-26h70c30 0 52 12 70 34l48 14c26 8 40 26 42 54v20H110z"/>
+  </g>
+  <g fill="#6b7280">
+    <circle cx="210" cy="262" r="34"/>
+    <circle cx="450" cy="262" r="34"/>
+  </g>
+  <g fill="#e5e7eb">
+    <circle cx="210" cy="262" r="16"/>
+    <circle cx="450" cy="262" r="16"/>
+  </g>
+</svg>

@@ -5,7 +5,8 @@
   },
   "Home": {
     "title": "Showroom siêu xe 3D",
-    "subtitle": "Sảnh trưng bày 3D đang được xây dựng."
+    "subtitle": "Sảnh trưng bày 3D đang được xây dựng.",
+    "viewCars": "Xem danh sách xe"
   },
   "LocaleSwitcher": {
     "label": "Ngôn ngữ",
@@ -34,7 +35,8 @@
     "login": "Đăng nhập",
     "account": "Tài khoản",
     "admin": "Quản trị",
-    "logout": "Đăng xuất"
+    "logout": "Đăng xuất",
+    "cars": "Xe"
   },
   "Auth": {
     "email": "Email",
@@ -175,6 +177,70 @@
       "last_admin": "Phải còn ít nhất một quản trị viên. Hãy cấp quyền cho người khác trước.",
       "not_found": "Không tìm thấy người dùng này.",
       "invalid": "Yêu cầu không hợp lệ."
+    }
+  },
+  "Cars": {
+    "title": "Xe đang bán",
+    "loading": "Đang tải danh sách xe…",
+    "meta": {
+      "title": "Xe đang bán",
+      "description": "Duyệt danh sách siêu xe đang có tại showroom, lọc theo hãng, giá, năm và nhiều tiêu chí khác."
+    },
+    "count": "{count} xe",
+    "empty": "Không có xe nào khớp bộ lọc.",
+    "emptyPage": "Không có xe ở trang này.",
+    "firstPage": "Về trang đầu",
+    "status": {
+      "holding": "Đang giữ chỗ",
+      "reserved": "Đã đặt cọc",
+      "sold": "Đã bán"
+    },
+    "pagination": {
+      "label": "Phân trang",
+      "prev": "Trang trước",
+      "next": "Trang sau",
+      "pageOf": "Trang {page}/{pages}"
+    },
+    "filters": {
+      "title": "Bộ lọc xe",
+      "search": "Tìm theo hãng, mẫu, năm",
+      "brands": "Hãng",
+      "priceMin": "Giá từ (VND)",
+      "priceMax": "Giá đến (VND)",
+      "yearFrom": "Năm từ",
+      "yearTo": "Năm đến",
+      "body": "Kiểu thân xe",
+      "fuel": "Nhiên liệu",
+      "condition": "Tình trạng",
+      "sort": "Sắp xếp",
+      "any": "Tất cả",
+      "apply": "Lọc",
+      "clear": "Xoá lọc",
+      "bodyTypes": {
+        "coupe": "Coupe",
+        "convertible": "Mui trần",
+        "roadster": "Roadster",
+        "sedan": "Sedan",
+        "suv": "SUV",
+        "hatchback": "Hatchback"
+      },
+      "fuels": {
+        "petrol": "Xăng",
+        "diesel": "Dầu",
+        "hybrid": "Hybrid",
+        "electric": "Điện"
+      },
+      "conditions": {
+        "new": "Mới",
+        "used": "Đã qua sử dụng"
+      },
+      "sorts": {
+        "newest": "Mới nhất",
+        "price_asc": "Giá tăng dần",
+        "price_desc": "Giá giảm dần",
+        "year_desc": "Năm mới nhất",
+        "year_asc": "Năm cũ nhất"
+      }
     }
   }
 }

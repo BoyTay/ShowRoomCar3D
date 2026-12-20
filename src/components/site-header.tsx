@@ -47,9 +47,16 @@ export async function SiteHeader() {
   return (
     <header className="border-b">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-3">
-        <Link href="/" className="font-semibold">
-          {t("brand")}
-        </Link>
+        <div className="flex items-center gap-6">
+          <Link href="/" className="font-semibold">
+            {t("brand")}
+          </Link>
+          <nav aria-label={t("brand")}>
+            <Link href="/cars" className="text-sm underline">
+              {t("cars")}
+            </Link>
+          </nav>
+        </div>
         <div className="flex items-center gap-4">
           <LocaleSwitcher />
           <Suspense fallback={<CurrencySwitcher current="VND" disabled />}>

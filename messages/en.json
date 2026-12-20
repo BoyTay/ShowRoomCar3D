@@ -5,7 +5,8 @@
   },
   "Home": {
     "title": "3D Supercar Showroom",
-    "subtitle": "The 3D showroom is under construction."
+    "subtitle": "The 3D showroom is under construction.",
+    "viewCars": "Browse cars"
   },
   "LocaleSwitcher": {
     "label": "Language",
@@ -34,7 +35,8 @@
     "login": "Sign in",
     "account": "Account",
     "admin": "Admin",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "cars": "Cars"
   },
   "Auth": {
     "email": "Email",
@@ -175,6 +177,70 @@
       "last_admin": "There must be at least one admin. Promote someone else first.",
       "not_found": "This user was not found.",
       "invalid": "The request is not valid."
+    }
+  },
+  "Cars": {
+    "title": "Cars for sale",
+    "loading": "Loading cars…",
+    "meta": {
+      "title": "Cars for sale",
+      "description": "Browse the supercars in our showroom and filter by brand, price, year and more."
+    },
+    "count": "{count, plural, one {# car} other {# cars}}",
+    "empty": "No cars match your filters.",
+    "emptyPage": "There are no cars on this page.",
+    "firstPage": "Back to the first page",
+    "status": {
+      "holding": "On hold",
+      "reserved": "Reserved",
+      "sold": "Sold"
+    },
+    "pagination": {
+      "label": "Pagination",
+      "prev": "Previous page",
+      "next": "Next page",
+      "pageOf": "Page {page} of {pages}"
+    },
+    "filters": {
+      "title": "Car filters",
+      "search": "Search brand, model, year",
+      "brands": "Brand",
+      "priceMin": "Price from (VND)",
+      "priceMax": "Price to (VND)",
+      "yearFrom": "Year from",
+      "yearTo": "Year to",
+      "body": "Body type",
+      "fuel": "Fuel",
+      "condition": "Condition",
+      "sort": "Sort by",
+      "any": "Any",
+      "apply": "Filter",
+      "clear": "Clear filters",
+      "bodyTypes": {
+        "coupe": "Coupe",
+        "convertible": "Convertible",
+        "roadster": "Roadster",
+        "sedan": "Sedan",
+        "suv": "SUV",
+        "hatchback": "Hatchback"
+      },
+      "fuels": {
+        "petrol": "Petrol",
+        "diesel": "Diesel",
+        "hybrid": "Hybrid",
+        "electric": "Electric"
+      },
+      "conditions": {
+        "new": "New",
+        "used": "Used"
+      },
+      "sorts": {
+        "newest": "Newest",
+        "price_asc": "Price: low to high",
+        "price_desc": "Price: high to low",
+        "year_desc": "Year: newest",
+        "year_asc": "Year: oldest"
+      }
     }
   }
 }

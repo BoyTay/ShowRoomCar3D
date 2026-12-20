@@ -7,6 +7,7 @@ import { connection } from "next/server";
 import { cache, Suspense } from "react";
 import { Gallery, type GalleryItem } from "@/components/catalog/gallery";
 import { ModelCredit } from "@/components/catalog/model-credit";
+import { PanoramaViewer } from "@/components/catalog/panorama-viewer";
 import { Price } from "@/components/catalog/price";
 import { StatusBadge } from "@/components/catalog/status-badge";
 import { Button } from "@/components/ui/button";
@@ -283,24 +284,19 @@ async function CarDetailBody({
         </section>
       ) : null}
 
-      {/* Task 8 replaces this static link with <PanoramaViewer>. */}
       {panoramas.length > 0 ? (
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-semibold">{t("panorama.title")}</h2>
-          <ul className="flex flex-col gap-1">
-            {panoramas.map((p) => (
-              <li key={p.id}>
-                <a
-                  href={publicAssetUrl("car-media", p.url)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline"
-                >
-                  {t("panorama.open")}
-                </a>
-              </li>
-            ))}
-          </ul>
+          {panoramas.map((p, i) => (
+            <PanoramaViewer
+              key={p.id}
+              src={publicAssetUrl("car-media", p.url)}
+              alt={
+                pickLocale(text(p.alt), locale) ||
+                t("panorama.alt", { name, index: i + 1 })
+              }
+            />
+          ))}
         </section>
       ) : null}
 

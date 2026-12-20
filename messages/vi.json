@@ -300,7 +300,13 @@
     },
     "panorama": {
       "title": "Ảnh toàn cảnh 360°",
-      "open": "Xem ảnh toàn cảnh"
+      "alt": "{name}, ảnh toàn cảnh 360° {index}",
+      "view": "Xem 360°",
+      "close": "Đóng",
+      "instructions": "Kéo chuột hoặc vuốt để xoay; dùng phím mũi tên để xoay bằng bàn phím; nhấn Esc để thoát.",
+      "unavailable": "Trình duyệt của bạn không hỗ trợ WebGL nên không xem được chế độ 360°. Bạn vẫn xem được ảnh tĩnh ở trên.",
+      "loading": "Đang tải ảnh 360°…",
+      "error": "Không tải được ảnh 360°. Vui lòng thử lại sau."
     },
     "modelCredit": {
       "label": "Mô hình 3D",

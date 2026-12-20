@@ -300,7 +300,13 @@
     },
     "panorama": {
       "title": "360° panorama",
-      "open": "View panorama"
+      "alt": "{name}, 360° panorama {index}",
+      "view": "View 360°",
+      "close": "Close",
+      "instructions": "Drag or swipe to look around; use the arrow keys to rotate with the keyboard; press Esc to exit.",
+      "unavailable": "Your browser does not support WebGL, so the 360° view is unavailable. You can still see the still image above.",
+      "loading": "Loading 360° image…",
+      "error": "Could not load the 360° image. Please try again later."
     },
     "modelCredit": {
       "label": "3D model",

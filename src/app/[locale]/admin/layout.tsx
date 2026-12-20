@@ -21,6 +21,16 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
         <Link href="/admin" className="underline">
           {t("nav.home")}
         </Link>
+        <Link href="/admin/brands" className="underline">
+          {t("nav.brands")}
+        </Link>
+        <Link href="/admin/models" className="underline">
+          {t("nav.models")}
+        </Link>
+        {/* The cars page arrives with the next catalog admin task. */}
+        <Link href="/admin/cars" className="underline">
+          {t("nav.cars")}
+        </Link>
         {isAdmin ? (
           <Link href="/admin/users" className="underline">
             {t("nav.users")}

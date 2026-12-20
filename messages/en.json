@@ -148,7 +148,10 @@
     "title": "Admin",
     "nav": {
       "home": "Overview",
-      "users": "Users"
+      "users": "Users",
+      "brands": "Brands",
+      "models": "Models",
+      "cars": "Cars"
     },
     "home": {
       "welcome": "Welcome to the admin area. Cars, orders and appointments arrive in later phases."
@@ -329,5 +332,69 @@
     "remove": "Remove {name} from favorites",
     "notFound": "This car is no longer available.",
     "failed": "Could not save. Please try again."
+  },
+  "AdminCatalog": {
+    "common": {
+      "saved": "Saved.",
+      "deleted": "Deleted.",
+      "save": "Save",
+      "create": "Add",
+      "edit": "Edit",
+      "delete": "Delete",
+      "cancel": "Close",
+      "name": "Name",
+      "slug": "Slug (URL path)",
+      "slugHint": "Lowercase letters, digits and hyphens, e.g. ferrari-296-gtb.",
+      "descriptionVi": "Description (Vietnamese)",
+      "descriptionEn": "Description (English)",
+      "descriptionHint": "Leave both empty for no description. If you fill one in, Vietnamese is required.",
+      "fieldInvalid": "This value is not valid.",
+      "empty": "Nothing here yet.",
+      "yes": "Yes",
+      "errors": {
+        "forbidden": "You are not allowed to do this.",
+        "invalid": "Please check the highlighted fields.",
+        "duplicate": "This name or slug is already in use.",
+        "not_found": "This item was not found. It may have been deleted.",
+        "failed": "Could not save. Please try again."
+      }
+    },
+    "brands": {
+      "title": "Brands",
+      "add": "Add brand",
+      "country": "Country",
+      "models": "Models"
+    },
+    "models": {
+      "title": "Car models",
+      "add": "Add car model",
+      "brand": "Brand",
+      "bodyType": "Body type",
+      "back": "Back to car models",
+      "manage": "Manage",
+      "noBrands": "Add at least one brand before adding a car model.",
+      "addBrand": "Go to brands",
+      "details": "Model details"
+    },
+    "options": {
+      "title": "Configuration options",
+      "add": "Add option",
+      "empty": "No options of this type yet.",
+      "type": "Type",
+      "types": {
+        "paint": "Paint",
+        "wheel": "Wheels",
+        "interior": "Interior"
+      },
+      "nameVi": "Name (Vietnamese)",
+      "nameEn": "Name (English)",
+      "priceDelta": "Extra price (VND)",
+      "materialKey": "Material in the 3D model",
+      "valueHex": "Colour code",
+      "valueHexHint": "Format #RRGGBB, e.g. #B3121B. May be empty.",
+      "isDefault": "Default option of this type",
+      "default": "Default",
+      "confirmDelete": "Delete option “{name}”?"
+    }
   }
 }

@@ -11,3 +11,10 @@ export function pickLocale(
   if (!text) return "";
   return text[locale].trim() !== "" ? text[locale] : text.vi;
 }
+
+/** Reads a nullable `i18n_text` column (typed as Json); the DB domain guarantees both languages are strings. */
+export function toI18nText(value: unknown): I18nText | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { vi, en } = value as Record<string, unknown>;
+  return typeof vi === "string" && typeof en === "string" ? { vi, en } : null;
+}

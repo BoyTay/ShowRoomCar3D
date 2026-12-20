@@ -148,7 +148,10 @@
     "title": "Quản trị",
     "nav": {
       "home": "Tổng quan",
-      "users": "Người dùng"
+      "users": "Người dùng",
+      "brands": "Hãng",
+      "models": "Mẫu xe",
+      "cars": "Xe"
     },
     "home": {
       "welcome": "Chào mừng đến khu quản trị. Các mục quản lý xe, đơn hàng và lịch hẹn sẽ có ở các giai đoạn sau."
@@ -329,5 +332,69 @@
     "remove": "Bỏ {name} khỏi yêu thích",
     "notFound": "Xe này không còn khả dụng.",
     "failed": "Không lưu được. Vui lòng thử lại."
+  },
+  "AdminCatalog": {
+    "common": {
+      "saved": "Đã lưu.",
+      "deleted": "Đã xoá.",
+      "save": "Lưu",
+      "create": "Thêm",
+      "edit": "Sửa",
+      "delete": "Xoá",
+      "cancel": "Đóng",
+      "name": "Tên",
+      "slug": "Slug (đường dẫn)",
+      "slugHint": "Chữ thường, số và dấu gạch ngang, ví dụ ferrari-296-gtb.",
+      "descriptionVi": "Mô tả (tiếng Việt)",
+      "descriptionEn": "Mô tả (tiếng Anh)",
+      "descriptionHint": "Để trống cả hai nếu chưa có mô tả. Nếu nhập thì tiếng Việt là bắt buộc.",
+      "fieldInvalid": "Giá trị không hợp lệ.",
+      "empty": "Chưa có dữ liệu.",
+      "yes": "Có",
+      "errors": {
+        "forbidden": "Bạn không có quyền làm việc này.",
+        "invalid": "Vui lòng kiểm tra lại các trường được đánh dấu.",
+        "duplicate": "Tên hoặc slug này đã được dùng.",
+        "not_found": "Không tìm thấy mục này. Có thể nó đã bị xoá.",
+        "failed": "Không lưu được. Vui lòng thử lại."
+      }
+    },
+    "brands": {
+      "title": "Hãng xe",
+      "add": "Thêm hãng",
+      "country": "Quốc gia",
+      "models": "Mẫu xe"
+    },
+    "models": {
+      "title": "Mẫu xe",
+      "add": "Thêm mẫu xe",
+      "brand": "Hãng",
+      "bodyType": "Kiểu thân xe",
+      "back": "Về danh sách mẫu xe",
+      "manage": "Quản lý",
+      "noBrands": "Hãy thêm ít nhất một hãng trước khi thêm mẫu xe.",
+      "addBrand": "Đến trang hãng",
+      "details": "Thông tin mẫu xe"
+    },
+    "options": {
+      "title": "Tuỳ chọn cấu hình",
+      "add": "Thêm tuỳ chọn",
+      "empty": "Chưa có tuỳ chọn nào thuộc loại này.",
+      "type": "Loại",
+      "types": {
+        "paint": "Màu sơn",
+        "wheel": "Mâm",
+        "interior": "Nội thất"
+      },
+      "nameVi": "Tên (tiếng Việt)",
+      "nameEn": "Tên (tiếng Anh)",
+      "priceDelta": "Giá cộng thêm (VND)",
+      "materialKey": "Vật liệu trong mô hình 3D",
+      "valueHex": "Mã màu",
+      "valueHexHint": "Dạng #RRGGBB, ví dụ #B3121B. Có thể để trống.",
+      "isDefault": "Tuỳ chọn mặc định của loại này",
+      "default": "Mặc định",
+      "confirmDelete": "Xoá tuỳ chọn “{name}”?"
+    }
   }
 }

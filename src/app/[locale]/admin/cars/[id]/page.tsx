@@ -10,7 +10,10 @@ import {
   SlotForm,
   SpecsForm,
 } from "@/components/admin/car-forms";
+import { MediaList, type MediaItem } from "@/components/admin/media-list";
+import { UploadField } from "@/components/admin/upload-field";
 import { Link } from "@/i18n/navigation";
+import { publicAssetUrl } from "@/lib/assets";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
 import { toI18nText } from "@/lib/i18n-text";
@@ -47,21 +50,43 @@ async function CarEditor({ params }: { params: Promise<{ id: string }> }) {
 
   // Session client: staff can read and write the catalog under RLS.
   const supabase = await createServerSupabase();
-  const [car, models] = await Promise.all([
+  const [car, models, media] = await Promise.all([
     supabase
       .from("cars")
       .select(
-        "id, model_id, slug, vin, year, price, condition, fuel_type, mileage_km, description, is_published, model_license, model_author, model_source_url, model_downloaded_at, car_specs(*), showroom_slots(*)",
+        "id, model_id, slug, vin, year, price, condition, fuel_type, mileage_km, description, is_published, model_license, model_author, model_source_url, model_downloaded_at, glb_url, thumbnail_url, car_specs(*), showroom_slots(*)",
       )
       .eq("id", carId.data)
       .maybeSingle(),
     supabase.from("car_models").select("id, name, brands(name)").order("name"),
+    supabase
+      .from("car_media")
+      .select("id, type, url, alt, credit, license, source_url")
+      .eq("car_id", carId.data)
+      .order("sort_order")
+      .order("created_at"),
   ]);
   if (car.error) throw new Error(`cars query failed: ${car.error.message}`);
   if (models.error)
     throw new Error(`car_models query failed: ${models.error.message}`);
+  if (media.error)
+    throw new Error(`car_media query failed: ${media.error.message}`);
   if (!car.data) notFound();
   const c = car.data;
+  const mediaItems: MediaItem[] = media.data.map((m) => ({
+    id: m.id,
+    type: m.type,
+    src: publicAssetUrl("car-media", m.url),
+    alt: toI18nText(m.alt)?.vi ?? null,
+    credit: m.credit,
+    license: m.license,
+    sourceUrl: m.source_url,
+  }));
+  const hasLicense = !!(
+    c.model_license &&
+    c.model_author &&
+    c.model_source_url
+  );
   const specs = c.car_specs;
   const slot = c.showroom_slots;
 
@@ -132,11 +157,29 @@ async function CarEditor({ params }: { params: Promise<{ id: string }> }) {
       </Section>
 
       <Section id="car-media" title={t("edit.media")}>
-        <p className="text-muted-foreground text-sm">{t("edit.nextStep")}</p>
-      </Section>
-
-      <Section id="car-model3d" title={t("edit.model3d")}>
-        <p className="text-muted-foreground text-sm">{t("edit.nextStep")}</p>
+        <p className="text-muted-foreground text-sm">
+          {c.thumbnail_url
+            ? t("mediaSection.hasCover")
+            : t("mediaSection.noCover")}
+        </p>
+        <UploadField
+          carId={c.id}
+          kind="cover"
+          accept="image/jpeg,image/webp,.jpg,.jpeg,.webp"
+        />
+        <UploadField
+          carId={c.id}
+          kind="image"
+          accept="image/jpeg,image/webp,.jpg,.jpeg,.webp"
+        />
+        <UploadField
+          carId={c.id}
+          kind="panorama"
+          accept="image/jpeg,image/webp,.jpg,.jpeg,.webp"
+        />
+        <UploadField carId={c.id} kind="video" accept="video/mp4,.mp4" />
+        <h3 className="font-medium">{t("mediaList.title")}</h3>
+        <MediaList items={mediaItems} />
       </Section>
 
       <Section id="car-license" title={t("edit.license")}>
@@ -148,6 +191,28 @@ async function CarEditor({ params }: { params: Promise<{ id: string }> }) {
             modelSourceUrl: c.model_source_url,
             modelDownloadedAt: c.model_downloaded_at,
           }}
+        />
+      </Section>
+
+      <Section id="car-model3d" title={t("edit.model3d")}>
+        <p className="text-muted-foreground text-sm">
+          {c.glb_url ? t("model.has") : t("model.none")}
+        </p>
+        {c.glb_url ? (
+          <a
+            href={publicAssetUrl("car-models", c.glb_url)}
+            target="_blank"
+            rel="noreferrer"
+            className="w-fit text-sm underline"
+          >
+            {t("model.open")}
+          </a>
+        ) : null}
+        <UploadField
+          carId={c.id}
+          kind="model"
+          accept=".glb,model/gltf-binary"
+          hasLicense={hasLicense}
         />
       </Section>
 

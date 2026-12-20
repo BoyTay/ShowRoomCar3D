@@ -1,0 +1,907 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { publicAssetUrl } from "@/lib/assets";
+
+const CAR = "00000000-0000-4000-8000-0000000000c1";
+const OTHER_CAR = "00000000-0000-4000-8000-0000000000c2";
+const STAFF = "00000000-0000-4000-8000-0000000000a1";
+const MEDIA_ID = "00000000-0000-4000-8000-0000000000e1";
+
+process.env.NEXT_PUBLIC_SUPABASE_URL = "http://127.0.0.1:54321";
+process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_x";
+process.env.NEXT_PUBLIC_SITE_URL = "http://localhost:3000";
+
+type Op = {
+  table: string;
+  op: "select" | "insert" | "update" | "delete";
+  payload?: unknown;
+  filters: [string, unknown][];
+  single: boolean;
+};
+type Reply = { data?: unknown; error?: { code?: string; message: string } };
+
+const mocks = vi.hoisted(() => ({
+  isStaff: true,
+  log: [] as string[],
+  ops: [] as Op[],
+  handler: (() => ({})) as (op: Op) => Reply,
+  files: new Map<string, Uint8Array>(),
+  signed: { error: null } as { error: { message: string } | null },
+  removeError: null as { message: string } | null,
+  downloads: [] as string[],
+  removes: [] as { bucket: string; paths: string[] }[],
+  signedFor: [] as { bucket: string; path: string }[],
+  audits: [] as {
+    action: string;
+    entity: string;
+    entityId?: string;
+    details?: unknown;
+  }[],
+}));
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ refresh: vi.fn() }));
+vi.mock("@/lib/auth/require-staff", () => {
+  class ForbiddenError extends Error {}
+  return {
+    ForbiddenError,
+    requireStaff: vi.fn(async () => {
+      if (!mocks.isStaff) throw new ForbiddenError();
+      return { id: STAFF, role: "staff" };
+    }),
+  };
+});
+vi.mock("@/lib/audit", () => ({
+  writeAudit: vi.fn(
+    async (
+      _db: unknown,
+      entry: {
+        action: string;
+        entity: string;
+        entityId?: string;
+        details?: unknown;
+      },
+    ) => {
+      mocks.log.push(`audit:${entry.action}`);
+      mocks.audits.push(entry);
+    },
+  ),
+}));
+
+function fakeFrom(table: string) {
+  const op: Op = { table, op: "select", filters: [], single: false };
+  const run = async () => {
+    mocks.ops.push(op);
+    mocks.log.push(`${op.op}:${table}`);
+    const reply = mocks.handler(op);
+    return { data: reply.data ?? null, error: reply.error ?? null };
+  };
+  const builder = {
+    select: () => builder,
+    insert: (payload: unknown) => {
+      op.op = "insert";
+      op.payload = payload;
+      return builder;
+    },
+    update: (payload: unknown) => {
+      op.op = "update";
+      op.payload = payload;
+      return builder;
+    },
+    delete: () => {
+      op.op = "delete";
+      return builder;
+    },
+    eq: (column: string, value: unknown) => {
+      op.filters.push([column, value]);
+      return builder;
+    },
+    order: () => builder,
+    limit: () => builder,
+    maybeSingle: () => {
+      op.single = true;
+      return run();
+    },
+    single: () => {
+      op.single = true;
+      return run();
+    },
+    then: (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) =>
+      run().then(resolve, reject),
+  };
+  return builder;
+}
+
+function fakeClient() {
+  return {
+    from: fakeFrom,
+    storage: {
+      from: (bucket: string) => ({
+        download: async (path: string) => {
+          mocks.downloads.push(path);
+          const bytes = mocks.files.get(path);
+          return bytes
+            ? { data: new Blob([bytes as BlobPart]), error: null }
+            : { data: null, error: { message: "Object not found" } };
+        },
+        remove: async (paths: string[]) => {
+          mocks.log.push(`remove:${bucket}:${paths.join(",")}`);
+          mocks.removes.push({ bucket, paths });
+          return { data: [], error: mocks.removeError };
+        },
+        createSignedUploadUrl: async (path: string) => {
+          mocks.signedFor.push({ bucket, path });
+          return mocks.signed.error
+            ? { data: null, error: mocks.signed.error }
+            : { data: { signedUrl: "u", token: "tok", path }, error: null };
+        },
+      }),
+    },
+  };
+}
+
+vi.mock("@/lib/supabase/server", () => ({
+  createServerSupabase: vi.fn(async () => fakeClient()),
+}));
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminSupabase: vi.fn(() => fakeClient()),
+}));
+
+import {
+  attachUpload,
+  createUploadUrl,
+  moveMedia,
+  removeMedia,
+} from "@/app/[locale]/admin/cars/[id]/upload-actions";
+
+const fixture = (dir: "glb" | "media", name: string) =>
+  new Uint8Array(readFileSync(join(__dirname, "../fixtures", dir, name)));
+
+const ascii = (s: string) => Array.from(s, (c) => c.charCodeAt(0));
+
+function mp4(brand: string): Uint8Array {
+  return Uint8Array.from([
+    0,
+    0,
+    0,
+    0x18,
+    ...ascii("ftyp"),
+    ...ascii(brand),
+    0,
+    0,
+    0,
+    0,
+  ]);
+}
+
+/** A JPEG header that declares `width` x `height` (enough for readImageSize). */
+function jpeg(width: number, height: number, extra = 0): Uint8Array {
+  const head = [
+    0xff,
+    0xd8,
+    0xff,
+    0xc0,
+    0x00,
+    0x11,
+    0x08,
+    height >> 8,
+    height & 255,
+    width >> 8,
+    width & 255,
+    0x03,
+    0x01,
+    0x11,
+    0x00,
+    0x02,
+    0x11,
+    0x00,
+    0x03,
+    0x11,
+    0x00,
+  ];
+  const out = new Uint8Array(head.length + extra);
+  out.set(head);
+  return out;
+}
+
+type World = {
+  car?: { id: string; glb_url: string | null } | null;
+  media?: { id: string; sort_order: number }[];
+  mediaRow?: { id: string; car_id: string; type: string; url: string } | null;
+  carUpdateError?: { code?: string; message: string };
+  mediaInsertError?: { code?: string; message: string };
+};
+
+function world(w: World = {}) {
+  const car = "car" in w ? w.car : { id: CAR, glb_url: null };
+  const media = w.media ?? [];
+  mocks.handler = (op) => {
+    const key = `${op.op}:${op.table}`;
+    switch (key) {
+      case "select:cars":
+        return { data: car };
+      case "update:cars":
+        return w.carUpdateError
+          ? { error: w.carUpdateError }
+          : { data: car ? [{ id: car.id }] : [] };
+      case "select:car_media":
+        return { data: op.single ? (w.mediaRow ?? null) : media };
+      case "insert:car_media":
+        return w.mediaInsertError
+          ? { error: w.mediaInsertError }
+          : { data: { id: "new-media" } };
+      case "delete:car_media":
+        return { data: [{ id: MEDIA_ID }] };
+      default:
+        return {};
+    }
+  };
+}
+
+const opsOf = (key: string) =>
+  mocks.ops.filter((o) => `${o.op}:${o.table}` === key);
+
+const path = (kind: string, name = "abc-123", ext = "webp") =>
+  `cars/${CAR}/${kind}/${name}.${ext}`;
+
+beforeEach(() => {
+  mocks.isStaff = true;
+  mocks.log.length = 0;
+  mocks.ops.length = 0;
+  mocks.files.clear();
+  mocks.signed.error = null;
+  mocks.removeError = null;
+  mocks.downloads.length = 0;
+  mocks.removes.length = 0;
+  mocks.signedFor.length = 0;
+  mocks.audits.length = 0;
+  world();
+});
+
+describe("createUploadUrl", () => {
+  const input = { carId: CAR, kind: "image", filename: "a.webp", size: 1000 };
+
+  it("is staff only", async () => {
+    mocks.isStaff = false;
+    expect(await createUploadUrl(input)).toEqual({
+      ok: false,
+      error: "forbidden",
+    });
+    expect(mocks.signedFor).toEqual([]);
+  });
+
+  it("needs an existing car", async () => {
+    world({ car: null });
+    expect(await createUploadUrl(input)).toEqual({
+      ok: false,
+      error: "not_found",
+    });
+    expect(await createUploadUrl({ ...input, carId: "../etc" })).toEqual({
+      ok: false,
+      error: "not_found",
+    });
+    expect(mocks.signedFor).toEqual([]);
+  });
+
+  it.each([
+    [{ kind: "script" }, "bad_kind"],
+    [{ filename: "a.png" }, "bad_ext"],
+    [{ size: 5 * 1024 * 1024 + 1 }, "too_large"],
+  ])("rejects %j", async (patch, error) => {
+    expect(await createUploadUrl({ ...input, ...patch })).toEqual({
+      ok: false,
+      error,
+    });
+    expect(mocks.signedFor).toEqual([]);
+  });
+
+  it("signs a server-chosen path and ignores the file name", async () => {
+    const res = await createUploadUrl({
+      ...input,
+      kind: "model",
+      filename: "../../evil.GLB",
+      size: 100,
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.data.bucket).toBe("car-models");
+    expect(res.data.token).toBe("tok");
+    expect(res.data.path).toMatch(
+      new RegExp(`^cars/${CAR}/model/[0-9a-f-]{36}\\.glb$`),
+    );
+    expect(mocks.signedFor).toEqual([
+      { bucket: "car-models", path: res.data.path },
+    ]);
+  });
+
+  it("returns a failure when Storage refuses to sign", async () => {
+    mocks.signed.error = { message: "boom" };
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await createUploadUrl(input)).toEqual({
+      ok: false,
+      error: "failed",
+    });
+  });
+});
+
+describe("attachUpload: validation before and after download", () => {
+  it("is staff only", async () => {
+    mocks.isStaff = false;
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "image",
+      path: path("image"),
+    });
+    expect(res).toEqual({ ok: false, error: "forbidden" });
+    expect(mocks.downloads).toEqual([]);
+  });
+
+  it("needs an existing car", async () => {
+    world({ car: null });
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "image",
+      path: path("image"),
+    });
+    expect(res).toEqual({ ok: false, error: "not_found" });
+    expect(mocks.downloads).toEqual([]);
+  });
+
+  it("rejects an unknown kind", async () => {
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "script",
+      path: path("image"),
+    });
+    expect(res).toEqual({ ok: false, error: "bad_kind" });
+    expect(mocks.downloads).toEqual([]);
+  });
+
+  it.each([
+    ["another car", `cars/${OTHER_CAR}/image/abc-123.webp`],
+    ["another kind", path("video", "abc", "webp")],
+    ["a traversal", `cars/${CAR}/image/../../${OTHER_CAR}/image/abc.webp`],
+    ["extra segments", `cars/${CAR}/image/x/abc.webp`],
+  ])("rejects a path of %s without downloading", async (_name, bad) => {
+    const res = await attachUpload({ carId: CAR, kind: "image", path: bad });
+    expect(res).toEqual({ ok: false, error: "forbidden_path" });
+    expect(mocks.downloads).toEqual([]);
+    expect(mocks.removes).toEqual([]);
+  });
+
+  it("checks path640 against the same prefix before any download", async () => {
+    mocks.files.set(path("cover", "main"), fixture("media", "tiny.webp"));
+    for (const bad of [
+      `cars/${OTHER_CAR}/cover/small.webp`,
+      `cars/${CAR}/cover/../../${OTHER_CAR}/cover/small.webp`,
+      `cars/${CAR}/image/small.webp`,
+      `cars/${CAR}/cover/a/small.webp`,
+    ]) {
+      const res = await attachUpload({
+        carId: CAR,
+        kind: "cover",
+        path: path("cover", "main"),
+        path640: bad,
+      });
+      expect(res).toEqual({ ok: false, error: "forbidden_path" });
+    }
+    expect(mocks.downloads).toEqual([]);
+    expect(mocks.removes).toEqual([]);
+  });
+
+  it("refuses a cover whose two paths are the same file", async () => {
+    mocks.files.set(path("cover", "same"), fixture("media", "tiny.webp"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "cover",
+      path: path("cover", "same"),
+      path640: path("cover", "same"),
+    });
+    expect(res).toEqual({ ok: false, error: "forbidden_path" });
+    expect(mocks.downloads).toEqual([]);
+  });
+
+  it("reports a missing object as missing", async () => {
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "image",
+      path: path("image"),
+    });
+    expect(res).toEqual({ ok: false, error: "missing" });
+    expect(opsOf("insert:car_media")).toEqual([]);
+  });
+
+  it("rejects a PNG for an image and deletes it", async () => {
+    mocks.files.set(path("image"), fixture("media", "tiny.png"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "image",
+      path: path("image"),
+    });
+    expect(res).toEqual({ ok: false, error: "bad_type" });
+    expect(mocks.removes).toEqual([
+      { bucket: "car-media", paths: [path("image")] },
+    ]);
+    expect(opsOf("insert:car_media")).toEqual([]);
+  });
+
+  it("re-checks the real size, not the client's claim", async () => {
+    mocks.files.set(path("image"), jpeg(100, 100, 5 * 1024 * 1024));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "image",
+      path: path("image"),
+    });
+    expect(res).toEqual({ ok: false, error: "too_large" });
+    expect(mocks.removes).toHaveLength(1);
+    expect(opsOf("insert:car_media")).toEqual([]);
+  });
+
+  it("rejects a video whose brand is not MP4 (QuickTime, HEIC)", async () => {
+    for (const brand of ["qt  ", "heic"]) {
+      mocks.removes.length = 0;
+      mocks.files.set(path("video", "v", "mp4"), mp4(brand));
+      const res = await attachUpload({
+        carId: CAR,
+        kind: "video",
+        path: path("video", "v", "mp4"),
+      });
+      expect(res).toEqual({ ok: false, error: "bad_type" });
+      expect(mocks.removes).toHaveLength(1);
+    }
+    expect(opsOf("insert:car_media")).toEqual([]);
+  });
+
+  it("rejects a panorama that is not 2:1", async () => {
+    mocks.files.set(path("panorama", "p", "jpg"), fixture("media", "tiny.jpg"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "panorama",
+      path: path("panorama", "p", "jpg"),
+    });
+    expect(res).toEqual({ ok: false, error: "bad_ratio" });
+    expect(mocks.removes).toHaveLength(1);
+    expect(opsOf("insert:car_media")).toEqual([]);
+  });
+
+  it("rejects a panorama larger than 8192x4096", async () => {
+    mocks.files.set(path("panorama", "p", "jpg"), jpeg(9000, 4500));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "panorama",
+      path: path("panorama", "p", "jpg"),
+    });
+    expect(res).toEqual({ ok: false, error: "bad_ratio" });
+  });
+
+  it("rejects a GLB without compression and keeps the database unchanged", async () => {
+    mocks.files.set(
+      path("model", "m", "glb"),
+      fixture("glb", "no-compression.glb"),
+    );
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "model",
+      path: path("model", "m", "glb"),
+    });
+    expect(res).toMatchObject({ ok: false, error: "invalid_glb" });
+    if (!res.ok)
+      expect(res.issues?.map((i) => i.code)).toEqual(["no_compression"]);
+    expect(mocks.removes).toEqual([
+      { bucket: "car-models", paths: [path("model", "m", "glb")] },
+    ]);
+    expect(opsOf("update:cars")).toEqual([]);
+  });
+
+  it("rejects a GLB with oversized textures", async () => {
+    mocks.files.set(
+      path("model", "m", "glb"),
+      fixture("glb", "big-texture.glb"),
+    );
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "model",
+      path: path("model", "m", "glb"),
+    });
+    expect(res).toMatchObject({ ok: false, error: "invalid_glb" });
+    if (!res.ok)
+      expect(res.issues?.map((i) => i.code)).toContain("texture_too_large");
+    expect(opsOf("update:cars")).toEqual([]);
+  });
+});
+
+describe("attachUpload: success paths", () => {
+  it("appends an image after the last item with its credit", async () => {
+    world({
+      media: [
+        { id: "m1", sort_order: 0 },
+        { id: "m2", sort_order: 4 },
+      ],
+    });
+    mocks.files.set(path("image"), fixture("media", "tiny.webp"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "image",
+      path: path("image"),
+      alt: { vi: "Mặt trước", en: "Front" },
+      credit: " Ảnh showroom ",
+      license: "Owned",
+      sourceUrl: "https://example.com/a",
+    });
+    expect(res).toEqual({ ok: true, data: { warnings: [] } });
+    expect(opsOf("insert:car_media")[0]?.payload).toEqual({
+      car_id: CAR,
+      type: "image",
+      url: publicAssetUrl("car-media", path("image")),
+      sort_order: 5,
+      alt: { vi: "Mặt trước", en: "Front" },
+      credit: "Ảnh showroom",
+      license: "Owned",
+      source_url: "https://example.com/a",
+    });
+    expect(mocks.removes).toEqual([]);
+    expect(mocks.audits[0]).toMatchObject({
+      action: "media.attach",
+      entity: "car_media",
+    });
+  });
+
+  it("keeps only http(s) source URLs", async () => {
+    mocks.files.set(path("image"), fixture("media", "tiny.webp"));
+    await attachUpload({
+      carId: CAR,
+      kind: "image",
+      path: path("image"),
+      sourceUrl: "javascript:alert(1)",
+    });
+    expect(opsOf("insert:car_media")[0]?.payload).toMatchObject({
+      source_url: null,
+    });
+  });
+
+  it("accepts a 2:1 panorama as a panorama row", async () => {
+    mocks.files.set(
+      path("panorama", "p", "jpg"),
+      fixture("media", "pano-2x1.jpg"),
+    );
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "panorama",
+      path: path("panorama", "p", "jpg"),
+    });
+    expect(res).toEqual({ ok: true, data: { warnings: [] } });
+    expect(opsOf("insert:car_media")[0]?.payload).toMatchObject({
+      type: "panorama",
+      sort_order: 0,
+    });
+  });
+
+  it("accepts an MP4 video", async () => {
+    mocks.files.set(path("video", "v", "mp4"), mp4("isom"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "video",
+      path: path("video", "v", "mp4"),
+    });
+    expect(res.ok).toBe(true);
+    expect(opsOf("insert:car_media")[0]?.payload).toMatchObject({
+      type: "video",
+      url: publicAssetUrl("car-media", path("video", "v", "mp4")),
+    });
+  });
+
+  it("makes a cover: media row first, others shifted down, thumbnail is the 640 copy", async () => {
+    world({
+      media: [
+        { id: "m1", sort_order: 0 },
+        { id: "m2", sort_order: 1 },
+      ],
+    });
+    const big = path("cover", "big");
+    const small = path("cover", "small");
+    mocks.files.set(big, fixture("media", "tiny.webp"));
+    mocks.files.set(small, fixture("media", "tiny.webp"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "cover",
+      path: big,
+      path640: small,
+    });
+    expect(res).toEqual({ ok: true, data: { warnings: [] } });
+    expect(opsOf("insert:car_media")[0]?.payload).toMatchObject({
+      type: "image",
+      url: publicAssetUrl("car-media", big),
+      sort_order: 0,
+    });
+    const shifts = opsOf("update:car_media");
+    expect(shifts.map((o) => [o.filters, o.payload])).toEqual([
+      [[["id", "m1"]], { sort_order: 1 }],
+      [[["id", "m2"]], { sort_order: 2 }],
+    ]);
+    expect(opsOf("update:cars")[0]?.payload).toEqual({
+      thumbnail_url: publicAssetUrl("car-media", small),
+    });
+    expect(mocks.removes).toEqual([]);
+  });
+
+  it("needs both cover files and cleans up what was uploaded", async () => {
+    mocks.files.set(path("cover", "big"), fixture("media", "tiny.webp"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "cover",
+      path: path("cover", "big"),
+      path640: path("cover", "small"),
+    });
+    expect(res).toEqual({ ok: false, error: "missing" });
+    expect(mocks.removes.flatMap((r) => r.paths).sort()).toEqual(
+      [path("cover", "big"), path("cover", "small")].sort(),
+    );
+    expect(opsOf("insert:car_media")).toEqual([]);
+  });
+
+  it("deletes both cover files when one of them is invalid", async () => {
+    mocks.files.set(path("cover", "big"), fixture("media", "tiny.webp"));
+    mocks.files.set(path("cover", "small"), fixture("media", "tiny.png"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "cover",
+      path: path("cover", "big"),
+      path640: path("cover", "small"),
+    });
+    expect(res).toEqual({ ok: false, error: "bad_type" });
+    expect(mocks.removes.flatMap((r) => r.paths).sort()).toEqual(
+      [path("cover", "big"), path("cover", "small")].sort(),
+    );
+    expect(opsOf("update:cars")).toEqual([]);
+  });
+
+  it("rolls the media row back when the thumbnail cannot be saved", async () => {
+    world({ carUpdateError: { message: "boom" } });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.files.set(path("cover", "big"), fixture("media", "tiny.webp"));
+    mocks.files.set(path("cover", "small"), fixture("media", "tiny.webp"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "cover",
+      path: path("cover", "big"),
+      path640: path("cover", "small"),
+    });
+    expect(res).toEqual({ ok: false, error: "failed" });
+    expect(opsOf("delete:car_media")).toHaveLength(1);
+    expect(mocks.removes.flatMap((r) => r.paths)).toHaveLength(2);
+  });
+
+  it("deletes the object when the media row cannot be saved", async () => {
+    world({ mediaInsertError: { message: "boom" } });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.files.set(path("image"), fixture("media", "tiny.webp"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "image",
+      path: path("image"),
+    });
+    expect(res).toEqual({ ok: false, error: "failed" });
+    expect(mocks.removes).toEqual([
+      { bucket: "car-media", paths: [path("image")] },
+    ]);
+  });
+
+  it("stores a conforming GLB as glb_url", async () => {
+    mocks.files.set(path("model", "m", "glb"), fixture("glb", "ok.glb"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "model",
+      path: path("model", "m", "glb"),
+    });
+    expect(res).toEqual({ ok: true, data: { warnings: [] } });
+    expect(opsOf("update:cars")[0]?.payload).toEqual({
+      glb_url: publicAssetUrl("car-models", path("model", "m", "glb")),
+    });
+    expect(mocks.removes).toEqual([]);
+    expect(mocks.audits[0]).toMatchObject({
+      action: "model.attach",
+      entity: "cars",
+    });
+  });
+
+  it("rejects a GLB without the body_paint material", async () => {
+    mocks.files.set(
+      path("model", "m", "glb"),
+      fixture("glb", "missing-paint.glb"),
+    );
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "model",
+      path: path("model", "m", "glb"),
+    });
+    expect(res).toMatchObject({ ok: false, error: "invalid_glb" });
+    expect(opsOf("update:cars")).toEqual([]);
+  });
+
+  it("deletes the previous GLB only after the update succeeded", async () => {
+    const old = path("model", "old", "glb");
+    world({ car: { id: CAR, glb_url: publicAssetUrl("car-models", old) } });
+    mocks.files.set(path("model", "new", "glb"), fixture("glb", "ok.glb"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "model",
+      path: path("model", "new", "glb"),
+    });
+    expect(res.ok).toBe(true);
+    expect(mocks.removes).toEqual([{ bucket: "car-models", paths: [old] }]);
+    expect(mocks.log.indexOf("update:cars")).toBeGreaterThan(-1);
+    expect(mocks.log.indexOf(`remove:car-models:${old}`)).toBeGreaterThan(
+      mocks.log.indexOf("update:cars"),
+    );
+  });
+
+  it("never deletes a previous model that is not under this car", async () => {
+    world({
+      car: {
+        id: CAR,
+        glb_url: publicAssetUrl("car-models", `cars/${OTHER_CAR}/model/x.glb`),
+      },
+    });
+    mocks.files.set(path("model", "new", "glb"), fixture("glb", "ok.glb"));
+    await attachUpload({
+      carId: CAR,
+      kind: "model",
+      path: path("model", "new", "glb"),
+    });
+    expect(mocks.removes).toEqual([]);
+  });
+
+  it("keeps the old GLB and drops the new one when the licence is missing", async () => {
+    const old = path("model", "old", "glb");
+    world({
+      car: { id: CAR, glb_url: publicAssetUrl("car-models", old) },
+      carUpdateError: {
+        code: "23514",
+        message:
+          'new row for relation "cars" violates check constraint "cars_glb_needs_attribution"',
+      },
+    });
+    mocks.files.set(path("model", "new", "glb"), fixture("glb", "ok.glb"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "model",
+      path: path("model", "new", "glb"),
+    });
+    expect(res).toEqual({ ok: false, error: "license_required" });
+    expect(mocks.removes).toEqual([
+      { bucket: "car-models", paths: [path("model", "new", "glb")] },
+    ]);
+    expect(mocks.audits).toEqual([]);
+  });
+
+  it("reports an audit failure as a failure", async () => {
+    const { writeAudit } = await import("@/lib/audit");
+    vi.mocked(writeAudit).mockRejectedValueOnce(new Error("down"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.files.set(path("image"), fixture("media", "tiny.webp"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "image",
+      path: path("image"),
+    });
+    expect(res).toEqual({ ok: false, error: "failed" });
+  });
+});
+
+describe("removeMedia", () => {
+  const row = {
+    id: MEDIA_ID,
+    car_id: CAR,
+    type: "image",
+    url: publicAssetUrl("car-media", path("image", "a")),
+  };
+
+  it("is staff only", async () => {
+    mocks.isStaff = false;
+    expect(await removeMedia({ mediaId: MEDIA_ID })).toEqual({
+      ok: false,
+      error: "forbidden",
+    });
+  });
+
+  it("reports an unknown item", async () => {
+    world({ mediaRow: null });
+    expect(await removeMedia({ mediaId: MEDIA_ID })).toEqual({
+      ok: false,
+      error: "not_found",
+    });
+    expect(await removeMedia({ mediaId: "nope" })).toEqual({
+      ok: false,
+      error: "not_found",
+    });
+  });
+
+  it("deletes the row, then its object, and records it", async () => {
+    world({ mediaRow: row });
+    expect(await removeMedia({ mediaId: MEDIA_ID })).toEqual({
+      ok: true,
+      data: null,
+    });
+    expect(mocks.log.indexOf("delete:car_media")).toBeLessThan(
+      mocks.log.findIndex((l) => l.startsWith("remove:")),
+    );
+    expect(mocks.removes).toEqual([
+      { bucket: "car-media", paths: [path("image", "a")] },
+    ]);
+    expect(mocks.audits[0]).toMatchObject({
+      action: "media.remove",
+      entity: "car_media",
+      entityId: MEDIA_ID,
+    });
+  });
+
+  it("leaves objects it does not own alone", async () => {
+    world({
+      mediaRow: {
+        ...row,
+        url: publicAssetUrl("car-media", `cars/${OTHER_CAR}/image/a.webp`),
+      },
+    });
+    expect(await removeMedia({ mediaId: MEDIA_ID })).toMatchObject({
+      ok: true,
+    });
+    expect(mocks.removes).toEqual([]);
+  });
+});
+
+describe("moveMedia", () => {
+  it("is staff only", async () => {
+    mocks.isStaff = false;
+    expect(await moveMedia({ mediaId: "m2", direction: "up" })).toEqual({
+      ok: false,
+      error: "forbidden",
+    });
+  });
+
+  it("swaps an item with its neighbour and records it", async () => {
+    world({
+      media: [
+        { id: MEDIA_ID, sort_order: 0 },
+        { id: "m2", sort_order: 1 },
+        { id: "m3", sort_order: 2 },
+      ],
+      mediaRow: { id: MEDIA_ID, car_id: CAR, type: "image", url: "" },
+    });
+    const res = await moveMedia({ mediaId: MEDIA_ID, direction: "down" });
+    expect(res).toEqual({ ok: true, data: null });
+    expect(
+      opsOf("update:car_media").map((o) => [o.filters, o.payload]),
+    ).toEqual([
+      [[["id", "m2"]], { sort_order: 0 }],
+      [[["id", MEDIA_ID]], { sort_order: 1 }],
+    ]);
+    expect(mocks.audits[0]).toMatchObject({ action: "media.move" });
+  });
+
+  it("does nothing at the edge of the list", async () => {
+    world({
+      media: [
+        { id: MEDIA_ID, sort_order: 0 },
+        { id: "m2", sort_order: 1 },
+      ],
+      mediaRow: { id: MEDIA_ID, car_id: CAR, type: "image", url: "" },
+    });
+    expect(await moveMedia({ mediaId: MEDIA_ID, direction: "up" })).toEqual({
+      ok: true,
+      data: null,
+    });
+    expect(opsOf("update:car_media")).toEqual([]);
+  });
+
+  it("reports an unknown item and a bad direction", async () => {
+    world({ mediaRow: null });
+    expect(await moveMedia({ mediaId: MEDIA_ID, direction: "up" })).toEqual({
+      ok: false,
+      error: "not_found",
+    });
+    expect(
+      await moveMedia({ mediaId: MEDIA_ID, direction: "sideways" as "up" }),
+    ).toEqual({ ok: false, error: "not_found" });
+  });
+});

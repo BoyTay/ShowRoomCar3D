@@ -450,7 +450,6 @@
       "model3d": "3D model",
       "license": "Model licence",
       "slot": "Showroom position",
-      "nextStep": "This section arrives in the next step.",
       "publication": "Visibility for customers"
     },
     "fields": {
@@ -498,6 +497,102 @@
       "hintHidden": "The car is hidden: customers do not see it in the list or on its page.",
       "hintShown": "The car is visible to customers."
     },
-    "save": "Save"
+    "save": "Save",
+    "upload": {
+      "fileLabel": "File",
+      "submit": "Upload",
+      "metaTitle": "Credits (optional)",
+      "altVi": "Image description (Vietnamese)",
+      "altEn": "Image description (English)",
+      "credit": "Image or video author",
+      "license": "Image or video licence",
+      "sourceUrl": "Source page (https)",
+      "needsLicense": "Enter the licence, author and source page in the Model licence section before uploading a model.",
+      "kinds": {
+        "cover": {
+          "label": "Cover image",
+          "hint": "JPG or WebP, up to 5 MB. The image is re-encoded to WebP (long edge up to 1920 px) before upload, and becomes the first image and the car's thumbnail."
+        },
+        "image": {
+          "label": "Add an image",
+          "hint": "JPG or WebP, up to 5 MB. The image is re-encoded to WebP (long edge up to 1920 px) before upload."
+        },
+        "panorama": {
+          "label": "360° panorama",
+          "hint": "JPG or WebP at 2:1, up to 8192×4096 and 10 MB. The file is kept as it is."
+        },
+        "video": {
+          "label": "Video",
+          "hint": "MP4, up to 30 MB."
+        },
+        "model": {
+          "label": "3D model (.glb)",
+          "hint": "GLB 2.0 with Meshopt or Draco compression, up to 10 MB, textures up to 2048×2048, with a body_paint material. See docs/runbooks/glb-pipeline.md."
+        }
+      },
+      "steps": {
+        "processing": "Processing the image…",
+        "signing": "Requesting upload access…",
+        "uploading": "Uploading…",
+        "checking": "The server is checking the file…"
+      },
+      "done": "Uploaded.",
+      "warningsTitle": "Model notes:",
+      "errors": {
+        "forbidden": "You do not have permission to do this.",
+        "not_found": "The car or item was not found.",
+        "bad_kind": "Invalid file type.",
+        "bad_ext": "Only the format listed above is accepted.",
+        "too_large": "The file is over the size limit.",
+        "forbidden_path": "Invalid file path.",
+        "missing": "The uploaded file was not found. Please try again.",
+        "bad_type": "The file content does not match the chosen format.",
+        "bad_ratio": "A panorama must be 2:1 and at most 8192×4096.",
+        "invalid_glb": "The model does not meet the conventions. The file was deleted.",
+        "license_required": "A licence that allows commercial use, an author and a source page are required before attaching a model. The file was deleted.",
+        "failed": "Could not save. Please try again.",
+        "no_file": "Choose a file.",
+        "bad_image": "This image could not be read.",
+        "encode_failed": "The browser could not encode the image as WebP.",
+        "upload_failed": "Uploading the file to Storage failed.",
+        "needs_license": "Enter the licence, author and source page in the Model licence section before uploading a model."
+      },
+      "glb": {
+        "not_glb": "Not a GLB 2.0 file.",
+        "too_large": "The file is over 10 MB.",
+        "no_compression": "Meshes are not compressed (Meshopt or Draco required).",
+        "has_camera": "The model contains a camera.",
+        "has_light": "The model contains a light.",
+        "texture_too_large": "Texture too large: {detail} (at most 2048×2048).",
+        "missing_material": "Missing material {detail}."
+      }
+    },
+    "mediaList": {
+      "title": "Current images, panoramas and videos",
+      "empty": "No images or videos yet.",
+      "types": {
+        "image": "Image",
+        "panorama": "Panorama",
+        "video": "Video"
+      },
+      "moveUp": "Move item {n} up",
+      "moveDown": "Move item {n} down",
+      "remove": "Delete item {n}",
+      "confirmRemove": "Delete this item and its file? This cannot be undone.",
+      "open": "Open file",
+      "credit": "Author",
+      "license": "Licence",
+      "source": "Source",
+      "bundleNote": "The first item is the cover image of the car page."
+    },
+    "mediaSection": {
+      "noCover": "No cover image yet: a cover image is required to show the car to visitors.",
+      "hasCover": "The car has a cover image."
+    },
+    "model": {
+      "has": "The car has a 3D model.",
+      "none": "The car has no 3D model yet.",
+      "open": "Open model file"
+    }
   }
 }

@@ -38,7 +38,7 @@ Mô hình tải từ Sketchfab hiếm khi đạt ngay quy ước của showroom.
    - **đầu xe hướng +Z**;
    - **gốc ở giữa gầm xe, sát mặt đất**: gốc toạ độ nằm dưới bụng xe, bánh xe chạm mặt phẳng y = 0;
    - đơn vị là mét: xe dài khoảng 4 đến 5 m.
-6. **Upload.** Trong admin, mở xe, tải tệp lên mục mô hình 3D, điền tác giả, link nguồn, giấy phép (xem [content-licensing.md](content-licensing.md)). Máy chủ kiểm lại bằng `inspectGlb`; có lỗi (không phải cảnh báo) thì từ chối tệp.
+6. **Upload.** Trong admin, mở xe, điền giấy phép, tác giả, link nguồn ở mục "Giấy phép mô hình" và lưu (xem [content-licensing.md](content-licensing.md)); chưa đủ bốn trường thì không tải mô hình lên được. Sau đó tải tệp lên mục "Mô hình 3D": trình duyệt đưa tệp thẳng lên Storage, máy chủ tải về và kiểm lại bằng `inspectGlb`. Có lỗi (không phải cảnh báo) thì tệp bị xoá khỏi Storage và báo từng lỗi; cảnh báo (thiếu `wheel_rim`, `interior_main`) vẫn nhận tệp và hiện lại sau khi tải lên.
 
 Script không tự sửa trục, tỉ lệ hay gốc toạ độ. Nếu bước 5 lệch, chỉnh trong Blender (Apply Scale, đặt Origin, xoay trục) rồi xuất lại GLB trước khi chạy script.
 

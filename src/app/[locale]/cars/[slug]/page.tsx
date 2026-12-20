@@ -179,16 +179,28 @@ async function CarDetailBody({
       )}
 
       <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
-        <Image
-          src={hero ? publicAssetUrl("car-media", hero.url) : PLACEHOLDER}
-          alt={hero ? altFor(hero, 0) : t("heroPlaceholderAlt")}
-          width={1280}
-          height={800}
-          unoptimized
-          preload
-          fetchPriority="high"
-          className="aspect-[8/5] w-full rounded-xl object-cover"
-        />
+        <figure className="flex flex-col gap-2">
+          <Image
+            src={hero ? publicAssetUrl("car-media", hero.url) : PLACEHOLDER}
+            alt={hero ? altFor(hero, 0) : t("heroPlaceholderAlt")}
+            width={1280}
+            height={800}
+            unoptimized
+            preload
+            fetchPriority="high"
+            className="aspect-[8/5] w-full rounded-xl object-cover"
+          />
+          {hero?.credit ? (
+            <figcaption className="text-muted-foreground text-xs">
+              {hero.license
+                ? t("gallery.creditLicense", {
+                    credit: hero.credit,
+                    license: hero.license,
+                  })
+                : t("gallery.credit", { credit: hero.credit })}
+            </figcaption>
+          ) : null}
+        </figure>
 
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">

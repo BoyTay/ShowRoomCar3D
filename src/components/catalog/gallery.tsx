@@ -28,6 +28,13 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
   const total = items.length;
   const current = items[index];
 
+  const creditLine = (item: GalleryItem) =>
+    item.credit
+      ? item.license
+        ? t("creditLicense", { credit: item.credit, license: item.license })
+        : t("credit", { credit: item.credit })
+      : null;
+
   function open(i: number, opener: HTMLElement) {
     openerRef.current = opener;
     setIndex(i);
@@ -71,6 +78,11 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
                 className="aspect-[8/5] w-full object-cover"
               />
             </button>
+            {creditLine(item) ? (
+              <p className="text-muted-foreground mt-1 text-xs">
+                {creditLine(item)}
+              </p>
+            ) : null}
           </li>
         ))}
       </ul>
@@ -84,10 +96,10 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
           // A click on the backdrop targets the <dialog> element itself.
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
-        className="bg-background text-foreground m-auto w-[min(92vw,64rem)] rounded-xl p-4 backdrop:bg-black/70"
+        className="bg-background text-foreground m-auto w-[min(92vw,64rem)] rounded-xl p-0 backdrop:bg-black/70"
       >
         {current ? (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 p-4">
             <Image
               src={current.src}
               alt={current.alt}
@@ -97,16 +109,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
               className="max-h-[70vh] w-full rounded-lg object-contain"
             />
             <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-              <p className="text-muted-foreground">
-                {current.credit
-                  ? current.license
-                    ? t("creditLicense", {
-                        credit: current.credit,
-                        license: current.license,
-                      })
-                    : t("credit", { credit: current.credit })
-                  : null}
-              </p>
+              <p className="text-muted-foreground">{creditLine(current)}</p>
               <div className="flex items-center gap-2">
                 <button
                   type="button"

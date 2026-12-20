@@ -4,11 +4,11 @@ import { Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useActionState } from "react";
-import { toggleFavorite } from "@/app/[locale]/account/favorites/actions";
+import {
+  toggleFavorite,
+  type ToggleFavoriteResult,
+} from "@/app/[locale]/account/favorites/actions";
 import { Button } from "@/components/ui/button";
-import type { ActionResult } from "@/lib/action-result";
-
-type State = ActionResult<"unauthenticated" | "not_found">;
 
 /**
  * Heart toggle. A plain form posting to a Server Action, so it works without JS;
@@ -29,14 +29,16 @@ export function FavoriteButton({
   const t = useTranslations("Favorites");
   const pathname = usePathname();
   const search = useSearchParams().toString();
-  const [state, formAction, pending] = useActionState<State, FormData>(
-    toggleFavorite,
-    { ok: true },
-  );
+  const [state, formAction, pending] = useActionState<
+    ToggleFavoriteResult,
+    FormData
+  >(toggleFavorite, { ok: true });
 
   return (
     <form action={formAction} className="flex items-center gap-2">
       <input type="hidden" name="carId" value={carId} />
+      {/* The state this button asks for, so a stale page cannot flip it back. */}
+      <input type="hidden" name="intent" value={favorited ? "remove" : "add"} />
       {/* Where to come back to after signing in; the action validates it. */}
       <input
         type="hidden"
@@ -48,7 +50,7 @@ export function FavoriteButton({
           role="alert"
           className="bg-background text-destructive rounded px-1.5 py-0.5 text-xs"
         >
-          {t("notFound")}
+          {t(state.error === "failed" ? "failed" : "notFound")}
         </span>
       )}
       <Button

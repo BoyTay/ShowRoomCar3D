@@ -327,6 +327,7 @@
     "browse": "Xem danh sách xe",
     "add": "Thêm {name} vào yêu thích",
     "remove": "Bỏ {name} khỏi yêu thích",
-    "notFound": "Xe này không còn khả dụng."
+    "notFound": "Xe này không còn khả dụng.",
+    "failed": "Không lưu được. Vui lòng thử lại."
   }
 }

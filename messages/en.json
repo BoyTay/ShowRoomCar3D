@@ -327,6 +327,7 @@
     "browse": "Browse cars",
     "add": "Add {name} to favorites",
     "remove": "Remove {name} from favorites",
-    "notFound": "This car is no longer available."
+    "notFound": "This car is no longer available.",
+    "failed": "Could not save. Please try again."
   }
 }

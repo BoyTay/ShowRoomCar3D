@@ -13,16 +13,29 @@ const carIdSchema = z.uuid();
 const field = (formData: FormData, name: string) =>
   String(formData.get(name) ?? "");
 
+export type ToggleFavoriteResult = ActionResult<
+  "unauthenticated" | "not_found" | "failed"
+>;
+
+/** A database error: logged here, shown to the user as a generic failure. */
+function failed(error: unknown): ToggleFavoriteResult {
+  console.error("toggleFavorite failed", error);
+  return { ok: false, error: "failed" };
+}
+
 /**
- * Adds the car to the signed-in user's favourites, or removes it when it is
- * already there. Signed-out visitors go to /login?next=<page they were on>;
- * `next` comes from a hidden field, so it is validated with safeNextPath.
- * An unknown or unpublished car cannot be added: { ok: false, error: "not_found" }.
+ * Sets the car's favourite state to what the button asked for (`intent` =
+ * "add" | "remove", taken from the state the page rendered), so a stale page or
+ * a double submit ends in the state the button promised instead of flipping.
+ * Signed-out visitors go to /login?next=<page they were on>; `next` comes from a
+ * hidden field, so it is validated with safeNextPath. An unknown or unpublished
+ * car cannot be added: { ok: false, error: "not_found" }. Database errors
+ * return { ok: false, error: "failed" }.
  */
 export async function toggleFavorite(
-  _prev: ActionResult<"unauthenticated" | "not_found">,
+  _prev: ToggleFavoriteResult,
   formData: FormData,
-): Promise<ActionResult<"unauthenticated" | "not_found">> {
+): Promise<ToggleFavoriteResult> {
   const supabase = await createServerSupabase();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
@@ -40,24 +53,19 @@ export async function toggleFavorite(
   }
 
   const carId = carIdSchema.safeParse(field(formData, "carId"));
-  if (!carId.success) return { ok: false, error: "not_found" };
+  const intent = field(formData, "intent");
+  if (!carId.success || (intent !== "add" && intent !== "remove")) {
+    return { ok: false, error: "not_found" };
+  }
 
-  const { data: existing, error: lookupError } = await supabase
-    .from("favorites")
-    .select("car_id")
-    .eq("user_id", userId)
-    .eq("car_id", carId.data)
-    .maybeSingle();
-  if (lookupError) throw lookupError;
-
-  if (existing) {
+  if (intent === "remove") {
     // Removing never needs the car to be visible (it may have been hidden since).
     const { error } = await supabase
       .from("favorites")
       .delete()
       .eq("user_id", userId)
       .eq("car_id", carId.data);
-    if (error) throw error;
+    if (error) return failed(error);
   } else {
     // Staff can read drafts under RLS; only published cars may be favourited.
     const { data: car, error: carError } = await supabase
@@ -66,14 +74,14 @@ export async function toggleFavorite(
       .eq("id", carId.data)
       .eq("is_published", true)
       .maybeSingle();
-    if (carError) throw carError;
+    if (carError) return failed(carError);
     if (!car) return { ok: false, error: "not_found" };
 
     const { error } = await supabase
       .from("favorites")
       .insert({ user_id: userId, car_id: carId.data });
-    // 23505: a concurrent request already added it; the end state is the same.
-    if (error && error.code !== "23505") throw error;
+    // 23505: already a favourite (stale page or double submit): same end state.
+    if (error && error.code !== "23505") return failed(error);
   }
 
   refresh();

@@ -19,7 +19,8 @@ async function claimedUserId(db: Db): Promise<string | null> {
 
 /**
  * Car ids the signed-in user has favourited; empty when signed out. One query
- * per request: pages ask once and pass `favorited` down to each card. Staff may
+ * per request: pages ask once and pass `favorited` down to each card. A query
+ * error is logged and yields an empty set. Staff may
  * read every row of `favorites` under RLS, so the user filter is explicit.
  */
 export const getFavoriteIds = cache(async (): Promise<Set<string>> => {
@@ -30,7 +31,11 @@ export const getFavoriteIds = cache(async (): Promise<Set<string>> => {
     .from("favorites")
     .select("car_id")
     .eq("user_id", userId);
-  if (error) throw error;
+  if (error) {
+    // The hearts are a nicety: a failed lookup must not take the page down.
+    console.error("getFavoriteIds failed", error);
+    return new Set();
+  }
   return new Set((data ?? []).map((row) => row.car_id));
 });
 

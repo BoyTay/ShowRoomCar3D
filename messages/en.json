@@ -566,6 +566,8 @@
         "has_camera": "The model contains a camera.",
         "has_light": "The model contains a light.",
         "texture_too_large": "Texture too large: {detail} (at most 2048×2048).",
+        "texture_unreadable": "Texture cannot be measured: {detail}. Embed PNG, JPEG or WebP textures.",
+        "external_resource": "The model links to files outside itself (an image or buffer with a link or data: URI). Everything must be inside the GLB.",
         "missing_material": "Missing material {detail}."
       }
     },

@@ -50,7 +50,9 @@ Script không tự sửa trục, tỉ lệ hay gốc toạ độ. Nếu bước 
 | `material <tên> không có` | Sai chính tả hoặc khác hoa thường. So với kết quả `--list`. |
 | `đã có material tên …` | Tên chuẩn đã có sẵn ở một material khác. Đổi tên material đó trước, hoặc bỏ `--map`. |
 | `too_large` | Hơn 10 MB sau nén. Giảm số đỉnh (Decimate trong Blender) hoặc bỏ phần không cần (khoang máy, gầm). Mô hình gốc trên 50 MB thường không đạt. |
-| `texture_too_large` | Script đã thu về 2048; còn lỗi nghĩa là ảnh không đọc được kích thước. Xuất lại texture từ Blender. |
+| `texture_too_large` | Script đã thu về 2048; còn lỗi nghĩa là tệp chưa qua script. Chạy lại script, hoặc xuất lại texture nhỏ hơn từ Blender. |
+| `external_resource` | Có ảnh hoặc buffer dùng `uri` (liên kết ngoài hoặc `data:`). Máy chủ từ chối vì trình duyệt khách sẽ tải từ máy chủ lạ. Chạy tệp qua script (script nhúng mọi thứ vào GLB) hoặc xuất lại từ Blender dưới dạng GLB. |
+| `texture_unreadable` | Texture nhúng ở định dạng không đọc được kích thước (KTX2, AVIF…), nên không kiểm được giới hạn 2048. Dùng PNG, JPEG hoặc WebP. |
 | `no_compression` | Chạy tệp qua script chứ không upload thẳng bản tải về. |
 | `has_camera` / `has_light` | Đã bị script bỏ. Thấy lỗi khi upload nghĩa là chưa qua script. |
 | `Không đọc được … như glTF/GLB` | Tệp hỏng, hoặc nén Draco (script không giải nén Draco). Tải lại, hoặc nhập vào Blender rồi xuất GLB không nén. |

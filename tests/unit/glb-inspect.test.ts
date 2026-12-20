@@ -72,6 +72,47 @@ describe("inspectGlb", () => {
     expect(report.stats.maxTextureSize).toBe(4096);
   });
 
+  it("flags a texture that is a link to another host", () => {
+    const report = inspectGlb(glb("external-uri.glb"));
+    expect(report.ok).toBe(false);
+    expect(report.errors).toEqual([{ code: "external_resource" }]);
+  });
+
+  it("flags a buffer or a data: URI image that lives outside the BIN chunk", () => {
+    const base = {
+      asset: { version: "2.0" },
+      extensionsUsed: ["EXT_meshopt_compression"],
+      materials: [{ name: "body_paint" }],
+    };
+    const buffer = inspectGlb(
+      glbWithJson(
+        JSON.stringify({
+          ...base,
+          buffers: [{ byteLength: 10, uri: "https://example.com/a.bin" }],
+        }),
+      ),
+    );
+    expect(buffer.errors).toEqual([{ code: "external_resource" }]);
+
+    const data = inspectGlb(
+      glbWithJson(
+        JSON.stringify({
+          ...base,
+          images: [{ uri: "data:image/png;base64,iVBORw0KGgo=" }],
+        }),
+      ),
+    );
+    expect(data.errors).toEqual([{ code: "external_resource" }]);
+  });
+
+  it("flags an embedded texture whose size cannot be read", () => {
+    const report = inspectGlb(glb("unreadable-texture.glb"));
+    expect(report.ok).toBe(false);
+    expect(report.errors).toEqual([
+      { code: "texture_unreadable", detail: "image/ktx2" },
+    ]);
+  });
+
   it("flags cameras", () => {
     const report = inspectGlb(glb("camera.glb"));
     expect(report.ok).toBe(false);
@@ -186,11 +227,17 @@ describe("inspectGlb", () => {
       );
       expect(report.stats.materials).toEqual(["body_paint"]);
       expect(report.stats.maxTextureSize).toBe(0);
-      // A node that references a camera at all is rejected, even if the reference is malformed.
-      expect(codes(report.errors)).toEqual(["no_compression", "has_camera"]);
+      // A node that references a camera at all is rejected, even if the reference is malformed;
+      // images that cannot be located or measured are rejected too, reported once.
+      expect(report.errors).toEqual([
+        { code: "no_compression" },
+        { code: "has_camera" },
+        { code: "external_resource" },
+        { code: "texture_unreadable", detail: "unknown" },
+      ]);
     });
 
-    it("tolerates images whose buffer view points outside the BIN chunk", () => {
+    it("rejects images whose buffer view points outside the BIN chunk", () => {
       const report = inspectGlb(
         glbWithJson(
           JSON.stringify({
@@ -203,6 +250,9 @@ describe("inspectGlb", () => {
         ),
       );
       expect(report.stats.maxTextureSize).toBe(0);
+      expect(report.errors).toEqual([
+        { code: "texture_unreadable", detail: "unknown" },
+      ]);
     });
   });
 });

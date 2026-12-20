@@ -566,6 +566,8 @@
         "has_camera": "Có camera trong mô hình.",
         "has_light": "Có đèn trong mô hình.",
         "texture_too_large": "Texture quá lớn: {detail} (tối đa 2048×2048).",
+        "texture_unreadable": "Không đọc được kích thước texture: {detail}. Hãy nhúng texture PNG, JPEG hoặc WebP.",
+        "external_resource": "Mô hình trỏ tới tệp bên ngoài (ảnh hoặc buffer dùng liên kết hay data: URI). Mọi thứ phải nằm trong tệp GLB.",
         "missing_material": "Thiếu material {detail}."
       }
     },

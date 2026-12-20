@@ -43,7 +43,12 @@ const INDICES = new Uint16Array([
   7, 0, 7, 3, 1, 2, 6, 1, 6, 5,
 ]);
 
-async function buildDocument({ materials, texture, camera }) {
+async function buildDocument({
+  materials,
+  texture,
+  camera,
+  mimeType = "image/png",
+}) {
   const doc = new Document();
   const buffer = doc.createBuffer();
   const position = doc
@@ -64,7 +69,7 @@ async function buildDocument({ materials, texture, camera }) {
       const tex = doc
         .createTexture(`${name}_tex`)
         .setImage(texture)
-        .setMimeType("image/png");
+        .setMimeType(mimeType);
       material.setBaseColorTexture(tex);
     }
     prims.push(
@@ -86,7 +91,32 @@ async function buildDocument({ materials, texture, camera }) {
   return doc;
 }
 
-async function writeGlb(name, opts, { compress = true } = {}) {
+/** Rewrites the JSON chunk of a GLB with `mutate(json)`, keeping the BIN chunk as it is. */
+function patchGlbJson(glb, mutate) {
+  const view = new DataView(glb.buffer, glb.byteOffset, glb.byteLength);
+  const jsonLength = view.getUint32(12, true);
+  const json = JSON.parse(
+    Buffer.from(glb.subarray(20, 20 + jsonLength)).toString("utf8"),
+  );
+  mutate(json);
+  const text = Buffer.from(JSON.stringify(json), "utf8");
+  const padded = Buffer.concat([
+    text,
+    Buffer.alloc((4 - (text.length % 4)) % 4, 0x20),
+  ]);
+  const rest = glb.subarray(20 + jsonLength);
+  const out = Buffer.alloc(20 + padded.length + rest.length);
+  out.write("glTF", 0, "latin1");
+  out.writeUInt32LE(2, 4);
+  out.writeUInt32LE(out.length, 8);
+  out.writeUInt32LE(padded.length, 12);
+  out.write("JSON", 16, "latin1");
+  padded.copy(out, 20);
+  Buffer.from(rest).copy(out, 20 + padded.length);
+  return out;
+}
+
+async function writeGlb(name, opts, { compress = true, patch = null } = {}) {
   const doc = await buildDocument(opts);
   if (compress) {
     await MeshoptEncoder.ready;
@@ -94,7 +124,11 @@ async function writeGlb(name, opts, { compress = true } = {}) {
   }
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
   if (compress) io.registerDependencies({ "meshopt.encoder": MeshoptEncoder });
-  writeIfChanged(path.join(glbDir, name), await io.writeBinary(doc));
+  const bytes = await io.writeBinary(doc);
+  writeIfChanged(
+    path.join(glbDir, name),
+    patch ? patchGlbJson(bytes, patch) : bytes,
+  );
 }
 
 const ALL_MATERIALS = ["body_paint", "wheel_rim", "interior_main"];
@@ -118,6 +152,28 @@ await writeGlb("camera.glb", {
 await writeGlb("missing-paint.glb", {
   materials: ["wheel_rim", "interior_main"],
   texture: png64,
+});
+
+// A texture that points at another host instead of living in the file.
+await writeGlb(
+  "external-uri.glb",
+  { materials: ALL_MATERIALS, texture: png64 },
+  {
+    patch: (json) => {
+      const image = json.images[0];
+      delete image.bufferView;
+      image.uri = "https://example.com/texture.png";
+    },
+  },
+);
+// An embedded texture in a format whose size cannot be read (KTX2 here): it could be any size.
+const KTX2_MAGIC = Buffer.from([
+  0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb, 0x0d, 0x0a, 0x1a, 0x0a,
+]);
+await writeGlb("unreadable-texture.glb", {
+  materials: ALL_MATERIALS,
+  texture: Buffer.concat([KTX2_MAGIC, Buffer.alloc(52)]),
+  mimeType: "image/ktx2",
 });
 
 // Media fixtures.

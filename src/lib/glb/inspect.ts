@@ -15,6 +15,8 @@ export type GlbIssueCode =
   | "has_camera"
   | "has_light"
   | "texture_too_large"
+  | "texture_unreadable"
+  | "external_resource"
   | "missing_material";
 
 export type GlbIssue = { code: GlbIssueCode; detail?: string };
@@ -108,34 +110,34 @@ function parseContainer(
   return json ? { json, bin } : null;
 }
 
-/** Pixel size of every image stored in the BIN chunk, skipping anything unreadable. */
-function embeddedImageSizes(
-  json: Json,
+/** Pixel size of the image stored in the BIN chunk at `image.bufferView`, or null if unreadable. */
+function embeddedImageSize(
+  image: Json,
+  views: unknown[],
   bin: Uint8Array | null,
-): { width: number; height: number }[] {
-  if (!bin) return [];
-  const views = asArray(json.bufferViews);
-  const sizes: { width: number; height: number }[] = [];
-  for (const image of asRecords(json.images)) {
-    if (!isCount(image.bufferView)) continue;
-    const view = views[image.bufferView];
-    if (!isRecord(view)) continue;
-    // Only buffer 0 without a uri is the embedded BIN chunk.
-    if (view.buffer !== undefined && view.buffer !== 0) continue;
-    const start = view.byteOffset === undefined ? 0 : view.byteOffset;
-    const length = view.byteLength;
-    if (
-      !isCount(start) ||
-      !isCount(length) ||
-      start > bin.length ||
-      length > bin.length - start
-    ) {
-      continue;
-    }
-    const size = readImageSize(bin.subarray(start, start + length));
-    if (size) sizes.push(size);
-  }
-  return sizes;
+): { width: number; height: number } | null {
+  if (!bin || !isCount(image.bufferView)) return null;
+  const view = views[image.bufferView];
+  if (!isRecord(view)) return null;
+  // Only buffer 0 without a uri is the embedded BIN chunk.
+  if (view.buffer !== undefined && view.buffer !== 0) return null;
+  const start = view.byteOffset === undefined ? 0 : view.byteOffset;
+  const length = view.byteLength;
+  if (
+    !isCount(start) ||
+    !isCount(length) ||
+    start > bin.length ||
+    length > bin.length - start
+  )
+    return null;
+  return readImageSize(bin.subarray(start, start + length));
+}
+
+/** True when an image or buffer points outside the file (`uri`: a link or a data: URI). */
+function hasExternalResource(json: Json): boolean {
+  return [...asRecords(json.images), ...asRecords(json.buffers)].some(
+    (resource) => resource.uri !== undefined,
+  );
 }
 
 function hasCamera(json: Json): boolean {
@@ -204,8 +206,27 @@ export function inspectGlb(bytes: Uint8Array): GlbReport {
   if (hasCamera(json)) errors.push({ code: "has_camera" });
   if (hasLight(json)) errors.push({ code: "has_light" });
 
+  // A GLB must carry everything itself: a uri would make every visitor's browser fetch from a
+  // host the uploader chose, and would hide the texture size from the check below.
+  if (hasExternalResource(json)) errors.push({ code: "external_resource" });
+
+  const views = asArray(json.bufferViews);
   const seen = new Set<string>();
-  for (const { width, height } of embeddedImageSizes(json, bin)) {
+  for (const image of asRecords(json.images)) {
+    if (image.uri !== undefined) continue; // already reported as external_resource
+    const size = embeddedImageSize(image, views, bin);
+    if (!size) {
+      // Formats readImageSize cannot measure (KTX2, AVIF) could hide an oversized texture.
+      const mime =
+        typeof image.mimeType === "string" ? image.mimeType.slice(0, 50) : "";
+      const detail = mime || "unknown";
+      if (!seen.has(`unreadable:${detail}`)) {
+        seen.add(`unreadable:${detail}`);
+        errors.push({ code: "texture_unreadable", detail });
+      }
+      continue;
+    }
+    const { width, height } = size;
     stats.maxTextureSize = Math.max(stats.maxTextureSize, width, height);
     if (width > MAX_TEXTURE_SIZE || height > MAX_TEXTURE_SIZE) {
       const detail = `${width}x${height}`;

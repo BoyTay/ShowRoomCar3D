@@ -242,5 +242,70 @@
         "year_asc": "Year: oldest"
       }
     }
+  },
+  "Car": {
+    "back": "← Back to cars",
+    "meta": {
+      "fallbackTitle": "Car details"
+    },
+    "heroPlaceholderAlt": "No photo available",
+    "draft": {
+      "title": "Draft, not published",
+      "body": "This car is not published, so customers cannot see this page. Only staff can view it."
+    },
+    "statusBand": {
+      "holding": "This car is on hold for another customer.",
+      "reserved": "This car already has a deposit.",
+      "sold": "This car has been sold."
+    },
+    "deposit": {
+      "button": "Reserve with deposit",
+      "soon": "Available in a later release",
+      "unpublished": "This car is not published, so it cannot take a deposit."
+    },
+    "price": "Price",
+    "description": "Description",
+    "specs": {
+      "title": "Specifications",
+      "year": "Model year",
+      "mileage": "Mileage",
+      "mileageValue": "{value, number} km",
+      "fuel": "Fuel",
+      "condition": "Condition",
+      "horsepower": "Power",
+      "horsepowerValue": "{value, number} hp",
+      "torque": "Torque",
+      "torqueValue": "{value, number} Nm",
+      "topSpeed": "Top speed",
+      "topSpeedValue": "{value, number} km/h",
+      "accel": "0–100 km/h",
+      "accelValue": "{value, number, ::.0} s",
+      "transmission": "Transmission"
+    },
+    "gallery": {
+      "title": "Photo gallery",
+      "open": "Enlarge photo {index} of {total}",
+      "dialog": "Photo viewer",
+      "close": "Close",
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "position": "Photo {index} / {total}",
+      "credit": "Photo: {credit}",
+      "creditLicense": "Photo: {credit} · {license}",
+      "imageAlt": "{name}, photo {index}"
+    },
+    "video": {
+      "title": "Video",
+      "label": "Video of {name}"
+    },
+    "panorama": {
+      "title": "360° panorama",
+      "open": "View panorama"
+    },
+    "modelCredit": {
+      "label": "3D model",
+      "source": "source"
+    },
+    "loading": "Loading car details…"
   }
 }

@@ -242,5 +242,70 @@
         "year_asc": "Năm cũ nhất"
       }
     }
+  },
+  "Car": {
+    "back": "← Về danh sách xe",
+    "meta": {
+      "fallbackTitle": "Chi tiết xe"
+    },
+    "heroPlaceholderAlt": "Chưa có ảnh xe",
+    "draft": {
+      "title": "Bản nháp, chưa công khai",
+      "body": "Xe này chưa được xuất bản nên khách hàng không nhìn thấy trang này. Chỉ nhân viên mới xem được."
+    },
+    "statusBand": {
+      "holding": "Xe đang được giữ chỗ cho một khách hàng khác.",
+      "reserved": "Xe đã có người đặt cọc.",
+      "sold": "Xe đã được bán."
+    },
+    "deposit": {
+      "button": "Đặt cọc",
+      "soon": "Mở ở bản tiếp theo",
+      "unpublished": "Xe chưa được xuất bản nên chưa thể đặt cọc."
+    },
+    "price": "Giá",
+    "description": "Mô tả",
+    "specs": {
+      "title": "Thông số",
+      "year": "Năm sản xuất",
+      "mileage": "Số km đã đi",
+      "mileageValue": "{value, number} km",
+      "fuel": "Nhiên liệu",
+      "condition": "Tình trạng",
+      "horsepower": "Công suất",
+      "horsepowerValue": "{value, number} hp",
+      "torque": "Mô-men xoắn",
+      "torqueValue": "{value, number} Nm",
+      "topSpeed": "Tốc độ tối đa",
+      "topSpeedValue": "{value, number} km/h",
+      "accel": "Tăng tốc 0–100 km/h",
+      "accelValue": "{value, number, ::.0} giây",
+      "transmission": "Hộp số"
+    },
+    "gallery": {
+      "title": "Thư viện ảnh",
+      "open": "Phóng to ảnh {index} trên {total}",
+      "dialog": "Xem ảnh",
+      "close": "Đóng",
+      "prev": "Ảnh trước",
+      "next": "Ảnh sau",
+      "position": "Ảnh {index} / {total}",
+      "credit": "Ảnh: {credit}",
+      "creditLicense": "Ảnh: {credit} · {license}",
+      "imageAlt": "{name}, ảnh {index}"
+    },
+    "video": {
+      "title": "Video",
+      "label": "Video của {name}"
+    },
+    "panorama": {
+      "title": "Ảnh toàn cảnh 360°",
+      "open": "Xem ảnh toàn cảnh"
+    },
+    "modelCredit": {
+      "label": "Mô hình 3D",
+      "source": "nguồn"
+    },
+    "loading": "Đang tải thông tin xe…"
   }
 }

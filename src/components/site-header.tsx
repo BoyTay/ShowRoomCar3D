@@ -58,7 +58,13 @@ export async function SiteHeader() {
           </nav>
         </div>
         <div className="flex items-center gap-4">
-          <LocaleSwitcher />
+          {/* usePathname/useParams are request-time on routes with dynamic
+              params such as /cars/[slug], so the switcher must be in Suspense. */}
+          <Suspense
+            fallback={<span className="inline-block h-8 w-24" aria-hidden />}
+          >
+            <LocaleSwitcher />
+          </Suspense>
           <Suspense fallback={<CurrencySwitcher current="VND" disabled />}>
             <CurrencyMenu />
           </Suspense>

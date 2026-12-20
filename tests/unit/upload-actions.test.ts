@@ -29,6 +29,8 @@ const mocks = vi.hoisted(() => ({
   files: new Map<string, Uint8Array>(),
   signed: { error: null } as { error: { message: string } | null },
   removeError: null as { message: string } | null,
+  moveError: null as { message: string } | null,
+  moves: [] as { bucket: string; from: string; to: string }[],
   downloads: [] as string[],
   removes: [] as { bucket: string; paths: string[] }[],
   signedFor: [] as { bucket: string; path: string }[],
@@ -129,6 +131,13 @@ function fakeClient() {
           mocks.log.push(`remove:${bucket}:${paths.join(",")}`);
           mocks.removes.push({ bucket, paths });
           return { data: [], error: mocks.removeError };
+        },
+        move: async (from: string, to: string) => {
+          mocks.log.push(`move:${bucket}:${from}->${to}`);
+          mocks.moves.push({ bucket, from, to });
+          return mocks.moveError
+            ? { data: null, error: mocks.moveError }
+            : { data: { message: "Successfully moved" }, error: null };
         },
         createSignedUploadUrl: async (path: string) => {
           mocks.signedFor.push({ bucket, path });
@@ -256,6 +265,8 @@ beforeEach(() => {
   mocks.files.clear();
   mocks.signed.error = null;
   mocks.removeError = null;
+  mocks.moveError = null;
+  mocks.moves.length = 0;
   mocks.downloads.length = 0;
   mocks.removes.length = 0;
   mocks.signedFor.length = 0;
@@ -724,10 +735,58 @@ describe("attachUpload: success paths", () => {
       [[["id", "m1"]], { sort_order: 1 }],
       [[["id", "m2"]], { sort_order: 2 }],
     ]);
+    // The 640 copy is renamed next to the main file, so the pair can be found again later.
+    const paired = path("cover", "big-640");
+    expect(mocks.moves).toEqual([
+      { bucket: "car-media", from: small, to: paired },
+    ]);
     expect(opsOf("update:cars")[0]?.payload).toEqual({
-      thumbnail_url: publicAssetUrl("car-media", small),
+      thumbnail_url: publicAssetUrl("car-media", paired),
     });
     expect(mocks.removes).toEqual([]);
+  });
+
+  it("deletes the previous thumbnail when a cover is replaced", async () => {
+    const old = path("cover", "old-640");
+    world({
+      car: {
+        id: CAR,
+        glb_url: null,
+        thumbnail_url: publicAssetUrl("car-media", old),
+      },
+    });
+    mocks.files.set(path("cover", "big"), fixture("media", "tiny.webp"));
+    mocks.files.set(path("cover", "small"), fixture("media", "tiny.webp"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "cover",
+      path: path("cover", "big"),
+      path640: path("cover", "small"),
+    });
+    expect(res.ok).toBe(true);
+    expect(mocks.removes).toEqual([{ bucket: "car-media", paths: [old] }]);
+    expect(mocks.log.indexOf(`remove:car-media:${old}`)).toBeGreaterThan(
+      mocks.log.indexOf("update:cars"),
+    );
+  });
+
+  it("keeps the previous thumbnail and drops both new files when the move fails", async () => {
+    mocks.moveError = { message: "boom" };
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.files.set(path("cover", "big"), fixture("media", "tiny.webp"));
+    mocks.files.set(path("cover", "small"), fixture("media", "tiny.webp"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "cover",
+      path: path("cover", "big"),
+      path640: path("cover", "small"),
+    });
+    expect(res).toEqual({ ok: false, error: "failed" });
+    expect(mocks.removes.flatMap((r) => r.paths).sort()).toEqual(
+      [path("cover", "big"), path("cover", "small")].sort(),
+    );
+    expect(opsOf("insert:car_media")).toEqual([]);
+    expect(opsOf("update:cars")).toEqual([]);
   });
 
   it("needs both cover files and cleans up what was uploaded", async () => {
@@ -774,7 +833,10 @@ describe("attachUpload: success paths", () => {
     });
     expect(res).toEqual({ ok: false, error: "failed" });
     expect(opsOf("delete:car_media")).toHaveLength(1);
-    expect(mocks.removes.flatMap((r) => r.paths)).toHaveLength(2);
+    // The 640 copy was already renamed, so the renamed file is the one to delete.
+    expect(mocks.removes.flatMap((r) => r.paths).sort()).toEqual(
+      [path("cover", "big"), path("cover", "big-640")].sort(),
+    );
   });
 
   it("deletes the object when the media row cannot be saved", async () => {
@@ -938,6 +1000,65 @@ describe("removeMedia", () => {
       action: "media.remove",
       entity: "car_media",
       entityId: MEDIA_ID,
+    });
+  });
+
+  describe("a cover", () => {
+    const main = path("cover", "big", "webp");
+    const paired = path("cover", "big-640", "webp");
+    const cover = {
+      ...row,
+      url: publicAssetUrl("car-media", main),
+    };
+
+    it("clears the thumbnail first, then removes both files", async () => {
+      world({
+        mediaRow: cover,
+        car: {
+          id: CAR,
+          glb_url: null,
+          thumbnail_url: publicAssetUrl("car-media", paired),
+        },
+      });
+      expect(await removeMedia({ mediaId: MEDIA_ID })).toEqual({
+        ok: true,
+        data: null,
+      });
+      expect(opsOf("update:cars").map((o) => o.payload)).toEqual([
+        { thumbnail_url: null },
+      ]);
+      expect(mocks.log.indexOf("update:cars")).toBeLessThan(
+        mocks.log.indexOf("delete:car_media"),
+      );
+      expect(mocks.removes.flatMap((r) => r.paths).sort()).toEqual(
+        [main, paired].sort(),
+      );
+    });
+
+    it("leaves the thumbnail alone when it belongs to a newer cover", async () => {
+      world({
+        mediaRow: cover,
+        car: {
+          id: CAR,
+          glb_url: null,
+          thumbnail_url: publicAssetUrl(
+            "car-media",
+            path("cover", "newer-640", "webp"),
+          ),
+        },
+      });
+      expect(await removeMedia({ mediaId: MEDIA_ID })).toMatchObject({
+        ok: true,
+      });
+      expect(opsOf("update:cars")).toEqual([]);
+      expect(mocks.removes).toEqual([{ bucket: "car-media", paths: [main] }]);
+    });
+
+    it("does not touch the car for an ordinary image", async () => {
+      world({ mediaRow: row });
+      await removeMedia({ mediaId: MEDIA_ID });
+      expect(opsOf("select:cars")).toEqual([]);
+      expect(opsOf("update:cars")).toEqual([]);
     });
   });
 

@@ -67,6 +67,18 @@ function ownedPath(carId: string, url: string | null): string | null {
     : null;
 }
 
+/**
+ * Where a cover's 640 px copy lives: next to the main file as `{name}-640.{ext}`. The pair can
+ * then be found again from the main file alone (removing or replacing a cover).
+ */
+function thumbnailPathFor(mainPath: string, uploaded640: string): string {
+  const ext = uploaded640.slice(uploaded640.lastIndexOf(".") + 1);
+  return `${mainPath.slice(0, mainPath.lastIndexOf("."))}-640.${ext}`;
+}
+
+/** True for a path under `cars/{id}/cover/`. */
+const isCoverPath = (path: string) => path.split("/")[2] === "cover";
+
 type Car = {
   id: string;
   glb_url: string | null;
@@ -315,10 +327,25 @@ export async function attachUpload(
     return rejected;
   }
   const warnings = checks.flatMap((c) => (isFail(c) ? [] : c.warnings));
+  // What this call has put in Storage and must delete again if a later step fails.
+  let uploaded = paths;
   const discard = async (result: Fail) => {
-    await removeObjects(admin, bucket, paths);
+    await removeObjects(admin, bucket, uploaded);
     return result;
   };
+
+  // The cover's 640 copy is renamed to sit next to the main file.
+  let thumbnailPath: string | undefined;
+  if (kind === "cover") {
+    thumbnailPath = thumbnailPathFor(path, path640!);
+    if (thumbnailPath !== path640) {
+      const { error } = await admin.storage
+        .from(bucket)
+        .move(path640!, thumbnailPath);
+      if (error) return discard(failed("move cover thumbnail", error));
+    }
+    uploaded = [path, thumbnailPath];
+  }
 
   const url = publicAssetUrl(bucket, path);
 
@@ -388,7 +415,7 @@ export async function attachUpload(
   if (kind === "cover") {
     const { data, error } = await db
       .from("cars")
-      .update({ thumbnail_url: publicAssetUrl(bucket, path640!) })
+      .update({ thumbnail_url: publicAssetUrl(bucket, thumbnailPath!) })
       .eq("id", car.id)
       .select("id");
     if (error || !data.length) {
@@ -397,6 +424,10 @@ export async function attachUpload(
         error ? failed("save thumbnail", error) : fail("not_found"),
       );
     }
+    // Only now is the previous cover's 640 copy unused.
+    const previous = ownedPath(car.id, car.thumbnail_url);
+    if (previous && previous !== thumbnailPath)
+      await removeObjects(admin, bucket, [previous]);
   }
 
   const audit = await auditOrFail({
@@ -432,6 +463,27 @@ export async function removeMedia(input: {
   if (error) return failed("load car_media", error);
   if (!row) return fail("not_found");
 
+  // A cover has a 640 px copy that is the car's thumbnail: it goes with the cover, and the card
+  // must not keep showing it. Cleared before the row goes, so a failure never leaves it public.
+  const path = ownedPath(row.car_id, row.url);
+  const files = path ? [path] : [];
+  if (path && isCoverPath(path)) {
+    const car = await loadCar(db, row.car_id);
+    if (isFail(car)) return car;
+    const thumbnail = ownedPath(car.id, car.thumbnail_url);
+    const base = path.slice(0, path.lastIndexOf("."));
+    if (thumbnail?.startsWith(`${base}-640.`)) {
+      const { data: cleared, error: clearError } = await db
+        .from("cars")
+        .update({ thumbnail_url: null })
+        .eq("id", car.id)
+        .select("id");
+      if (clearError) return failed("clear thumbnail", clearError);
+      if (!cleared.length) return fail("not_found");
+      files.push(thumbnail);
+    }
+  }
+
   const { data: deleted, error: deleteError } = await db
     .from("car_media")
     .delete()
@@ -441,8 +493,7 @@ export async function removeMedia(input: {
   if (!deleted.length) return fail("not_found");
 
   // The row is gone first: a failed file delete leaves an orphan, never a broken gallery.
-  const path = ownedPath(row.car_id, row.url);
-  if (path) await removeObjects(createAdminSupabase(), "car-media", [path]);
+  await removeObjects(createAdminSupabase(), "car-media", files);
 
   const audit = await auditOrFail({
     actorId: user.id,

@@ -12,6 +12,18 @@
     "vi": "Tiếng Việt",
     "en": "English"
   },
+  "Currency": {
+    "label": "Display currency",
+    "apply": "Apply",
+    "approx": "≈ {amount} (approx.)",
+    "rateCredit": "Rates updated {time} · <link>Rates By Exchange Rate API</link>"
+  },
+  "Footer": {
+    "disclaimer": "Illustrative data, not affiliated with any car maker.",
+    "legal": "Legal information",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy"
+  },
   "NotFound": {
     "title": "Page not found",
     "description": "The page you are looking for does not exist or has moved.",

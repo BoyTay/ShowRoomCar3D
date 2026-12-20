@@ -12,6 +12,18 @@
     "vi": "Tiếng Việt",
     "en": "English"
   },
+  "Currency": {
+    "label": "Tiền tệ hiển thị",
+    "apply": "Áp dụng",
+    "approx": "≈ {amount} (tham khảo)",
+    "rateCredit": "Tỷ giá cập nhật {time} · <link>Rates By Exchange Rate API</link>"
+  },
+  "Footer": {
+    "disclaimer": "Dữ liệu minh hoạ, không liên kết với các hãng xe.",
+    "legal": "Thông tin pháp lý",
+    "terms": "Điều khoản sử dụng",
+    "privacy": "Chính sách quyền riêng tư"
+  },
   "NotFound": {
     "title": "Không tìm thấy trang",
     "description": "Trang bạn tìm không tồn tại hoặc đã bị chuyển đi.",

@@ -1,9 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { CurrencySwitcher } from "@/components/currency-switcher";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { getCurrency } from "@/lib/currency";
 
 async function UserMenu() {
   const [t, user] = await Promise.all([
@@ -36,6 +38,10 @@ async function UserMenu() {
   );
 }
 
+async function CurrencyMenu() {
+  return <CurrencySwitcher current={await getCurrency()} />;
+}
+
 export async function SiteHeader() {
   const t = await getTranslations("Header");
   return (
@@ -46,6 +52,9 @@ export async function SiteHeader() {
         </Link>
         <div className="flex items-center gap-4">
           <LocaleSwitcher />
+          <Suspense fallback={<CurrencySwitcher current="VND" disabled />}>
+            <CurrencyMenu />
+          </Suspense>
           <Suspense>
             <UserMenu />
           </Suspense>

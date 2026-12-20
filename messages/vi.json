@@ -408,6 +408,8 @@
       "searchLabel": "Tìm theo hãng, mẫu, năm",
       "search": "Tìm",
       "empty": "Không có xe nào khớp.",
+      "pageEmpty": "Trang này nằm ngoài danh sách.",
+      "firstPage": "Về trang 1",
       "car": "Xe",
       "price": "Giá",
       "published": "Hiển thị",

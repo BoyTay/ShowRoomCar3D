@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { ilikeAnyFilter } from "@/lib/admin/ilike-filter";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
+import { pageOrEmpty } from "@/lib/catalog/pagination";
 import { canDeposit, statusBadge } from "@/lib/catalog/status";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -39,19 +40,24 @@ async function Cars({ searchParams }: { searchParams: Promise<Search> }) {
 
   // Session client: staff see hidden cars too (RLS), so this lists every car.
   const supabase = await createServerSupabase();
-  let query = supabase
-    .from("car_cards")
-    .select(
-      "id, slug, year, price, status, is_published, brand_name, model_name",
-      { count: "exact" },
-    )
-    .order("created_at", { ascending: false })
-    .order("slug")
-    .range(from, from + PAGE_SIZE - 1);
   const filter = ilikeAnyFilter(["search_name"], q);
-  if (filter) query = query.or(filter);
-  const { data: cards, count, error } = await query;
-  if (error) throw new Error(`car_cards query failed: ${error.message}`);
+  const carsQuery = (head: boolean) => {
+    const query = supabase
+      .from("car_cards")
+      .select(
+        "id, slug, year, price, status, is_published, brand_name, model_name",
+        { count: "exact", head },
+      );
+    return filter ? query.or(filter) : query;
+  };
+  // A stale ?page= beyond the last row gives an empty list with the real total.
+  const { items: cards, total } = await pageOrEmpty(
+    carsQuery(false)
+      .order("created_at", { ascending: false })
+      .order("slug")
+      .range(from, from + PAGE_SIZE - 1),
+    () => carsQuery(true),
+  );
 
   // The card view has no model file or licence; fetch them for this page only.
   const { data: extras, error: extrasError } = await supabase
@@ -64,7 +70,6 @@ async function Cars({ searchParams }: { searchParams: Promise<Search> }) {
   if (extrasError) throw new Error(`cars query failed: ${extrasError.message}`);
   const extraById = new Map(extras.map((e) => [e.id, e]));
 
-  const total = count ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const pageHref = (p: number) => ({
     pathname: "/admin/cars" as const,
@@ -89,7 +94,18 @@ async function Cars({ searchParams }: { searchParams: Promise<Search> }) {
       </div>
 
       {cards.length === 0 ? (
-        <p className="text-muted-foreground">{t("list.empty")}</p>
+        <p className="text-muted-foreground">
+          {total > 0 ? (
+            <>
+              {t("list.pageEmpty")}{" "}
+              <Link href={pageHref(1)} className="underline">
+                {t("list.firstPage")}
+              </Link>
+            </>
+          ) : (
+            t("list.empty")
+          )}
+        </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">

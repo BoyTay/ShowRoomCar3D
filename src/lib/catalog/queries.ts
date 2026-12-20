@@ -5,6 +5,7 @@ import {
   type CarFilters,
   type CarSort,
 } from "@/lib/catalog/filters";
+import { pageOrEmpty } from "@/lib/catalog/pagination";
 import type { Database } from "@/types/database";
 
 type Db = SupabaseClient<Database>;
@@ -36,9 +37,6 @@ const SORTS: Record<
   year_asc: { column: "year", ascending: true },
 };
 
-/** PostgREST error code for a range starting past the last row. */
-const RANGE_NOT_SATISFIABLE = "PGRST103";
-
 function cardsQuery(db: Db, f: CarFilters, head: boolean) {
   let query = db
     .from("car_cards")
@@ -65,19 +63,13 @@ export async function listCars(
 ): Promise<{ items: CarCard[]; total: number }> {
   const sort = SORTS[f.sort];
   const from = (f.page - 1) * PAGE_SIZE;
-  const { data, count, error } = await cardsQuery(db, f, false)
-    .order(sort.column, { ascending: sort.ascending })
-    .order("slug", { ascending: true })
-    .range(from, from + PAGE_SIZE - 1);
-
-  if (error) {
-    if (error.code !== RANGE_NOT_SATISFIABLE) throw error;
-    // Page is beyond the last row: no items, but the total is still useful.
-    const { count: total, error: countError } = await cardsQuery(db, f, true);
-    if (countError) throw countError;
-    return { items: [], total: total ?? 0 };
-  }
-  return { items: data ?? [], total: count ?? 0 };
+  return pageOrEmpty(
+    cardsQuery(db, f, false)
+      .order(sort.column, { ascending: sort.ascending })
+      .order("slug", { ascending: true })
+      .range(from, from + PAGE_SIZE - 1),
+    () => cardsQuery(db, f, true),
+  );
 }
 
 /**

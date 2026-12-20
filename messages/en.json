@@ -408,6 +408,8 @@
       "searchLabel": "Search by brand, model, year",
       "search": "Search",
       "empty": "No cars match.",
+      "pageEmpty": "This page is past the last one.",
+      "firstPage": "Back to page 1",
       "car": "Car",
       "price": "Price",
       "published": "Visibility",

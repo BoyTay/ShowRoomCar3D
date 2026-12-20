@@ -109,3 +109,14 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({ page }) =>
   await expect(page.getByText(/Mô hình 3D/)).toBeVisible();
   await expect(page.getByText(/CC-BY-4\.0/)).toBeVisible();
 });
+
+test("trang quản lý xe: ?page quá lớn hiện trang trống kèm liên kết về trang 1", async ({
+  page,
+}) => {
+  await signIn(page, STAFF);
+  await page.goto("/admin/cars?page=999");
+  await expect(page.getByText("Trang này nằm ngoài danh sách.")).toBeVisible();
+  await page.getByRole("link", { name: "Về trang 1" }).click();
+  await expect(page).toHaveURL(/page=1/);
+  await expect(page.getByRole("table")).toBeVisible();
+});

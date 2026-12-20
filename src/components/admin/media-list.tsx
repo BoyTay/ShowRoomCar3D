@@ -2,25 +2,108 @@
 
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import {
   moveMedia,
   removeMedia,
+  updateMediaMeta,
 } from "@/app/[locale]/admin/cars/[id]/upload-actions";
 import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import type { UploadError } from "@/lib/admin/upload-rules";
+import type { I18nText } from "@/lib/i18n-text";
 
 export type MediaItem = {
   id: string;
   type: "image" | "panorama" | "video";
   /** Public URL of the file. */
   src: string;
-  alt: string | null;
+  alt: I18nText | null;
   credit: string | null;
   license: string | null;
   sourceUrl: string | null;
 };
+
+/**
+ * Fixes the alt text, credit, licence and source link of one item without uploading it again.
+ * Native inputs with labels, same limits as the upload form.
+ */
+function MediaMetaForm({ item, n }: { item: MediaItem; n: number }) {
+  const t = useTranslations("AdminCars.mediaList");
+  const tu = useTranslations("AdminCars.upload");
+  const id = useId();
+  const [pending, startTransition] = useTransition();
+  const [outcome, setOutcome] = useState<UploadError | "saved" | null>(null);
+
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const text = (name: string) => String(data.get(name) ?? "");
+    startTransition(async () => {
+      const result = await updateMediaMeta({
+        mediaId: item.id,
+        alt: { vi: text("altVi").trim(), en: text("altEn").trim() },
+        credit: text("credit"),
+        license: text("license"),
+        sourceUrl: text("sourceUrl"),
+      });
+      setOutcome(result.ok ? "saved" : result.error);
+    });
+  }
+
+  const fields = [
+    { name: "altVi", value: item.alt?.vi },
+    { name: "altEn", value: item.alt?.en },
+    { name: "credit", value: item.credit },
+    { name: "license", value: item.license },
+    { name: "sourceUrl", value: item.sourceUrl, type: "url" },
+  ] as const;
+
+  return (
+    <details className="w-full basis-full">
+      <summary className="w-fit cursor-pointer text-sm underline">
+        {t("editMeta")}
+      </summary>
+      <form
+        onSubmit={onSubmit}
+        className="mt-3 flex max-w-xl flex-col gap-3"
+        aria-label={t("editMetaFor", { n })}
+      >
+        {fields.map((field) => (
+          <div key={field.name} className="flex flex-col gap-1.5">
+            <Label htmlFor={`${id}-${field.name}`}>{tu(field.name)}</Label>
+            <Input
+              id={`${id}-${field.name}`}
+              name={field.name}
+              type={"type" in field ? field.type : "text"}
+              maxLength={"type" in field ? 500 : 200}
+              defaultValue={field.value ?? ""}
+              disabled={pending}
+            />
+          </div>
+        ))}
+        <div aria-live="polite">
+          {outcome === "saved" ? (
+            <FormAlert tone="success">{t("metaSaved")}</FormAlert>
+          ) : outcome ? (
+            <FormAlert tone="error">{tu(`errors.${outcome}`)}</FormAlert>
+          ) : null}
+        </div>
+        <Button
+          type="submit"
+          variant="outline"
+          size="sm"
+          disabled={pending}
+          className="self-start"
+        >
+          {t("saveMeta")}
+        </Button>
+      </form>
+    </details>
+  );
+}
 
 /** The gallery of a car, in display order, with controls to reorder and delete items. */
 export function MediaList({ items }: { items: MediaItem[] }) {
@@ -61,7 +144,7 @@ export function MediaList({ items }: { items: MediaItem[] }) {
                 // eslint-disable-next-line @next/next/no-img-element -- admin preview of a Storage file
                 <img
                   src={item.src}
-                  alt={item.alt ?? ""}
+                  alt={item.alt?.vi ?? ""}
                   loading="lazy"
                   className="h-20 w-32 rounded object-cover"
                 />
@@ -143,6 +226,7 @@ export function MediaList({ items }: { items: MediaItem[] }) {
                   <Trash2 aria-hidden />
                 </Button>
               </div>
+              <MediaMetaForm item={item} n={n} />
             </li>
           );
         })}

@@ -162,6 +162,7 @@ import {
   createUploadUrl,
   moveMedia,
   removeMedia,
+  updateMediaMeta,
 } from "@/app/[locale]/admin/cars/[id]/upload-actions";
 
 const fixture = (dir: "glb" | "media", name: string) =>
@@ -224,6 +225,8 @@ type World = {
   mediaRow?: { id: string; car_id: string; type: string; url: string } | null;
   carUpdateError?: { code?: string; message: string };
   mediaInsertError?: { code?: string; message: string };
+  /** `updateMediaMeta` finds no row (unknown id, or RLS hides it). */
+  metaMissing?: boolean;
 };
 
 function world(w: World = {}) {
@@ -240,6 +243,10 @@ function world(w: World = {}) {
           : { data: car ? [{ id: car.id }] : [] };
       case "select:car_media":
         return { data: op.single ? (w.mediaRow ?? null) : media };
+      case "update:car_media":
+        return {
+          data: w.metaMissing ? [] : [{ id: MEDIA_ID, car_id: CAR }],
+        };
       case "insert:car_media":
         return w.mediaInsertError
           ? { error: w.mediaInsertError }
@@ -1073,6 +1080,98 @@ describe("removeMedia", () => {
       ok: true,
     });
     expect(mocks.removes).toEqual([]);
+  });
+});
+
+describe("updateMediaMeta", () => {
+  it("is staff only", async () => {
+    mocks.isStaff = false;
+    expect(await updateMediaMeta({ mediaId: MEDIA_ID, credit: "x" })).toEqual({
+      ok: false,
+      error: "forbidden",
+    });
+    expect(opsOf("update:car_media")).toEqual([]);
+  });
+
+  it("reports a bad id and an unknown item as not found", async () => {
+    expect(await updateMediaMeta({ mediaId: "nope", credit: "x" })).toEqual({
+      ok: false,
+      error: "not_found",
+    });
+    world({ metaMissing: true });
+    expect(await updateMediaMeta({ mediaId: MEDIA_ID, credit: "x" })).toEqual({
+      ok: false,
+      error: "not_found",
+    });
+    expect(mocks.audits).toEqual([]);
+  });
+
+  it("updates only the given fields, cleaned like an upload, and records it", async () => {
+    const res = await updateMediaMeta({
+      mediaId: MEDIA_ID,
+      alt: { vi: " Mặt trước ", en: "Front" },
+      credit: " Ảnh showroom ",
+      license: "CC-BY-4.0",
+      sourceUrl: "https://example.com/a",
+    });
+    expect(res).toEqual({ ok: true, data: null });
+    const [update] = opsOf("update:car_media");
+    expect(update?.filters).toEqual([["id", MEDIA_ID]]);
+    expect(update?.payload).toEqual({
+      alt: { vi: "Mặt trước", en: "Front" },
+      credit: "Ảnh showroom",
+      license: "CC-BY-4.0",
+      source_url: "https://example.com/a",
+    });
+    expect(mocks.audits[0]).toMatchObject({
+      action: "media.meta",
+      entity: "car_media",
+      entityId: MEDIA_ID,
+      details: {
+        carId: CAR,
+        fields: ["alt", "credit", "license", "source_url"],
+      },
+    });
+  });
+
+  it("leaves fields that were not sent alone", async () => {
+    await updateMediaMeta({ mediaId: MEDIA_ID, credit: "Only this" });
+    expect(opsOf("update:car_media")[0]?.payload).toEqual({
+      credit: "Only this",
+    });
+  });
+
+  it("drops a non-http source link and clears emptied fields", async () => {
+    await updateMediaMeta({
+      mediaId: MEDIA_ID,
+      sourceUrl: "javascript:alert(1)",
+      credit: "   ",
+      alt: { vi: "", en: "" },
+    });
+    expect(opsOf("update:car_media")[0]?.payload).toEqual({
+      source_url: null,
+      credit: null,
+      alt: null,
+    });
+  });
+
+  it("does nothing when no field is given", async () => {
+    expect(await updateMediaMeta({ mediaId: MEDIA_ID })).toEqual({
+      ok: true,
+      data: null,
+    });
+    expect(opsOf("update:car_media")).toEqual([]);
+    expect(mocks.audits).toEqual([]);
+  });
+
+  it("reports an audit failure as a failure", async () => {
+    const { writeAudit } = await import("@/lib/audit");
+    vi.mocked(writeAudit).mockRejectedValueOnce(new Error("down"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await updateMediaMeta({ mediaId: MEDIA_ID, credit: "x" })).toEqual({
+      ok: false,
+      error: "failed",
+    });
   });
 });
 

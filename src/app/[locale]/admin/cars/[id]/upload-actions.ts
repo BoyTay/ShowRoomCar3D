@@ -507,6 +507,54 @@ export async function removeMedia(input: {
   return { ok: true, data: null };
 }
 
+/**
+ * Corrects the alt text, credit, licence or source link of a gallery item without uploading it
+ * again. Only the fields that are given change; they are cleaned exactly as at upload. Staff only.
+ */
+export async function updateMediaMeta(input: {
+  mediaId: string;
+  alt?: I18nText;
+  credit?: string;
+  license?: string;
+  sourceUrl?: string;
+}): Promise<ActionData<UploadError, null>> {
+  const user = await staffOrNull();
+  if (!user) return fail("forbidden");
+
+  const mediaId = z.uuid().safeParse(input?.mediaId);
+  if (!mediaId.success) return fail("not_found");
+
+  const meta = cleanMeta(input);
+  const patch: Partial<Meta> = {};
+  if (input.alt !== undefined) patch.alt = meta.alt;
+  if (input.credit !== undefined) patch.credit = meta.credit;
+  if (input.license !== undefined) patch.license = meta.license;
+  if (input.sourceUrl !== undefined) patch.source_url = meta.source_url;
+  const fields = Object.keys(patch);
+  if (!fields.length) return { ok: true, data: null };
+
+  const db = await createServerSupabase();
+  const { data, error } = await db
+    .from("car_media")
+    .update(patch)
+    .eq("id", mediaId.data)
+    .select("id, car_id");
+  if (error) return failed("update car_media meta", error);
+  const row = data[0];
+  if (!row) return fail("not_found");
+
+  const audit = await auditOrFail({
+    actorId: user.id,
+    action: "media.meta",
+    entity: "car_media",
+    entityId: row.id,
+    details: { carId: row.car_id, fields },
+  });
+  if (audit) return audit;
+  refresh();
+  return { ok: true, data: null };
+}
+
 /** Moves a gallery item one place up or down. Staff only. */
 export async function moveMedia(input: {
   mediaId: string;

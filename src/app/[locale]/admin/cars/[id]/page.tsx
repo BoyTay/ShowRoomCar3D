@@ -77,7 +77,7 @@ async function CarEditor({ params }: { params: Promise<{ id: string }> }) {
     id: m.id,
     type: m.type,
     src: publicAssetUrl("car-media", m.url),
-    alt: toI18nText(m.alt)?.vi ?? null,
+    alt: toI18nText(m.alt),
     credit: m.credit,
     license: m.license,
     sourceUrl: m.source_url,

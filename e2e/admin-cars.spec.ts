@@ -75,6 +75,14 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({ page }) =>
   await expect(cover.getByText("Đã tải lên.")).toBeVisible();
   await expect(page.getByText("Xe đã có ảnh bìa.")).toBeVisible();
 
+  // The credit can be corrected without uploading the image again.
+  const item = page.getByRole("listitem").filter({ hasText: "1. Ảnh" });
+  await item.getByText("Sửa thông tin").click();
+  await item.getByLabel("Tác giả ảnh hoặc video").fill("Tác giả đã sửa");
+  await item.getByRole("button", { name: "Lưu thông tin" }).click();
+  await expect(item.getByText("Đã lưu thông tin.")).toBeVisible();
+  await expect(item.getByText("Tác giả: Tác giả đã sửa")).toBeVisible();
+
   // The model needs its licence on record first.
   const license = page.getByRole("region", { name: "Giấy phép mô hình" });
   await license

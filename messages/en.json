@@ -5,12 +5,25 @@
   },
   "Home": {
     "title": "3D Supercar Showroom",
-    "subtitle": "The 3D showroom is under construction."
+    "subtitle": "The 3D showroom is under construction.",
+    "viewCars": "Browse cars"
   },
   "LocaleSwitcher": {
     "label": "Language",
     "vi": "Tiếng Việt",
     "en": "English"
+  },
+  "Currency": {
+    "label": "Display currency",
+    "apply": "Apply",
+    "approx": "≈ {amount} (approx.)",
+    "rateCredit": "Rates updated {time} · <link>Rates By Exchange Rate API</link>"
+  },
+  "Footer": {
+    "disclaimer": "Illustrative data, not affiliated with any car maker.",
+    "legal": "Legal information",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy"
   },
   "NotFound": {
     "title": "Page not found",
@@ -22,7 +35,8 @@
     "login": "Sign in",
     "account": "Account",
     "admin": "Admin",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "cars": "Cars"
   },
   "Auth": {
     "email": "Email",
@@ -123,13 +137,21 @@
       "invalid": "Some details are not valid, please check them.",
       "unauthenticated": "Your session has expired. Please sign in again.",
       "weak_password": "That password is too weak. Use at least 8 characters that are hard to guess."
+    },
+    "nav": {
+      "label": "Account menu",
+      "profile": "Profile",
+      "favorites": "Favorites"
     }
   },
   "Admin": {
     "title": "Admin",
     "nav": {
       "home": "Overview",
-      "users": "Users"
+      "users": "Users",
+      "brands": "Brands",
+      "models": "Models",
+      "cars": "Cars"
     },
     "home": {
       "welcome": "Welcome to the admin area. Cars, orders and appointments arrive in later phases."
@@ -163,6 +185,422 @@
       "last_admin": "There must be at least one admin. Promote someone else first.",
       "not_found": "This user was not found.",
       "invalid": "The request is not valid."
+    }
+  },
+  "Cars": {
+    "title": "Cars for sale",
+    "loading": "Loading cars…",
+    "meta": {
+      "title": "Cars for sale",
+      "description": "Browse the supercars in our showroom and filter by brand, price, year and more."
+    },
+    "count": "{count, plural, one {# car} other {# cars}}",
+    "empty": "No cars match your filters.",
+    "emptyPage": "There are no cars on this page.",
+    "firstPage": "Back to the first page",
+    "status": {
+      "holding": "On hold",
+      "reserved": "Reserved",
+      "sold": "Sold"
+    },
+    "pagination": {
+      "label": "Pagination",
+      "prev": "Previous page",
+      "next": "Next page",
+      "pageOf": "Page {page} of {pages}"
+    },
+    "filters": {
+      "title": "Car filters",
+      "search": "Search brand, model, year",
+      "brands": "Brand",
+      "priceMin": "Price from (VND)",
+      "priceMax": "Price to (VND)",
+      "yearFrom": "Year from",
+      "yearTo": "Year to",
+      "body": "Body type",
+      "fuel": "Fuel",
+      "condition": "Condition",
+      "sort": "Sort by",
+      "any": "Any",
+      "apply": "Filter",
+      "clear": "Clear filters",
+      "bodyTypes": {
+        "coupe": "Coupe",
+        "convertible": "Convertible",
+        "roadster": "Roadster",
+        "sedan": "Sedan",
+        "suv": "SUV",
+        "hatchback": "Hatchback"
+      },
+      "fuels": {
+        "petrol": "Petrol",
+        "diesel": "Diesel",
+        "hybrid": "Hybrid",
+        "electric": "Electric"
+      },
+      "conditions": {
+        "new": "New",
+        "used": "Used"
+      },
+      "sorts": {
+        "newest": "Newest",
+        "price_asc": "Price: low to high",
+        "price_desc": "Price: high to low",
+        "year_desc": "Year: newest",
+        "year_asc": "Year: oldest"
+      }
+    }
+  },
+  "Car": {
+    "back": "← Back to cars",
+    "meta": {
+      "fallbackTitle": "Car details"
+    },
+    "heroPlaceholderAlt": "No photo available",
+    "draft": {
+      "title": "Draft, not published",
+      "body": "This car is not published, so customers cannot see this page. Only staff can view it."
+    },
+    "statusBand": {
+      "holding": "This car is on hold for another customer.",
+      "reserved": "This car already has a deposit.",
+      "sold": "This car has been sold."
+    },
+    "deposit": {
+      "button": "Reserve with deposit",
+      "soon": "Available in a later release",
+      "unpublished": "This car is not published, so it cannot take a deposit."
+    },
+    "price": "Price",
+    "description": "Description",
+    "specs": {
+      "title": "Specifications",
+      "year": "Model year",
+      "mileage": "Mileage",
+      "mileageValue": "{value, number} km",
+      "fuel": "Fuel",
+      "condition": "Condition",
+      "horsepower": "Power",
+      "horsepowerValue": "{value, number} hp",
+      "torque": "Torque",
+      "torqueValue": "{value, number} Nm",
+      "topSpeed": "Top speed",
+      "topSpeedValue": "{value, number} km/h",
+      "accel": "0–100 km/h",
+      "accelValue": "{value, number, ::.0} s",
+      "transmission": "Transmission"
+    },
+    "gallery": {
+      "title": "Photo gallery",
+      "open": "Enlarge photo {index} of {total}",
+      "dialog": "Photo viewer",
+      "close": "Close",
+      "prev": "Previous photo",
+      "next": "Next photo",
+      "position": "Photo {index} / {total}",
+      "credit": "Photo: {credit}",
+      "creditLicense": "Photo: {credit} · {license}",
+      "imageAlt": "{name}, photo {index}"
+    },
+    "video": {
+      "title": "Video",
+      "label": "Video of {name}"
+    },
+    "panorama": {
+      "title": "360° panorama",
+      "alt": "{name}, 360° panorama {index}",
+      "view": "View 360°",
+      "close": "Close",
+      "instructions": "Drag or swipe to look around; use the arrow keys to rotate with the keyboard; press Esc to exit.",
+      "unavailable": "Your browser does not support WebGL, so the 360° view is unavailable. You can still see the still image above.",
+      "loading": "Loading 360° image…",
+      "error": "Could not load the 360° image. Please try again later."
+    },
+    "modelCredit": {
+      "label": "3D model",
+      "source": "source"
+    },
+    "loading": "Loading car details…"
+  },
+  "Favorites": {
+    "title": "Favorite cars",
+    "loading": "Loading your favorites…",
+    "count": "{count, plural, one {# car} other {# cars}}",
+    "empty": "You have no favorite cars yet.",
+    "browse": "Browse cars",
+    "add": "Add {name} to favorites",
+    "remove": "Remove {name} from favorites",
+    "notFound": "This car is no longer available.",
+    "failed": "Could not save. Please try again."
+  },
+  "AdminCatalog": {
+    "common": {
+      "saved": "Saved.",
+      "deleted": "Deleted.",
+      "save": "Save",
+      "create": "Add",
+      "edit": "Edit",
+      "delete": "Delete",
+      "cancel": "Close",
+      "name": "Name",
+      "slug": "Slug (URL path)",
+      "slugHint": "Lowercase letters, digits and hyphens, e.g. ferrari-roma.",
+      "descriptionVi": "Description (Vietnamese)",
+      "descriptionEn": "Description (English)",
+      "descriptionHint": "Leave both empty for no description. If you fill one in, Vietnamese is required.",
+      "fieldInvalid": "This value is not valid.",
+      "empty": "Nothing here yet.",
+      "yes": "Yes",
+      "errors": {
+        "forbidden": "You are not allowed to do this.",
+        "invalid": "Please check the highlighted fields.",
+        "duplicate": "This name or slug is already in use.",
+        "not_found": "This item was not found. It may have been deleted.",
+        "failed": "Could not save. Please try again.",
+        "duplicate_vin": "This VIN is already used by another car.",
+        "needs_cover": "A cover image is needed before showing the car: add at least one image and set the cover.",
+        "needs_description": "A Vietnamese description is needed before showing the car.",
+        "license_required": "The model licence is not valid: it needs a licence that allows commercial use, an author and a source page."
+      }
+    },
+    "brands": {
+      "title": "Brands",
+      "add": "Add brand",
+      "country": "Country",
+      "models": "Models"
+    },
+    "models": {
+      "title": "Car models",
+      "add": "Add car model",
+      "brand": "Brand",
+      "bodyType": "Body type",
+      "back": "Back to car models",
+      "manage": "Manage",
+      "noBrands": "Add at least one brand before adding a car model.",
+      "addBrand": "Go to brands",
+      "details": "Model details"
+    },
+    "options": {
+      "title": "Configuration options",
+      "add": "Add option",
+      "empty": "No options of this type yet.",
+      "type": "Type",
+      "types": {
+        "paint": "Paint",
+        "wheel": "Wheels",
+        "interior": "Interior"
+      },
+      "nameVi": "Name (Vietnamese)",
+      "nameEn": "Name (English)",
+      "priceDelta": "Extra price (VND)",
+      "materialKey": "Material in the 3D model",
+      "valueHex": "Colour code",
+      "valueHexHint": "Format #RRGGBB, e.g. #B3121B. May be empty.",
+      "isDefault": "Default option of this type",
+      "default": "Default",
+      "confirmDelete": "Delete option “{name}”?"
+    }
+  },
+  "AdminCars": {
+    "title": "Cars",
+    "list": {
+      "add": "Add car",
+      "searchLabel": "Search by brand, model, year",
+      "search": "Search",
+      "empty": "No cars match.",
+      "pageEmpty": "This page is past the last one.",
+      "firstPage": "Back to page 1",
+      "car": "Car",
+      "price": "Price",
+      "published": "Visibility",
+      "sale": "Sale status",
+      "deposit": "Takes deposits",
+      "glb": "3D model",
+      "license": "Model licence",
+      "manage": "Manage",
+      "prev": "Previous page",
+      "next": "Next page",
+      "pageOf": "Page {page}/{pages} · {total} cars",
+      "noLicense": "None yet",
+      "glbYes": "Uploaded",
+      "glbNo": "None yet",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "published": {
+      "yes": "Visible",
+      "no": "Hidden"
+    },
+    "sale": {
+      "available": "Available",
+      "holding": "On hold",
+      "reserved": "Deposit paid",
+      "sold": "Sold"
+    },
+    "new": {
+      "title": "Add car",
+      "noModels": "Add at least one car model before adding a car.",
+      "addModel": "Go to car models",
+      "hint": "A new car is always hidden. Add a cover image and a description before showing it."
+    },
+    "edit": {
+      "back": "Back to cars",
+      "general": "General information",
+      "specs": "Specifications",
+      "description": "Description",
+      "media": "Photos and videos",
+      "model3d": "3D model",
+      "license": "Model licence",
+      "slot": "Showroom position",
+      "publication": "Visibility for customers"
+    },
+    "fields": {
+      "model": "Car model",
+      "slug": "Slug (URL path)",
+      "vin": "VIN",
+      "vinHint": "17 characters, upper-case letters and digits, no I, O or Q. May be left empty.",
+      "year": "Year",
+      "price": "Price (VND)",
+      "condition": "Condition",
+      "fuelType": "Fuel",
+      "mileageKm": "Mileage (km)",
+      "descriptionVi": "Description (Vietnamese)",
+      "descriptionEn": "Description (English)",
+      "descriptionHint": "A Vietnamese description is needed to show the car to customers. English may be left empty."
+    },
+    "specs": {
+      "horsepower": "Power (hp)",
+      "torqueNm": "Torque (Nm)",
+      "topSpeedKmh": "Top speed (km/h)",
+      "accel0100": "0–100 km/h (seconds)",
+      "accelHint": "From 0.1 to 99.99. May be left empty.",
+      "transmission": "Transmission",
+      "blankHint": "Empty fields are not shown on the car page."
+    },
+    "license": {
+      "license": "Licence",
+      "author": "Author",
+      "sourceUrl": "Model source page",
+      "sourceUrlHint": "The https address of the model page, not a download link.",
+      "downloadedAt": "Downloaded on",
+      "hint": "All four fields are required before a 3D model can be attached. Only licences that allow commercial use are accepted."
+    },
+    "slot": {
+      "posX": "Position X (m)",
+      "posY": "Position Y (m)",
+      "posZ": "Position Z (m)",
+      "rotY": "Rotation around Y (radians)",
+      "scale": "Scale",
+      "hint": "Coordinates from -1000 to 1000, angle from -2π to 2π (about ±6.28), scale above 0 and at most 100."
+    },
+    "publish": {
+      "show": "Show car",
+      "hide": "Hide car",
+      "hintHidden": "The car is hidden: customers do not see it in the list or on its page.",
+      "hintShown": "The car is visible to customers."
+    },
+    "save": "Save",
+    "upload": {
+      "fileLabel": "File",
+      "submit": "Upload",
+      "metaTitle": "Credits (optional)",
+      "altVi": "Image description (Vietnamese)",
+      "altEn": "Image description (English)",
+      "credit": "Image or video author",
+      "license": "Image or video licence",
+      "sourceUrl": "Source page (https)",
+      "needsLicense": "Enter the licence, author and source page in the Model licence section before uploading a model.",
+      "kinds": {
+        "cover": {
+          "label": "Cover image",
+          "hint": "JPG or WebP, up to 5 MB. The image is re-encoded to WebP (long edge up to 1920 px) before upload, and becomes the first image and the car's thumbnail."
+        },
+        "image": {
+          "label": "Add an image",
+          "hint": "JPG or WebP, up to 5 MB. The image is re-encoded to WebP (long edge up to 1920 px) before upload."
+        },
+        "panorama": {
+          "label": "360° panorama",
+          "hint": "JPG or WebP at 2:1, up to 8192×4096 and 10 MB. The file is kept as it is."
+        },
+        "video": {
+          "label": "Video",
+          "hint": "MP4, up to 30 MB."
+        },
+        "model": {
+          "label": "3D model (.glb)",
+          "hint": "GLB 2.0 with Meshopt or Draco compression, up to 10 MB, textures up to 2048×2048, with a body_paint material. See docs/runbooks/glb-pipeline.md."
+        }
+      },
+      "steps": {
+        "processing": "Processing the image…",
+        "signing": "Requesting upload access…",
+        "uploading": "Uploading…",
+        "checking": "The server is checking the file…"
+      },
+      "done": "Uploaded.",
+      "warningsTitle": "Model notes:",
+      "errors": {
+        "forbidden": "You do not have permission to do this.",
+        "not_found": "The car or item was not found.",
+        "bad_kind": "Invalid file type.",
+        "bad_ext": "Only the format listed above is accepted.",
+        "too_large": "The file is over the size limit.",
+        "forbidden_path": "Invalid file path.",
+        "missing": "The uploaded file was not found. Please try again.",
+        "bad_type": "The file content does not match the chosen format.",
+        "bad_ratio": "A panorama must be 2:1 and at most 8192×4096.",
+        "invalid_glb": "The model does not meet the conventions. The file was deleted.",
+        "license_required": "A licence that allows commercial use, an author and a source page are required before attaching a model. The file was deleted.",
+        "failed": "Could not save. Please try again.",
+        "no_file": "Choose a file.",
+        "bad_image": "This image could not be read.",
+        "encode_failed": "The browser could not encode the image as WebP.",
+        "upload_failed": "Uploading the file to Storage failed.",
+        "needs_license": "Enter the licence, author and source page in the Model licence section before uploading a model."
+      },
+      "glb": {
+        "not_glb": "Not a GLB 2.0 file.",
+        "too_large": "The file is over 10 MB.",
+        "no_compression": "Meshes are not compressed (Meshopt or Draco required).",
+        "has_camera": "The model contains a camera.",
+        "has_light": "The model contains a light.",
+        "texture_too_large": "Texture too large: {detail} (at most 2048×2048).",
+        "texture_unreadable": "Texture cannot be measured: {detail}. Embed PNG, JPEG or WebP textures.",
+        "external_resource": "The model links to files outside itself (an image or buffer with a link or data: URI). Everything must be inside the GLB.",
+        "missing_material": "Missing material {detail}."
+      }
+    },
+    "mediaList": {
+      "title": "Current images, panoramas and videos",
+      "empty": "No images or videos yet.",
+      "types": {
+        "image": "Image",
+        "panorama": "Panorama",
+        "video": "Video"
+      },
+      "moveUp": "Move item {n} up",
+      "moveDown": "Move item {n} down",
+      "remove": "Delete item {n}",
+      "confirmRemove": "Delete this item and its file? This cannot be undone.",
+      "open": "Open file",
+      "editMeta": "Edit details",
+      "editMetaFor": "Details of item {n}",
+      "saveMeta": "Save details",
+      "metaSaved": "Details saved.",
+      "credit": "Author",
+      "license": "Licence",
+      "source": "Source",
+      "bundleNote": "The first item is the cover image of the car page."
+    },
+    "mediaSection": {
+      "noCover": "No cover image yet: a cover image is required to show the car to visitors.",
+      "hasCover": "The car has a cover image."
+    },
+    "model": {
+      "has": "The car has a 3D model.",
+      "none": "The car has no 3D model yet.",
+      "open": "Open model file"
     }
   }
 }

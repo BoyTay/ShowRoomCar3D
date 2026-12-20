@@ -55,17 +55,23 @@ isOneToOne: false
                   ]
                 },"car_media": {
                   Row: {
-                    "alt": Json | null,"car_id": string,"created_at": string,"id": string,"sort_order": number,"type": Database["public"]['Enums']["media_type"],"url": string
+                    "alt": Json | null,"car_id": string,"created_at": string,"credit": string | null,"id": string,"license": string | null,"sort_order": number,"source_url": string | null,"type": Database["public"]['Enums']["media_type"],"url": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "alt"?: Json | null,"car_id": string,"created_at"?: string,"id"?: string,"sort_order"?: number,"type": Database["public"]['Enums']["media_type"],"url": string
+                    "alt"?: Json | null,"car_id": string,"created_at"?: string,"credit"?: string | null,"id"?: string,"license"?: string | null,"sort_order"?: number,"source_url"?: string | null,"type": Database["public"]['Enums']["media_type"],"url": string
                   }
                   Update: {
-                    "alt"?: Json | null,"car_id"?: string,"created_at"?: string,"id"?: string,"sort_order"?: number,"type"?: Database["public"]['Enums']["media_type"],"url"?: string
+                    "alt"?: Json | null,"car_id"?: string,"created_at"?: string,"credit"?: string | null,"id"?: string,"license"?: string | null,"sort_order"?: number,"source_url"?: string | null,"type"?: Database["public"]['Enums']["media_type"],"url"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "car_media_car_id_fkey"
+      columns: ["car_id"]
+isOneToOne: false
+      referencedRelation: "car_cards"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "car_media_car_id_fkey"
       columns: ["car_id"]
 isOneToOne: false
@@ -106,6 +112,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "car_specs_car_id_fkey"
+      columns: ["car_id"]
+isOneToOne: true
+      referencedRelation: "car_cards"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "car_specs_car_id_fkey"
       columns: ["car_id"]
 isOneToOne: true
@@ -209,6 +221,12 @@ isOneToOne: false
       foreignKeyName: "favorites_car_id_fkey"
       columns: ["car_id"]
 isOneToOne: false
+      referencedRelation: "car_cards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "favorites_car_id_fkey"
+      columns: ["car_id"]
+isOneToOne: false
       referencedRelation: "cars"
       referencedColumns: ["id"]
     },{
@@ -232,6 +250,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "inquiries_car_id_fkey"
+      columns: ["car_id"]
+isOneToOne: false
+      referencedRelation: "car_cards"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "inquiries_car_id_fkey"
       columns: ["car_id"]
 isOneToOne: false
@@ -307,6 +331,12 @@ isOneToOne: false
       foreignKeyName: "orders_car_id_fkey"
       columns: ["car_id"]
 isOneToOne: false
+      referencedRelation: "car_cards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_car_id_fkey"
+      columns: ["car_id"]
+isOneToOne: false
       referencedRelation: "cars"
       referencedColumns: ["id"]
     },{
@@ -373,6 +403,12 @@ isOneToOne: false
       foreignKeyName: "reviews_car_id_fkey"
       columns: ["car_id"]
 isOneToOne: false
+      referencedRelation: "car_cards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_car_id_fkey"
+      columns: ["car_id"]
+isOneToOne: false
       referencedRelation: "cars"
       referencedColumns: ["id"]
     },{
@@ -396,6 +432,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "saved_configs_car_id_fkey"
+      columns: ["car_id"]
+isOneToOne: false
+      referencedRelation: "car_cards"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "saved_configs_car_id_fkey"
       columns: ["car_id"]
 isOneToOne: false
@@ -425,6 +467,12 @@ isOneToOne: false
       foreignKeyName: "showroom_slots_car_id_fkey"
       columns: ["car_id"]
 isOneToOne: true
+      referencedRelation: "car_cards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "showroom_slots_car_id_fkey"
+      columns: ["car_id"]
+isOneToOne: true
       referencedRelation: "cars"
       referencedColumns: ["id"]
     }
@@ -442,6 +490,12 @@ isOneToOne: true
                   }
                   Relationships: [
                     {
+      foreignKeyName: "test_drive_bookings_car_id_fkey"
+      columns: ["car_id"]
+isOneToOne: false
+      referencedRelation: "car_cards"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "test_drive_bookings_car_id_fkey"
       columns: ["car_id"]
 isOneToOne: false
@@ -472,10 +526,20 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "car_cards": {
+                  Row: {
+                    "accel_0_100": number | null,"body_type": Database["public"]['Enums']["body_type"],"brand_name": string,"brand_slug": string,"condition": Database["public"]['Enums']["car_condition"],"created_at": string,"fuel_type": Database["public"]['Enums']["fuel_type"],"horsepower": number | null,"id": string,"is_published": boolean,"mileage_km": number,"model_name": string,"price": number,"search_name": string | null,"slug": string,"status": Database["public"]['Enums']["car_status"],"thumbnail_url": string | null,"year": number
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
-            [_ in never]: never
+            "save_config_option":
+{ Args: { "p_id"?: string,"p_is_default": boolean,"p_material_key": string,"p_model_id": string,"p_name": unknown,"p_price_delta": number,"p_type": Database["public"]['Enums']["option_type"],"p_value_hex"?: string }; Returns: string
+                           }
           }
           Enums: {
             "body_type": "coupe"|"convertible"|"roadster"|"sedan"|"suv"|"hatchback","booking_status": "pending"|"confirmed"|"rejected"|"cancelled"|"completed","car_condition": "new"|"used","car_status": "available"|"holding"|"reserved"|"sold","conversation_kind": "staff"|"bot","conversation_status": "open"|"handed_off"|"closed","fuel_type": "petrol"|"diesel"|"hybrid"|"electric","inquiry_status": "new"|"in_progress"|"closed","media_type": "image"|"video"|"panorama","option_type": "paint"|"wheel"|"interior","order_status": "pending_payment"|"deposit_paid"|"cancelled"|"expired"|"refunded"|"completed","payment_status": "pending"|"succeeded"|"failed"|"refunded","sender_type": "customer"|"staff"|"bot","user_role": "customer"|"staff"|"admin"

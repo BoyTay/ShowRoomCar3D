@@ -5,12 +5,25 @@
   },
   "Home": {
     "title": "Showroom siêu xe 3D",
-    "subtitle": "Sảnh trưng bày 3D đang được xây dựng."
+    "subtitle": "Sảnh trưng bày 3D đang được xây dựng.",
+    "viewCars": "Xem danh sách xe"
   },
   "LocaleSwitcher": {
     "label": "Ngôn ngữ",
     "vi": "Tiếng Việt",
     "en": "English"
+  },
+  "Currency": {
+    "label": "Tiền tệ hiển thị",
+    "apply": "Áp dụng",
+    "approx": "≈ {amount} (tham khảo)",
+    "rateCredit": "Tỷ giá cập nhật {time} · <link>Rates By Exchange Rate API</link>"
+  },
+  "Footer": {
+    "disclaimer": "Dữ liệu minh hoạ, không liên kết với các hãng xe.",
+    "legal": "Thông tin pháp lý",
+    "terms": "Điều khoản sử dụng",
+    "privacy": "Chính sách quyền riêng tư"
   },
   "NotFound": {
     "title": "Không tìm thấy trang",
@@ -22,7 +35,8 @@
     "login": "Đăng nhập",
     "account": "Tài khoản",
     "admin": "Quản trị",
-    "logout": "Đăng xuất"
+    "logout": "Đăng xuất",
+    "cars": "Xe"
   },
   "Auth": {
     "email": "Email",
@@ -123,13 +137,21 @@
       "invalid": "Thông tin chưa hợp lệ, vui lòng kiểm tra lại.",
       "unauthenticated": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
       "weak_password": "Mật khẩu quá yếu. Dùng ít nhất 8 ký tự, khó đoán hơn."
+    },
+    "nav": {
+      "label": "Menu tài khoản",
+      "profile": "Hồ sơ",
+      "favorites": "Yêu thích"
     }
   },
   "Admin": {
     "title": "Quản trị",
     "nav": {
       "home": "Tổng quan",
-      "users": "Người dùng"
+      "users": "Người dùng",
+      "brands": "Hãng",
+      "models": "Mẫu xe",
+      "cars": "Xe"
     },
     "home": {
       "welcome": "Chào mừng đến khu quản trị. Các mục quản lý xe, đơn hàng và lịch hẹn sẽ có ở các giai đoạn sau."
@@ -163,6 +185,422 @@
       "last_admin": "Phải còn ít nhất một quản trị viên. Hãy cấp quyền cho người khác trước.",
       "not_found": "Không tìm thấy người dùng này.",
       "invalid": "Yêu cầu không hợp lệ."
+    }
+  },
+  "Cars": {
+    "title": "Xe đang bán",
+    "loading": "Đang tải danh sách xe…",
+    "meta": {
+      "title": "Xe đang bán",
+      "description": "Duyệt danh sách siêu xe đang có tại showroom, lọc theo hãng, giá, năm và nhiều tiêu chí khác."
+    },
+    "count": "{count} xe",
+    "empty": "Không có xe nào khớp bộ lọc.",
+    "emptyPage": "Không có xe ở trang này.",
+    "firstPage": "Về trang đầu",
+    "status": {
+      "holding": "Đang giữ chỗ",
+      "reserved": "Đã đặt cọc",
+      "sold": "Đã bán"
+    },
+    "pagination": {
+      "label": "Phân trang",
+      "prev": "Trang trước",
+      "next": "Trang sau",
+      "pageOf": "Trang {page}/{pages}"
+    },
+    "filters": {
+      "title": "Bộ lọc xe",
+      "search": "Tìm theo hãng, mẫu, năm",
+      "brands": "Hãng",
+      "priceMin": "Giá từ (VND)",
+      "priceMax": "Giá đến (VND)",
+      "yearFrom": "Năm từ",
+      "yearTo": "Năm đến",
+      "body": "Kiểu thân xe",
+      "fuel": "Nhiên liệu",
+      "condition": "Tình trạng",
+      "sort": "Sắp xếp",
+      "any": "Tất cả",
+      "apply": "Lọc",
+      "clear": "Xoá lọc",
+      "bodyTypes": {
+        "coupe": "Coupe",
+        "convertible": "Mui trần",
+        "roadster": "Roadster",
+        "sedan": "Sedan",
+        "suv": "SUV",
+        "hatchback": "Hatchback"
+      },
+      "fuels": {
+        "petrol": "Xăng",
+        "diesel": "Dầu",
+        "hybrid": "Hybrid",
+        "electric": "Điện"
+      },
+      "conditions": {
+        "new": "Mới",
+        "used": "Đã qua sử dụng"
+      },
+      "sorts": {
+        "newest": "Mới nhất",
+        "price_asc": "Giá tăng dần",
+        "price_desc": "Giá giảm dần",
+        "year_desc": "Năm mới nhất",
+        "year_asc": "Năm cũ nhất"
+      }
+    }
+  },
+  "Car": {
+    "back": "← Về danh sách xe",
+    "meta": {
+      "fallbackTitle": "Chi tiết xe"
+    },
+    "heroPlaceholderAlt": "Chưa có ảnh xe",
+    "draft": {
+      "title": "Bản nháp, chưa công khai",
+      "body": "Xe này chưa được xuất bản nên khách hàng không nhìn thấy trang này. Chỉ nhân viên mới xem được."
+    },
+    "statusBand": {
+      "holding": "Xe đang được giữ chỗ cho một khách hàng khác.",
+      "reserved": "Xe đã có người đặt cọc.",
+      "sold": "Xe đã được bán."
+    },
+    "deposit": {
+      "button": "Đặt cọc",
+      "soon": "Mở ở bản tiếp theo",
+      "unpublished": "Xe chưa được xuất bản nên chưa thể đặt cọc."
+    },
+    "price": "Giá",
+    "description": "Mô tả",
+    "specs": {
+      "title": "Thông số",
+      "year": "Năm sản xuất",
+      "mileage": "Số km đã đi",
+      "mileageValue": "{value, number} km",
+      "fuel": "Nhiên liệu",
+      "condition": "Tình trạng",
+      "horsepower": "Công suất",
+      "horsepowerValue": "{value, number} hp",
+      "torque": "Mô-men xoắn",
+      "torqueValue": "{value, number} Nm",
+      "topSpeed": "Tốc độ tối đa",
+      "topSpeedValue": "{value, number} km/h",
+      "accel": "Tăng tốc 0–100 km/h",
+      "accelValue": "{value, number, ::.0} giây",
+      "transmission": "Hộp số"
+    },
+    "gallery": {
+      "title": "Thư viện ảnh",
+      "open": "Phóng to ảnh {index} trên {total}",
+      "dialog": "Xem ảnh",
+      "close": "Đóng",
+      "prev": "Ảnh trước",
+      "next": "Ảnh sau",
+      "position": "Ảnh {index} / {total}",
+      "credit": "Ảnh: {credit}",
+      "creditLicense": "Ảnh: {credit} · {license}",
+      "imageAlt": "{name}, ảnh {index}"
+    },
+    "video": {
+      "title": "Video",
+      "label": "Video của {name}"
+    },
+    "panorama": {
+      "title": "Ảnh toàn cảnh 360°",
+      "alt": "{name}, ảnh toàn cảnh 360° {index}",
+      "view": "Xem 360°",
+      "close": "Đóng",
+      "instructions": "Kéo chuột hoặc vuốt để xoay; dùng phím mũi tên để xoay bằng bàn phím; nhấn Esc để thoát.",
+      "unavailable": "Trình duyệt của bạn không hỗ trợ WebGL nên không xem được chế độ 360°. Bạn vẫn xem được ảnh tĩnh ở trên.",
+      "loading": "Đang tải ảnh 360°…",
+      "error": "Không tải được ảnh 360°. Vui lòng thử lại sau."
+    },
+    "modelCredit": {
+      "label": "Mô hình 3D",
+      "source": "nguồn"
+    },
+    "loading": "Đang tải thông tin xe…"
+  },
+  "Favorites": {
+    "title": "Xe yêu thích",
+    "loading": "Đang tải danh sách yêu thích…",
+    "count": "{count} xe",
+    "empty": "Bạn chưa có xe yêu thích nào.",
+    "browse": "Xem danh sách xe",
+    "add": "Thêm {name} vào yêu thích",
+    "remove": "Bỏ {name} khỏi yêu thích",
+    "notFound": "Xe này không còn khả dụng.",
+    "failed": "Không lưu được. Vui lòng thử lại."
+  },
+  "AdminCatalog": {
+    "common": {
+      "saved": "Đã lưu.",
+      "deleted": "Đã xoá.",
+      "save": "Lưu",
+      "create": "Thêm",
+      "edit": "Sửa",
+      "delete": "Xoá",
+      "cancel": "Đóng",
+      "name": "Tên",
+      "slug": "Slug (đường dẫn)",
+      "slugHint": "Chữ thường, số và dấu gạch ngang, ví dụ ferrari-roma.",
+      "descriptionVi": "Mô tả (tiếng Việt)",
+      "descriptionEn": "Mô tả (tiếng Anh)",
+      "descriptionHint": "Để trống cả hai nếu chưa có mô tả. Nếu nhập thì tiếng Việt là bắt buộc.",
+      "fieldInvalid": "Giá trị không hợp lệ.",
+      "empty": "Chưa có dữ liệu.",
+      "yes": "Có",
+      "errors": {
+        "forbidden": "Bạn không có quyền làm việc này.",
+        "invalid": "Vui lòng kiểm tra lại các trường được đánh dấu.",
+        "duplicate": "Tên hoặc slug này đã được dùng.",
+        "not_found": "Không tìm thấy mục này. Có thể nó đã bị xoá.",
+        "failed": "Không lưu được. Vui lòng thử lại.",
+        "duplicate_vin": "Số VIN này đã được dùng cho xe khác.",
+        "needs_cover": "Cần ảnh bìa trước khi hiện xe: hãy thêm ít nhất một ảnh và đặt ảnh bìa.",
+        "needs_description": "Cần mô tả tiếng Việt trước khi hiện xe.",
+        "license_required": "Giấy phép mô hình không hợp lệ: cần giấy phép cho phép dùng thương mại, tác giả và trang nguồn."
+      }
+    },
+    "brands": {
+      "title": "Hãng xe",
+      "add": "Thêm hãng",
+      "country": "Quốc gia",
+      "models": "Mẫu xe"
+    },
+    "models": {
+      "title": "Mẫu xe",
+      "add": "Thêm mẫu xe",
+      "brand": "Hãng",
+      "bodyType": "Kiểu thân xe",
+      "back": "Về danh sách mẫu xe",
+      "manage": "Quản lý",
+      "noBrands": "Hãy thêm ít nhất một hãng trước khi thêm mẫu xe.",
+      "addBrand": "Đến trang hãng",
+      "details": "Thông tin mẫu xe"
+    },
+    "options": {
+      "title": "Tuỳ chọn cấu hình",
+      "add": "Thêm tuỳ chọn",
+      "empty": "Chưa có tuỳ chọn nào thuộc loại này.",
+      "type": "Loại",
+      "types": {
+        "paint": "Màu sơn",
+        "wheel": "Mâm",
+        "interior": "Nội thất"
+      },
+      "nameVi": "Tên (tiếng Việt)",
+      "nameEn": "Tên (tiếng Anh)",
+      "priceDelta": "Giá cộng thêm (VND)",
+      "materialKey": "Vật liệu trong mô hình 3D",
+      "valueHex": "Mã màu",
+      "valueHexHint": "Dạng #RRGGBB, ví dụ #B3121B. Có thể để trống.",
+      "isDefault": "Tuỳ chọn mặc định của loại này",
+      "default": "Mặc định",
+      "confirmDelete": "Xoá tuỳ chọn “{name}”?"
+    }
+  },
+  "AdminCars": {
+    "title": "Xe",
+    "list": {
+      "add": "Thêm xe",
+      "searchLabel": "Tìm theo hãng, mẫu, năm",
+      "search": "Tìm",
+      "empty": "Không có xe nào khớp.",
+      "pageEmpty": "Trang này nằm ngoài danh sách.",
+      "firstPage": "Về trang 1",
+      "car": "Xe",
+      "price": "Giá",
+      "published": "Hiển thị",
+      "sale": "Tình trạng bán",
+      "deposit": "Nhận đặt cọc",
+      "glb": "Mô hình 3D",
+      "license": "Giấy phép mô hình",
+      "manage": "Quản lý",
+      "prev": "Trang trước",
+      "next": "Trang sau",
+      "pageOf": "Trang {page}/{pages} · {total} xe",
+      "noLicense": "Chưa có",
+      "glbYes": "Đã có",
+      "glbNo": "Chưa có",
+      "yes": "Có",
+      "no": "Không"
+    },
+    "published": {
+      "yes": "Đang hiện",
+      "no": "Đang ẩn"
+    },
+    "sale": {
+      "available": "Còn xe",
+      "holding": "Đang giữ chỗ",
+      "reserved": "Đã đặt cọc",
+      "sold": "Đã bán"
+    },
+    "new": {
+      "title": "Thêm xe",
+      "noModels": "Hãy thêm ít nhất một mẫu xe trước khi thêm xe.",
+      "addModel": "Đến trang mẫu xe",
+      "hint": "Xe mới luôn ở trạng thái ẩn. Thêm ảnh bìa và mô tả rồi mới hiện được."
+    },
+    "edit": {
+      "back": "Về danh sách xe",
+      "general": "Thông tin chung",
+      "specs": "Thông số",
+      "description": "Mô tả",
+      "media": "Ảnh và video",
+      "model3d": "Mô hình 3D",
+      "license": "Giấy phép mô hình",
+      "slot": "Vị trí trong sảnh",
+      "publication": "Hiển thị với khách"
+    },
+    "fields": {
+      "model": "Mẫu xe",
+      "slug": "Slug (đường dẫn)",
+      "vin": "Số VIN",
+      "vinHint": "17 ký tự, chữ in hoa và số, không có I, O, Q. Có thể để trống.",
+      "year": "Năm sản xuất",
+      "price": "Giá (VND)",
+      "condition": "Tình trạng",
+      "fuelType": "Nhiên liệu",
+      "mileageKm": "Số km đã đi",
+      "descriptionVi": "Mô tả (tiếng Việt)",
+      "descriptionEn": "Mô tả (tiếng Anh)",
+      "descriptionHint": "Cần mô tả tiếng Việt để hiện xe với khách. Tiếng Anh có thể để trống."
+    },
+    "specs": {
+      "horsepower": "Công suất (hp)",
+      "torqueNm": "Mô-men xoắn (Nm)",
+      "topSpeedKmh": "Tốc độ tối đa (km/h)",
+      "accel0100": "Tăng tốc 0–100 km/h (giây)",
+      "accelHint": "Từ 0,1 đến 99,99. Có thể để trống.",
+      "transmission": "Hộp số",
+      "blankHint": "Các trường để trống sẽ không hiển thị trên trang xe."
+    },
+    "license": {
+      "license": "Giấy phép",
+      "author": "Tác giả",
+      "sourceUrl": "Trang nguồn của mô hình",
+      "sourceUrlHint": "Địa chỉ https của trang mô hình, không phải link tải.",
+      "downloadedAt": "Ngày tải về",
+      "hint": "Bắt buộc đủ bốn trường trước khi gắn mô hình 3D. Chỉ nhận giấy phép cho phép dùng thương mại."
+    },
+    "slot": {
+      "posX": "Vị trí X (m)",
+      "posY": "Vị trí Y (m)",
+      "posZ": "Vị trí Z (m)",
+      "rotY": "Góc xoay quanh trục Y (radian)",
+      "scale": "Tỉ lệ",
+      "hint": "Toạ độ từ -1000 đến 1000, góc từ -2π đến 2π (khoảng ±6,28), tỉ lệ lớn hơn 0 và tối đa 100."
+    },
+    "publish": {
+      "show": "Hiện xe",
+      "hide": "Ẩn xe",
+      "hintHidden": "Xe đang ẩn: khách không thấy trong danh sách và trang chi tiết.",
+      "hintShown": "Xe đang hiện với khách."
+    },
+    "save": "Lưu",
+    "upload": {
+      "fileLabel": "Tệp",
+      "submit": "Tải lên",
+      "metaTitle": "Ghi nguồn (không bắt buộc)",
+      "altVi": "Mô tả ảnh (tiếng Việt)",
+      "altEn": "Mô tả ảnh (tiếng Anh)",
+      "credit": "Tác giả ảnh hoặc video",
+      "license": "Giấy phép ảnh hoặc video",
+      "sourceUrl": "Trang nguồn (https)",
+      "needsLicense": "Cần nhập đủ giấy phép, tác giả và trang nguồn ở mục Giấy phép mô hình trước khi tải mô hình lên.",
+      "kinds": {
+        "cover": {
+          "label": "Ảnh bìa",
+          "hint": "JPG hoặc WebP, tối đa 5 MB. Ảnh được nén sang WebP (cạnh dài tối đa 1920 px) trước khi tải lên, và trở thành ảnh đầu tiên cùng ảnh đại diện của xe."
+        },
+        "image": {
+          "label": "Thêm ảnh",
+          "hint": "JPG hoặc WebP, tối đa 5 MB. Ảnh được nén sang WebP (cạnh dài tối đa 1920 px) trước khi tải lên."
+        },
+        "panorama": {
+          "label": "Ảnh toàn cảnh 360°",
+          "hint": "JPG hoặc WebP tỉ lệ 2:1, tối đa 8192×4096 và 10 MB. Tệp được giữ nguyên."
+        },
+        "video": {
+          "label": "Video",
+          "hint": "MP4, tối đa 30 MB."
+        },
+        "model": {
+          "label": "Mô hình 3D (.glb)",
+          "hint": "GLB 2.0 nén Meshopt hoặc Draco, tối đa 10 MB, texture tối đa 2048×2048, có material body_paint. Xem quy trình chuẩn hoá trong docs/runbooks/glb-pipeline.md."
+        }
+      },
+      "steps": {
+        "processing": "Đang xử lý ảnh…",
+        "signing": "Đang xin quyền tải lên…",
+        "uploading": "Đang tải lên…",
+        "checking": "Máy chủ đang kiểm tra tệp…"
+      },
+      "done": "Đã tải lên.",
+      "warningsTitle": "Lưu ý về mô hình:",
+      "errors": {
+        "forbidden": "Bạn không có quyền làm việc này.",
+        "not_found": "Không tìm thấy xe hoặc mục này.",
+        "bad_kind": "Loại tệp không hợp lệ.",
+        "bad_ext": "Chỉ nhận đúng định dạng nêu ở trên.",
+        "too_large": "Tệp quá lớn so với giới hạn.",
+        "forbidden_path": "Đường dẫn tệp không hợp lệ.",
+        "missing": "Không thấy tệp đã tải lên. Vui lòng thử lại.",
+        "bad_type": "Nội dung tệp không đúng định dạng đã chọn.",
+        "bad_ratio": "Ảnh toàn cảnh phải có tỉ lệ 2:1 và tối đa 8192×4096.",
+        "invalid_glb": "Mô hình không đạt quy ước. Tệp đã bị xoá.",
+        "license_required": "Cần giấy phép cho phép dùng thương mại, tác giả và trang nguồn trước khi gắn mô hình. Tệp đã bị xoá.",
+        "failed": "Không lưu được. Vui lòng thử lại.",
+        "no_file": "Hãy chọn một tệp.",
+        "bad_image": "Không đọc được ảnh này.",
+        "encode_failed": "Trình duyệt không nén được ảnh sang WebP.",
+        "upload_failed": "Tải tệp lên Storage không thành công.",
+        "needs_license": "Cần nhập đủ giấy phép, tác giả và trang nguồn ở mục Giấy phép mô hình trước khi tải mô hình lên."
+      },
+      "glb": {
+        "not_glb": "Không phải tệp GLB 2.0.",
+        "too_large": "Tệp vượt 10 MB.",
+        "no_compression": "Chưa nén mesh (cần Meshopt hoặc Draco).",
+        "has_camera": "Có camera trong mô hình.",
+        "has_light": "Có đèn trong mô hình.",
+        "texture_too_large": "Texture quá lớn: {detail} (tối đa 2048×2048).",
+        "texture_unreadable": "Không đọc được kích thước texture: {detail}. Hãy nhúng texture PNG, JPEG hoặc WebP.",
+        "external_resource": "Mô hình trỏ tới tệp bên ngoài (ảnh hoặc buffer dùng liên kết hay data: URI). Mọi thứ phải nằm trong tệp GLB.",
+        "missing_material": "Thiếu material {detail}."
+      }
+    },
+    "mediaList": {
+      "title": "Ảnh, toàn cảnh và video hiện có",
+      "empty": "Chưa có ảnh hoặc video nào.",
+      "types": {
+        "image": "Ảnh",
+        "panorama": "Toàn cảnh",
+        "video": "Video"
+      },
+      "moveUp": "Chuyển mục {n} lên",
+      "moveDown": "Chuyển mục {n} xuống",
+      "remove": "Xoá mục {n}",
+      "confirmRemove": "Xoá mục này và tệp của nó? Không thể hoàn tác.",
+      "open": "Mở tệp",
+      "editMeta": "Sửa thông tin",
+      "editMetaFor": "Thông tin mục {n}",
+      "saveMeta": "Lưu thông tin",
+      "metaSaved": "Đã lưu thông tin.",
+      "credit": "Tác giả",
+      "license": "Giấy phép",
+      "source": "Nguồn",
+      "bundleNote": "Mục đầu tiên là ảnh bìa của trang xe."
+    },
+    "mediaSection": {
+      "noCover": "Chưa có ảnh bìa: cần ảnh bìa để hiện xe với khách.",
+      "hasCover": "Xe đã có ảnh bìa."
+    },
+    "model": {
+      "has": "Xe đã có mô hình 3D.",
+      "none": "Xe chưa có mô hình 3D.",
+      "open": "Mở tệp mô hình"
     }
   }
 }

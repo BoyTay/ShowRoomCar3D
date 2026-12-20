@@ -1,0 +1,130 @@
+import { expect, test } from "@playwright/test";
+import { adminClient, GUEST_A, SEED_PASSWORD } from "./helpers/supabase";
+
+test("khách lọc và xem chi tiết", async ({ page }) => {
+  await page.goto("/cars");
+  await expect(page.getByRole("article")).toHaveCount(5);
+
+  await page.getByRole("checkbox", { name: "Porsche" }).check();
+  await page.getByRole("button", { name: "Lọc", exact: true }).click();
+  await expect(page).toHaveURL(/[?&]brand=porsche(&|$)/);
+  await expect(page.getByRole("article")).toHaveCount(1);
+
+  await page.getByRole("link", { name: /Porsche 911 GT3/ }).click();
+  await expect(page).toHaveURL(/\/cars\/porsche-911-gt3-2024$/);
+  await expect(page.getByRole("cell", { name: "510 hp" })).toBeVisible();
+});
+
+test("tham số lọc sai không làm hỏng trang", async ({ page }) => {
+  const response = await page.goto("/cars?page=abc&sort=drop&min=9&max=1");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("article")).toHaveCount(5);
+});
+
+test.describe("đổi tiền tệ", () => {
+  let rateId: string;
+
+  test.beforeAll(async () => {
+    // A fresh rate: the seeded one goes stale after 72 hours and is then ignored.
+    const { data, error } = await adminClient()
+      .from("exchange_rates")
+      .insert({
+        currency: "USD",
+        rate_per_vnd: 0.00004,
+        fetched_at: new Date().toISOString(),
+        source: "e2e",
+      })
+      .select("id")
+      .single();
+    expect(error).toBeNull();
+    rateId = data!.id;
+  });
+
+  test.afterAll(async () => {
+    const { error } = await adminClient()
+      .from("exchange_rates")
+      .delete()
+      .eq("id", rateId);
+    expect(error).toBeNull();
+  });
+
+  test("giá quy đổi kèm nguồn, giữ khi tải lại và khi đổi ngôn ngữ", async ({
+    page,
+  }) => {
+    await page.goto("/cars");
+    // The header switcher is first a disabled placeholder while it streams in.
+    // With cacheComponents Next keeps the previous route (here the other locale)
+    // mounted but hidden after a navigation, so only match the visible switcher.
+    const currency = page.locator(
+      'select[name="currency"]:visible:not([disabled])',
+    );
+    await currency.selectOption("USD");
+    // Intl puts a no-break space before "US$" in Vietnamese; \s matches it.
+    await expect(page.getByText(/≈\s[\d.]+\sUS\$/).first()).toBeVisible();
+    await expect(page.getByText(/tham khảo/).first()).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Rates By Exchange Rate API" }),
+    ).toBeVisible();
+
+    await page.reload();
+    await expect(currency).toHaveValue("USD");
+    await expect(page.getByText(/≈\s[\d.]+\sUS\$/).first()).toBeVisible();
+
+    await page.getByRole("banner").getByLabel("Ngôn ngữ").selectOption("en");
+    await expect(page).toHaveURL(/\/en\/cars$/);
+    await expect(currency).toHaveValue("USD");
+    await expect(page.getByText(/≈ \$/).first()).toBeVisible();
+    await expect(page.getByText(/approx\./).first()).toBeVisible();
+  });
+});
+
+test.describe("yêu thích", () => {
+  const clearFavourites = async () => {
+    const admin = adminClient();
+    const { data: user } = await admin
+      .from("profiles")
+      .select("id")
+      .eq("email", GUEST_A)
+      .single();
+    const { error } = await admin
+      .from("favorites")
+      .delete()
+      .eq("user_id", user!.id);
+    expect(error).toBeNull();
+  };
+
+  test.beforeEach(clearFavourites);
+  test.afterAll(clearFavourites);
+
+  test("khách phải đăng nhập, rồi thêm và bỏ yêu thích", async ({ page }) => {
+    await page.goto("/cars");
+    await page
+      .getByRole("button", { name: "Thêm Ferrari Roma vào yêu thích" })
+      .click();
+    await expect(page).toHaveURL(/\/login\?next=%2Fcars/);
+
+    await page.getByLabel("Email").fill(GUEST_A);
+    await page.getByLabel("Mật khẩu").fill(SEED_PASSWORD);
+    await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+    await expect(page).toHaveURL(/\/cars$/);
+
+    await page
+      .getByRole("button", { name: "Thêm Ferrari Roma vào yêu thích" })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Bỏ Ferrari Roma khỏi yêu thích" }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    await page.goto("/account/favorites");
+    await expect(page.getByRole("article")).toHaveCount(1);
+    await expect(
+      page.getByRole("link", { name: /Ferrari Roma/ }),
+    ).toBeVisible();
+
+    await page
+      .getByRole("button", { name: "Bỏ Ferrari Roma khỏi yêu thích" })
+      .click();
+    await expect(page.getByText("Bạn chưa có xe yêu thích nào.")).toBeVisible();
+    await expect(page.getByRole("article")).toHaveCount(0);
+  });
+});

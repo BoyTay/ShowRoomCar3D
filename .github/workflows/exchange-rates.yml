@@ -1,0 +1,28 @@
+# Refreshes the reference exchange rates shown next to VND prices. The source
+# updates around 00:10 UTC, so the job runs a little later. Anything but HTTP 200
+# turns the run red and GitHub emails the repository owner. GitHub disables
+# scheduled workflows after 60 days without repository activity: see
+# docs/runbooks/backup-restore.md to re-enable.
+name: Exchange rates
+
+on:
+  schedule:
+    - cron: "40 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Refresh rates through the app
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          DEMO_SITE_URL: ${{ vars.DEMO_SITE_URL }}
+        run: |
+          bash scripts/ci/expect-200.sh "${DEMO_SITE_URL%/}/api/cron/exchange-rates" '"ok":true' \
+            -- -X POST -H "x-cron-secret: $CRON_SECRET"

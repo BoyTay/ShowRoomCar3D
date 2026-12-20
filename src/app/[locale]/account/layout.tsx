@@ -1,5 +1,6 @@
 import { getLocale } from "next-intl/server";
 import { Suspense } from "react";
+import { AccountNav } from "@/components/account/account-nav";
 import { redirect } from "@/i18n/navigation";
 import { needsConsent } from "@/lib/auth/consent";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -10,7 +11,14 @@ async function AccountGate({ children }: { children: React.ReactNode }) {
   const [user, locale] = await Promise.all([getCurrentUser(), getLocale()]);
   if (!user) return redirect({ href: "/login", locale });
   if (needsConsent(user.profile)) return redirect({ href: "/consent", locale });
-  return <>{children}</>;
+  return (
+    <>
+      <div className="mx-auto w-full max-w-5xl px-6 pt-6">
+        <AccountNav />
+      </div>
+      {children}
+    </>
+  );
 }
 
 export default function AccountLayout({

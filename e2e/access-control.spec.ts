@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import {
+  adminClient,
+  FERRARI_MODEL_ID,
+  GUEST_A,
+  randomToken,
+  signIn,
+  STAFF,
+} from "./helpers/supabase";
 
 const SEED_PASSWORD = "Showroom!Test2026"; // supabase/seeds/90_test_users.sql, local only
 
@@ -57,4 +65,57 @@ test("đăng nhập không chuyển hướng ra trang ngoài qua next", async ({
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(page).toHaveURL(/^http:\/\/localhost:3000\//);
   await expect(page).not.toHaveURL(/evil\.example/);
+});
+
+test("khách thường vào /admin/cars thấy trang 404", async ({ page }) => {
+  await signIn(page, GUEST_A);
+  await page.goto("/admin/cars");
+  await expect(
+    page.getByRole("heading", { name: "Không tìm thấy trang" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Thêm xe" })).toHaveCount(0);
+});
+
+test.describe("xe đang ẩn", () => {
+  const slug = `e2e-hidden-${randomToken()}`;
+
+  test.beforeAll(async () => {
+    const { error } = await adminClient().from("cars").insert({
+      model_id: FERRARI_MODEL_ID,
+      slug,
+      year: 2024,
+      price: 10_000_000_000,
+      condition: "new",
+      fuel_type: "petrol",
+      mileage_km: 0,
+      is_published: false,
+    });
+    expect(error).toBeNull();
+  });
+
+  test.afterAll(async () => {
+    await adminClient().from("cars").delete().eq("slug", slug);
+  });
+
+  // Hidden cars are a soft 404 under cacheComponents (HTTP 200), so assert on the page, not the status.
+  test("khách thấy 404 và không lộ thông tin", async ({ page }) => {
+    await page.goto(`/cars/${slug}`);
+    await expect(
+      page.getByRole("heading", { name: "Không tìm thấy trang" }),
+    ).toBeVisible();
+    await expect(page.getByText("Bản nháp, chưa công khai")).toHaveCount(0);
+    await expect(page.getByText("Ferrari Roma")).toHaveCount(0);
+    await expect(
+      page.locator('meta[name="robots"][content="noindex"]').first(),
+    ).toBeAttached();
+  });
+
+  test("nhân viên xem được bản nháp", async ({ page }) => {
+    await signIn(page, STAFF);
+    await page.goto(`/cars/${slug}`);
+    await expect(
+      page.getByRole("heading", { name: /Ferrari Roma/ }),
+    ).toBeVisible();
+    await expect(page.getByText("Bản nháp, chưa công khai")).toBeVisible();
+  });
 });

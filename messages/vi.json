@@ -356,7 +356,11 @@
         "invalid": "Vui lòng kiểm tra lại các trường được đánh dấu.",
         "duplicate": "Tên hoặc slug này đã được dùng.",
         "not_found": "Không tìm thấy mục này. Có thể nó đã bị xoá.",
-        "failed": "Không lưu được. Vui lòng thử lại."
+        "failed": "Không lưu được. Vui lòng thử lại.",
+        "duplicate_vin": "Số VIN này đã được dùng cho xe khác.",
+        "needs_cover": "Cần ảnh bìa trước khi hiện xe: hãy thêm ít nhất một ảnh và đặt ảnh bìa.",
+        "needs_description": "Cần mô tả tiếng Việt trước khi hiện xe.",
+        "license_required": "Giấy phép mô hình không hợp lệ: cần giấy phép cho phép dùng thương mại, tác giả và trang nguồn."
       }
     },
     "brands": {
@@ -396,5 +400,104 @@
       "default": "Mặc định",
       "confirmDelete": "Xoá tuỳ chọn “{name}”?"
     }
+  },
+  "AdminCars": {
+    "title": "Xe",
+    "list": {
+      "add": "Thêm xe",
+      "searchLabel": "Tìm theo hãng, mẫu, năm",
+      "search": "Tìm",
+      "empty": "Không có xe nào khớp.",
+      "car": "Xe",
+      "price": "Giá",
+      "published": "Hiển thị",
+      "sale": "Tình trạng bán",
+      "deposit": "Nhận đặt cọc",
+      "glb": "Mô hình 3D",
+      "license": "Giấy phép mô hình",
+      "manage": "Quản lý",
+      "prev": "Trang trước",
+      "next": "Trang sau",
+      "pageOf": "Trang {page}/{pages} · {total} xe",
+      "noLicense": "Chưa có",
+      "glbYes": "Đã có",
+      "glbNo": "Chưa có",
+      "yes": "Có",
+      "no": "Không"
+    },
+    "published": {
+      "yes": "Đang hiện",
+      "no": "Đang ẩn"
+    },
+    "sale": {
+      "available": "Còn xe",
+      "holding": "Đang giữ chỗ",
+      "reserved": "Đã đặt cọc",
+      "sold": "Đã bán"
+    },
+    "new": {
+      "title": "Thêm xe",
+      "noModels": "Hãy thêm ít nhất một mẫu xe trước khi thêm xe.",
+      "addModel": "Đến trang mẫu xe",
+      "hint": "Xe mới luôn ở trạng thái ẩn. Thêm ảnh bìa và mô tả rồi mới hiện được."
+    },
+    "edit": {
+      "back": "Về danh sách xe",
+      "general": "Thông tin chung",
+      "specs": "Thông số",
+      "description": "Mô tả",
+      "media": "Ảnh và video",
+      "model3d": "Mô hình 3D",
+      "license": "Giấy phép mô hình",
+      "slot": "Vị trí trong sảnh",
+      "nextStep": "Mục này sẽ có ở bước tiếp theo.",
+      "publication": "Hiển thị với khách"
+    },
+    "fields": {
+      "model": "Mẫu xe",
+      "slug": "Slug (đường dẫn)",
+      "vin": "Số VIN",
+      "vinHint": "17 ký tự, chữ in hoa và số, không có I, O, Q. Có thể để trống.",
+      "year": "Năm sản xuất",
+      "price": "Giá (VND)",
+      "condition": "Tình trạng",
+      "fuelType": "Nhiên liệu",
+      "mileageKm": "Số km đã đi",
+      "descriptionVi": "Mô tả (tiếng Việt)",
+      "descriptionEn": "Mô tả (tiếng Anh)",
+      "descriptionHint": "Cần mô tả tiếng Việt để hiện xe với khách. Tiếng Anh có thể để trống."
+    },
+    "specs": {
+      "horsepower": "Công suất (hp)",
+      "torqueNm": "Mô-men xoắn (Nm)",
+      "topSpeedKmh": "Tốc độ tối đa (km/h)",
+      "accel0100": "Tăng tốc 0–100 km/h (giây)",
+      "accelHint": "Từ 0,1 đến 99,99. Có thể để trống.",
+      "transmission": "Hộp số",
+      "blankHint": "Các trường để trống sẽ không hiển thị trên trang xe."
+    },
+    "license": {
+      "license": "Giấy phép",
+      "author": "Tác giả",
+      "sourceUrl": "Trang nguồn của mô hình",
+      "sourceUrlHint": "Địa chỉ https của trang mô hình, không phải link tải.",
+      "downloadedAt": "Ngày tải về",
+      "hint": "Bắt buộc đủ bốn trường trước khi gắn mô hình 3D. Chỉ nhận giấy phép cho phép dùng thương mại."
+    },
+    "slot": {
+      "posX": "Vị trí X (m)",
+      "posY": "Vị trí Y (m)",
+      "posZ": "Vị trí Z (m)",
+      "rotY": "Góc xoay quanh trục Y (radian)",
+      "scale": "Tỉ lệ",
+      "hint": "Toạ độ từ -1000 đến 1000, góc từ -2π đến 2π (khoảng ±6,28), tỉ lệ lớn hơn 0 và tối đa 100."
+    },
+    "publish": {
+      "show": "Hiện xe",
+      "hide": "Ẩn xe",
+      "hintHidden": "Xe đang ẩn: khách không thấy trong danh sách và trang chi tiết.",
+      "hintShown": "Xe đang hiện với khách."
+    },
+    "save": "Lưu"
   }
 }

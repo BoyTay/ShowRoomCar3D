@@ -356,7 +356,11 @@
         "invalid": "Please check the highlighted fields.",
         "duplicate": "This name or slug is already in use.",
         "not_found": "This item was not found. It may have been deleted.",
-        "failed": "Could not save. Please try again."
+        "failed": "Could not save. Please try again.",
+        "duplicate_vin": "This VIN is already used by another car.",
+        "needs_cover": "A cover image is needed before showing the car: add at least one image and set the cover.",
+        "needs_description": "A Vietnamese description is needed before showing the car.",
+        "license_required": "The model licence is not valid: it needs a licence that allows commercial use, an author and a source page."
       }
     },
     "brands": {
@@ -396,5 +400,104 @@
       "default": "Default",
       "confirmDelete": "Delete option “{name}”?"
     }
+  },
+  "AdminCars": {
+    "title": "Cars",
+    "list": {
+      "add": "Add car",
+      "searchLabel": "Search by brand, model, year",
+      "search": "Search",
+      "empty": "No cars match.",
+      "car": "Car",
+      "price": "Price",
+      "published": "Visibility",
+      "sale": "Sale status",
+      "deposit": "Takes deposits",
+      "glb": "3D model",
+      "license": "Model licence",
+      "manage": "Manage",
+      "prev": "Previous page",
+      "next": "Next page",
+      "pageOf": "Page {page}/{pages} · {total} cars",
+      "noLicense": "None yet",
+      "glbYes": "Uploaded",
+      "glbNo": "None yet",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "published": {
+      "yes": "Visible",
+      "no": "Hidden"
+    },
+    "sale": {
+      "available": "Available",
+      "holding": "On hold",
+      "reserved": "Deposit paid",
+      "sold": "Sold"
+    },
+    "new": {
+      "title": "Add car",
+      "noModels": "Add at least one car model before adding a car.",
+      "addModel": "Go to car models",
+      "hint": "A new car is always hidden. Add a cover image and a description before showing it."
+    },
+    "edit": {
+      "back": "Back to cars",
+      "general": "General information",
+      "specs": "Specifications",
+      "description": "Description",
+      "media": "Photos and videos",
+      "model3d": "3D model",
+      "license": "Model licence",
+      "slot": "Showroom position",
+      "nextStep": "This section arrives in the next step.",
+      "publication": "Visibility for customers"
+    },
+    "fields": {
+      "model": "Car model",
+      "slug": "Slug (URL path)",
+      "vin": "VIN",
+      "vinHint": "17 characters, upper-case letters and digits, no I, O or Q. May be left empty.",
+      "year": "Year",
+      "price": "Price (VND)",
+      "condition": "Condition",
+      "fuelType": "Fuel",
+      "mileageKm": "Mileage (km)",
+      "descriptionVi": "Description (Vietnamese)",
+      "descriptionEn": "Description (English)",
+      "descriptionHint": "A Vietnamese description is needed to show the car to customers. English may be left empty."
+    },
+    "specs": {
+      "horsepower": "Power (hp)",
+      "torqueNm": "Torque (Nm)",
+      "topSpeedKmh": "Top speed (km/h)",
+      "accel0100": "0–100 km/h (seconds)",
+      "accelHint": "From 0.1 to 99.99. May be left empty.",
+      "transmission": "Transmission",
+      "blankHint": "Empty fields are not shown on the car page."
+    },
+    "license": {
+      "license": "Licence",
+      "author": "Author",
+      "sourceUrl": "Model source page",
+      "sourceUrlHint": "The https address of the model page, not a download link.",
+      "downloadedAt": "Downloaded on",
+      "hint": "All four fields are required before a 3D model can be attached. Only licences that allow commercial use are accepted."
+    },
+    "slot": {
+      "posX": "Position X (m)",
+      "posY": "Position Y (m)",
+      "posZ": "Position Z (m)",
+      "rotY": "Rotation around Y (radians)",
+      "scale": "Scale",
+      "hint": "Coordinates from -1000 to 1000, angle from -2π to 2π (about ±6.28), scale above 0 and at most 100."
+    },
+    "publish": {
+      "show": "Show car",
+      "hide": "Hide car",
+      "hintHidden": "The car is hidden: customers do not see it in the list or on its page.",
+      "hintShown": "The car is visible to customers."
+    },
+    "save": "Save"
   }
 }

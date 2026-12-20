@@ -27,7 +27,6 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
         <Link href="/admin/models" className="underline">
           {t("nav.models")}
         </Link>
-        {/* The cars page arrives with the next catalog admin task. */}
         <Link href="/admin/cars" className="underline">
           {t("nav.cars")}
         </Link>

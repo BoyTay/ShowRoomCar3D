@@ -27,8 +27,9 @@ type FieldProps = {
   required?: boolean;
   maxLength?: number;
   placeholder?: string;
-  inputMode?: "numeric";
+  inputMode?: "numeric" | "decimal";
   pattern?: string;
+  type?: "text" | "url" | "date";
 };
 
 function FieldFrame({

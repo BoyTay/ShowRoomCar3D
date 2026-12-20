@@ -1,7 +1,15 @@
 import type { ZodError } from "zod";
 
 export type SaveError =
-  "forbidden" | "invalid" | "duplicate" | "not_found" | "failed";
+  | "forbidden"
+  | "invalid"
+  | "duplicate"
+  | "duplicate_vin"
+  | "not_found"
+  | "needs_cover"
+  | "needs_description"
+  | "license_required"
+  | "failed";
 
 /**
  * State of a catalog form. `values` echoes what was typed so the form keeps it
@@ -44,6 +52,22 @@ export function failedFields(error: ZodError): string[] {
 export function integerField(value: string): number {
   const v = value.trim();
   return /^-?\d+$/.test(v) ? Number(v) : Number.NaN;
+}
+
+/** A whole-number field that may be left blank: blank is null, other non-numeric text is NaN. */
+export function optionalIntegerField(value: string): number | null {
+  return value.trim() === "" ? null : integerField(value);
+}
+
+/** A decimal field (dot or comma): non-numeric text becomes NaN so validation rejects it. */
+export function decimalField(value: string): number {
+  const v = value.trim().replace(",", ".");
+  return /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : Number.NaN;
+}
+
+/** A decimal field that may be left blank. */
+export function optionalDecimalField(value: string): number | null {
+  return value.trim() === "" ? null : decimalField(value);
 }
 
 /** A failed state that also carries what was typed; other states pass through. */

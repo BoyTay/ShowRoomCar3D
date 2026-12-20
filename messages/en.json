@@ -344,7 +344,7 @@
       "cancel": "Close",
       "name": "Name",
       "slug": "Slug (URL path)",
-      "slugHint": "Lowercase letters, digits and hyphens, e.g. ferrari-296-gtb.",
+      "slugHint": "Lowercase letters, digits and hyphens, e.g. ferrari-roma.",
       "descriptionVi": "Description (Vietnamese)",
       "descriptionEn": "Description (English)",
       "descriptionHint": "Leave both empty for no description. If you fill one in, Vietnamese is required.",

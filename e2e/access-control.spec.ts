@@ -104,7 +104,7 @@ test.describe("xe đang ẩn", () => {
       page.getByRole("heading", { name: "Không tìm thấy trang" }),
     ).toBeVisible();
     await expect(page.getByText("Bản nháp, chưa công khai")).toHaveCount(0);
-    await expect(page.getByText("Ferrari 296 GTB")).toHaveCount(0);
+    await expect(page.getByText("Ferrari Roma")).toHaveCount(0);
     await expect(
       page.locator('meta[name="robots"][content="noindex"]').first(),
     ).toBeAttached();
@@ -114,7 +114,7 @@ test.describe("xe đang ẩn", () => {
     await signIn(page, STAFF);
     await page.goto(`/cars/${slug}`);
     await expect(
-      page.getByRole("heading", { name: /Ferrari 296 GTB/ }),
+      page.getByRole("heading", { name: /Ferrari Roma/ }),
     ).toBeVisible();
     await expect(page.getByText("Bản nháp, chưa công khai")).toBeVisible();
   });

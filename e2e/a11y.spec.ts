@@ -18,9 +18,9 @@ test("/cars không có lỗi truy cập", async ({ page }) => {
 });
 
 test("trang chi tiết xe không có lỗi truy cập", async ({ page }) => {
-  await page.goto("/cars/ferrari-296-gtb-2024");
+  await page.goto("/cars/ferrari-roma-2020");
   await expect(
-    page.getByRole("heading", { level: 1, name: /Ferrari 296 GTB/ }),
+    page.getByRole("heading", { level: 1, name: /Ferrari Roma/ }),
   ).toBeVisible();
   await expectNoViolations(page);
 });

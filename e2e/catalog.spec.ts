@@ -95,7 +95,7 @@ test.describe("yêu thích", () => {
   test("khách phải đăng nhập, rồi thêm và bỏ yêu thích", async ({ page }) => {
     await page.goto("/cars");
     await page
-      .getByRole("button", { name: "Thêm Ferrari 296 GTB vào yêu thích" })
+      .getByRole("button", { name: "Thêm Ferrari Roma vào yêu thích" })
       .click();
     await expect(page).toHaveURL(/\/login\?next=%2Fcars/);
 
@@ -105,20 +105,20 @@ test.describe("yêu thích", () => {
     await expect(page).toHaveURL(/\/cars$/);
 
     await page
-      .getByRole("button", { name: "Thêm Ferrari 296 GTB vào yêu thích" })
+      .getByRole("button", { name: "Thêm Ferrari Roma vào yêu thích" })
       .click();
     await expect(
-      page.getByRole("button", { name: "Bỏ Ferrari 296 GTB khỏi yêu thích" }),
+      page.getByRole("button", { name: "Bỏ Ferrari Roma khỏi yêu thích" }),
     ).toHaveAttribute("aria-pressed", "true");
 
     await page.goto("/account/favorites");
     await expect(page.getByRole("article")).toHaveCount(1);
     await expect(
-      page.getByRole("link", { name: /Ferrari 296 GTB/ }),
+      page.getByRole("link", { name: /Ferrari Roma/ }),
     ).toBeVisible();
 
     await page
-      .getByRole("button", { name: "Bỏ Ferrari 296 GTB khỏi yêu thích" })
+      .getByRole("button", { name: "Bỏ Ferrari Roma khỏi yêu thích" })
       .click();
     await expect(page.getByText("Bạn chưa có xe yêu thích nào.")).toBeVisible();
     await expect(page.getByRole("article")).toHaveCount(0);

@@ -10,31 +10,31 @@ insert into public.brands (id, name, slug, country) values
 on conflict do nothing;
 
 insert into public.car_models (id, brand_id, name, slug, body_type) values
-  ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', '296 GTB', 'ferrari-296-gtb', 'coupe'),
+  ('a0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'Roma', 'ferrari-roma', 'coupe'),
   ('a0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000002', 'Huracán EVO', 'lamborghini-huracan-evo', 'coupe'),
   ('a0000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000003', '911 GT3', 'porsche-911-gt3', 'coupe'),
-  ('a0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000004', '750S Spider', 'mclaren-750s-spider', 'convertible'),
+  ('a0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000004', '720S Spider', 'mclaren-720s-spider', 'convertible'),
   ('a0000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000005', 'Vantage', 'aston-martin-vantage', 'coupe')
 on conflict do nothing;
 
 insert into public.cars (id, model_id, slug, year, price, condition, fuel_type, mileage_km, is_published, description) values
-  ('c0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'ferrari-296-gtb-2024', 2024, 21500000000, 'new', 'hybrid', 0, true,
-   '{"vi": "Dữ liệu mẫu – xe trưng bày minh hoạ.", "en": "Sample data – illustrative showroom car."}'),
+  ('c0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'ferrari-roma-2020', 2020, 16500000000, 'used', 'petrol', 8500, true,
+   '{"vi": "Dữ liệu mẫu – xe trưng bày minh hoạ. Ferrari Roma 2020: coupe 2+2 động cơ V8 3.9L twin-turbo 620 mã lực.", "en": "Sample data – illustrative showroom car. 2020 Ferrari Roma: 2+2 coupe with a 3.9L twin-turbo V8 making 620 hp."}'),
   ('c0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000002', 'lamborghini-huracan-evo-2023', 2023, 19800000000, 'used', 'petrol', 4200, true,
    '{"vi": "Dữ liệu mẫu – xe trưng bày minh hoạ.", "en": "Sample data – illustrative showroom car."}'),
   ('c0000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000003', 'porsche-911-gt3-2024', 2024, 17200000000, 'new', 'petrol', 0, true,
    '{"vi": "Dữ liệu mẫu – xe trưng bày minh hoạ.", "en": "Sample data – illustrative showroom car."}'),
-  ('c0000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000004', 'mclaren-750s-spider-2024', 2024, 23900000000, 'new', 'petrol', 0, true,
-   '{"vi": "Dữ liệu mẫu – xe trưng bày minh hoạ.", "en": "Sample data – illustrative showroom car."}'),
+  ('c0000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000004', 'mclaren-720s-spider-2019', 2019, 22500000000, 'used', 'petrol', 9800, true,
+   '{"vi": "Dữ liệu mẫu – xe trưng bày minh hoạ. McLaren 720S Spider 2019: mui trần động cơ V8 4.0L twin-turbo 720 mã lực.", "en": "Sample data – illustrative showroom car. 2019 McLaren 720S Spider: convertible with a 4.0L twin-turbo V8 making 720 hp."}'),
   ('c0000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000005', 'aston-martin-vantage-2025', 2025, 18900000000, 'new', 'petrol', 0, true,
    '{"vi": "Dữ liệu mẫu – xe trưng bày minh hoạ.", "en": "Sample data – illustrative showroom car."}')
 on conflict do nothing;
 
 insert into public.car_specs (car_id, horsepower, torque_nm, top_speed_kmh, accel_0_100, transmission) values
-  ('c0000000-0000-4000-8000-000000000001', 830, 740, 330, 2.9, '8-speed DCT'),
+  ('c0000000-0000-4000-8000-000000000001', 620, 760, 320, 3.4, '8-speed DCT'),
   ('c0000000-0000-4000-8000-000000000002', 640, 600, 325, 2.9, '7-speed DCT'),
   ('c0000000-0000-4000-8000-000000000003', 510, 470, 318, 3.4, '7-speed PDK'),
-  ('c0000000-0000-4000-8000-000000000004', 750, 800, 332, 2.8, '7-speed SSG'),
+  ('c0000000-0000-4000-8000-000000000004', 720, 770, 341, 2.9, '7-speed SSG'),
   ('c0000000-0000-4000-8000-000000000005', 665, 800, 325, 3.5, '8-speed automatic')
 on conflict do nothing;
 

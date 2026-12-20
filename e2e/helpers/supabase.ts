@@ -7,7 +7,7 @@ export const SEED_PASSWORD = "Showroom!Test2026";
 export const STAFF = "staff@showroom.test";
 export const GUEST_A = "khach.a@showroom.test";
 
-/** Seeded Ferrari 296 GTB model (supabase/seeds/02_catalog.sql). */
+/** Seeded Ferrari Roma model (supabase/seeds/02_catalog.sql). */
 export const FERRARI_MODEL_ID = "a0000000-0000-4000-8000-000000000001";
 
 /** Privileged client for test set-up and tear-down. Never used to assert behaviour. */

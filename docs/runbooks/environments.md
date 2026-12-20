@@ -67,3 +67,5 @@ Làm một lần cho mỗi project. Mục nào xong thì đánh dấu và ghi ng
 Biến repo đã có: `DEV_SUPABASE_URL`, `DEMO_SITE_URL`. Ruleset `main protection` trên `main`: bắt buộc PR (0 duyệt), check `quality`, `database`, `e2e`, chặn force-push.
 
 Migration: dev đã chạy *DB deploy* ngày 2026-12-09 (8 migration, [run 48347886896](https://github.com/BoyTay/ShowRoomCar3D/actions/runs/48347886896)). Demo đã chạy cùng ngày, rồi nạp `01_settings.sql` + `02_catalog.sql` qua SQL Editor (5 xe, 45 tuỳ chọn). Keepalive xanh ([run 48349394372](https://github.com/BoyTay/ShowRoomCar3D/actions/runs/48349394372)).
+
+Giai đoạn 2 (2026-12-20): *DB deploy* chạy 3 migration mới trên dev ([run 50616913169](https://github.com/BoyTay/ShowRoomCar3D/actions/runs/50616913169)) và demo ([run 50617032906](https://github.com/BoyTay/ShowRoomCar3D/actions/runs/50617032906)). Demo đã thêm `display_currencies` và đổi 2 xe sang Ferrari Roma, McLaren 720S Spider bằng SQL Editor. *Exchange rates* chạy tay lần đầu xanh, ghi 2 tỷ giá ([run 50618107414](https://github.com/BoyTay/ShowRoomCar3D/actions/runs/50618107414)). Token `SUPABASE_ACCESS_TOKEN` được tạo lại ngày 2026-12-20.

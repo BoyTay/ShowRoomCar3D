@@ -2,7 +2,7 @@
 
 Website showroom siêu xe 3D: xem xe, cấu hình, đặt lịch lái thử và đặt cọc. Next.js 16 + Supabase, giao diện tiếng Việt và tiếng Anh.
 
-Kế hoạch: [`docs/superpowers/plans/2026-12-09-phase-1-nen-mong.md`](docs/superpowers/plans/2026-12-09-phase-1-nen-mong.md) (Giai đoạn 1 – Nền móng, xong) · [`docs/superpowers/plans/2026-12-20-phase-2-danh-muc-xe.md`](docs/superpowers/plans/2026-12-20-phase-2-danh-muc-xe.md) (Giai đoạn 2 – Danh mục xe, thiết kế ở [`docs/superpowers/specs/2026-12-20-phase-2-danh-muc-xe-design.md`](docs/superpowers/specs/2026-12-20-phase-2-danh-muc-xe-design.md)).
+Kế hoạch: [`docs/superpowers/plans/2026-12-09-phase-1-nen-mong.md`](docs/superpowers/plans/2026-12-09-phase-1-nen-mong.md) (Giai đoạn 1 – Nền móng, xong) · [`docs/superpowers/plans/2026-12-20-phase-2-danh-muc-xe.md`](docs/superpowers/plans/2026-12-20-phase-2-danh-muc-xe.md) (Giai đoạn 2 – Danh mục xe, xong phần 2D, thiết kế ở [`docs/superpowers/specs/2026-12-20-phase-2-danh-muc-xe-design.md`](docs/superpowers/specs/2026-12-20-phase-2-danh-muc-xe-design.md)).
 
 ## Chạy trên máy
 
@@ -47,3 +47,17 @@ Tài khoản thử (chỉ local và CI, mật khẩu `Showroom!Test2026`): `admi
 | Đăng ký, xác minh email, đăng nhập (cả Google) chạy trên demo | làm tay trên URL demo | Local: luồng email đã chạy (E2E + tay). Demo (2026-12-12): đăng ký và xác minh email qua Gmail SMTP, đăng nhập Google đều chạy. |
 | Khôi phục được một bản pg_dump lên project dev | `restore-drill.yml`, rồi khôi phục tay theo runbook | Local: 5 xe, 22 bảng, 5 người dùng. Hosted: backup demo mã hoá và khôi phục thử xanh, 5 xe, 22 bảng ([run 48351634055](https://github.com/BoyTay/ShowRoomCar3D/actions/runs/48351634055)). |
 | Không có secret key trong bundle trình duyệt | bước `check-client-bundle` trong job `quality` | Local và CI: sạch (đã thử cài khoá giả để chắc bộ quét bắt được). |
+
+## Nghiệm thu cổng G2
+
+Đo ngày 2026-12-20 trên demo `https://showroom-demo-theta.vercel.app`, sau khi merge [PR 6](https://github.com/BoyTay/ShowRoomCar3D/pull/6).
+
+| Tiêu chí | Cách kiểm | Kết quả |
+| --- | --- | --- |
+| Nhân viên thêm xe mới kèm GLB, xe hiện trên `/cars` | E2E `admin-cars.spec.ts` trong CI | Đạt ở E2E: CI xanh trên PR 6 (upload `ok.glb` + ảnh bìa, xe hiện trên `/cars`). Chưa làm tay trên demo vì chưa có mô hình hợp lệ (dòng cuối). |
+| Mỗi GLB ≤ 10 MB | `inspectGlb` chặn khi upload, `glb:optimize` | Đạt về cơ chế: server từ chối tệp > 10 MB, texture > 2048, không nén, tài nguyên ngoài. Chưa có GLB nào trên demo. |
+| LCP trang chi tiết ≤ 2,5 giây | Lighthouse 12 trên `/cars/ferrari-roma-2020` | Desktop **đạt**: LCP 0,6 s, Performance 98. Mobile (giả lập 4G chậm) **chưa đạt**: LCP 2,6 đến 3,1 s qua 3 lần đo, Performance 90. Phần tử LCP là ảnh lớn của xe, hiện ra sau khi phần dữ liệu động tải xong. Việc sửa ghi ở dưới. |
+| Không lỗi truy cập AA trên `/cars`, `/cars/[slug]` | `a11y.spec.ts` (axe, WCAG 2.2 AA) + Lighthouse Accessibility | Đạt: axe 0 lỗi trên 4 trang trong CI. Lighthouse Accessibility 100 trên cả hai trang. |
+| Mọi mô hình có giấy phép thương mại và nguồn | `select slug, model_license, model_author from cars where glb_url is not null` | Đạt: 0 dòng, chưa gắn mô hình nào. CSDL chặn `glb_url` khi thiếu giấy phép. Cả 5 mô hình "CC-BY" ứng viên trên Sketchfab đều bị loại vì là bản lấy từ game (CSR Racing 2, Assetto Corsa) hoặc sai đời xe. Sẽ tìm lại trước Giai đoạn 3. |
+
+Còn mở: LCP mobile (đưa ảnh lớn của xe ra khỏi phần stream động hoặc cache dữ liệu xe công khai), và mô hình 3D có giấy phép thật.

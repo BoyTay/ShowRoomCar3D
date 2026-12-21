@@ -15,6 +15,8 @@ import {
   disposeObject,
   fetchWithProgress,
   loadGlb,
+  memoizeRetrying,
+  progressRatio,
 } from "@/components/lobby/glb-loader";
 
 function streamResponse(
@@ -156,6 +158,25 @@ describe("loadGlb", () => {
     expect(parse).not.toHaveBeenCalled();
   });
 
+  it("disposes the parsed scene and throws AbortError when aborted during parse", async () => {
+    const ac = new AbortController();
+    const geometry = new BoxGeometry();
+    const spy = vi.spyOn(geometry, "dispose");
+    const scene = new Group();
+    scene.add(new Mesh(geometry, new MeshStandardMaterial()));
+    const parse = vi.fn(async () => {
+      ac.abort();
+      return scene as Object3D;
+    });
+    const fetchImpl = (async () =>
+      streamResponse([chunk(8, 7)])) as unknown as typeof fetch;
+    await expect(
+      loadGlb("/x.glb", { fetchImpl, parse, signal: ac.signal }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+    expect(parse).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
   // GLTFLoader decodes embedded textures through `self` / ImageBitmap, which
   // do not exist in the node test environment (ReferenceError: self is not
   // defined). The real default parse is covered by the Task 6 lobby E2E.
@@ -235,5 +256,45 @@ describe("ModelRegistry", () => {
     reg.set("a", new Mesh(g1));
     reg.set("a", new Mesh(new BoxGeometry()));
     expect(s1).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("memoizeRetrying", () => {
+  it("shares one pending promise between calls", async () => {
+    const factory = vi.fn(async () => 42);
+    const get = memoizeRetrying(factory);
+    const [a, b] = await Promise.all([get(), get()]);
+    expect(a).toBe(42);
+    expect(b).toBe(42);
+    await get();
+    expect(factory).toHaveBeenCalledTimes(1);
+  });
+
+  it("forgets a rejected attempt so the next call retries", async () => {
+    const factory = vi
+      .fn<() => Promise<number>>()
+      .mockRejectedValueOnce(new Error("chunk_load_failed"))
+      .mockResolvedValueOnce(7);
+    const get = memoizeRetrying(factory);
+    await expect(get()).rejects.toThrow("chunk_load_failed");
+    await expect(get()).resolves.toBe(7);
+    await expect(get()).resolves.toBe(7);
+    expect(factory).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("progressRatio", () => {
+  it("is loaded / total", () => {
+    expect(progressRatio(25, 100)).toBe(0.25);
+  });
+
+  it("clamps to [0, 1] when loaded exceeds total", () => {
+    expect(progressRatio(150, 100)).toBe(1);
+    expect(progressRatio(-5, 100)).toBe(0);
+  });
+
+  it("is null when the total is unknown or not positive", () => {
+    expect(progressRatio(10, null)).toBeNull();
+    expect(progressRatio(10, 0)).toBeNull();
   });
 });

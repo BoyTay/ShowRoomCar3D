@@ -66,22 +66,46 @@ export async function fetchWithProgress(
   return out.buffer;
 }
 
-let defaultLoader: Promise<{
-  parseAsync(data: ArrayBuffer, path: string): Promise<{ scene: Object3D }>;
-}> | null = null;
+/**
+ * Memoises an async factory: every call shares one pending promise. A rejected
+ * attempt is forgotten, so the next call runs the factory again instead of
+ * handing out the same rejection forever (a dropped chunk request, say).
+ */
+export function memoizeRetrying<T>(
+  factory: () => Promise<T>,
+): () => Promise<T> {
+  let pending: Promise<T> | null = null;
+  return () => {
+    pending ??= factory().catch((err: unknown) => {
+      pending = null;
+      throw err;
+    });
+    return pending;
+  };
+}
 
 /** Shared GLTFLoader with Meshopt, created lazily on first parse. */
-function getDefaultLoader() {
-  defaultLoader ??= (async () => {
-    const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
-      import("three/addons/loaders/GLTFLoader.js"),
-      import("three/addons/libs/meshopt_decoder.module.js"),
-    ]);
-    const loader = new GLTFLoader();
-    loader.setMeshoptDecoder(MeshoptDecoder);
-    return loader;
-  })();
-  return defaultLoader;
+const getDefaultLoader = memoizeRetrying(async () => {
+  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
+    import("three/addons/loaders/GLTFLoader.js"),
+    import("three/addons/libs/meshopt_decoder.module.js"),
+  ]);
+  const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  return loader;
+});
+
+/**
+ * Share of a download done, for progress bars: clamped to [0, 1] because a
+ * compressed response can deliver more bytes than its content-length. Null
+ * when the total is unknown.
+ */
+export function progressRatio(
+  loaded: number,
+  total: number | null,
+): number | null {
+  if (total === null || !(total > 0)) return null;
+  return Math.min(1, Math.max(0, loaded / total));
 }
 
 async function defaultParse(buf: ArrayBuffer): Promise<Object3D> {
@@ -106,6 +130,12 @@ export async function loadGlb(
   const buf = await fetchWithProgress(url, { signal, onProgress, fetchImpl });
   if (signal?.aborted) throw abortError(signal);
   const scene = await (opts.parse ?? defaultParse)(buf);
+  // Aborted while parsing: nobody will take the scene, so free its GPU-bound
+  // resources here instead of handing it back.
+  if (signal?.aborted) {
+    disposeObject(scene);
+    throw abortError(signal);
+  }
   return { scene, bytes: buf.byteLength };
 }
 

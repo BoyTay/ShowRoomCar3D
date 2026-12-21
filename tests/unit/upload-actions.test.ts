@@ -679,7 +679,7 @@ describe("attachUpload: success paths", () => {
       action: "media.attach",
       entity: "car_media",
     });
-    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses", "lobby"]);
   });
 
   it("keeps only http(s) source URLs", async () => {
@@ -810,7 +810,7 @@ describe("attachUpload: success paths", () => {
     });
     expect(res).toMatchObject({ ok: false });
     expect(opsOf("insert:car_media")).toEqual([]);
-    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses", "lobby"]);
   });
 
   it("keeps the previous thumbnail and drops both new files when the move fails", async () => {
@@ -913,7 +913,7 @@ describe("attachUpload: success paths", () => {
       action: "model.attach",
       entity: "cars",
     });
-    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses", "lobby"]);
   });
 
   it("rejects a GLB without the body_paint material", async () => {
@@ -998,7 +998,7 @@ describe("attachUpload: success paths", () => {
     });
     expect(res).toEqual({ ok: false, error: "failed" });
     // The change was saved, so the public page must still be refreshed.
-    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses", "lobby"]);
   });
 });
 
@@ -1047,7 +1047,7 @@ describe("removeMedia", () => {
       entity: "car_media",
       entityId: MEDIA_ID,
     });
-    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses", "lobby"]);
   });
 
   describe("a cover", () => {
@@ -1172,7 +1172,7 @@ describe("updateMediaMeta", () => {
         fields: ["alt", "credit", "license", "source_url"],
       },
     });
-    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses", "lobby"]);
   });
 
   it("leaves fields that were not sent alone", async () => {
@@ -1243,7 +1243,7 @@ describe("moveMedia", () => {
       [[["id", MEDIA_ID]], { sort_order: 1 }],
     ]);
     expect(mocks.audits[0]).toMatchObject({ action: "media.move" });
-    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses", "lobby"]);
   });
 
   it("still expires the public page when a reorder fails half way", async () => {
@@ -1260,7 +1260,7 @@ describe("moveMedia", () => {
     expect(res).toMatchObject({ ok: false });
     // m2 was already moved up before the second write failed.
     expect(opsOf("update:car_media")).toHaveLength(2);
-    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses", "lobby"]);
   });
 
   it("does nothing at the edge of the list", async () => {

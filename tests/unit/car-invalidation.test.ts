@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const CAR = "00000000-0000-4000-8000-0000000000c1";
 const MODEL = "00000000-0000-4000-8000-0000000000d1";
 const STAFF = "00000000-0000-4000-8000-0000000000a1";
-const EXPIRED = [`car-id:${CAR}`, "car-misses"];
+const EXPIRED = [`car-id:${CAR}`, "car-misses", "lobby"];
 
 const mocks = vi.hoisted(() => ({
   isStaff: true,
@@ -75,6 +75,7 @@ vi.mock("@/lib/supabase/server", () => ({
 
 import {
   saveModelLicense,
+  saveSlot,
   saveSpecs,
   setCarPublished,
   updateCar,
@@ -223,6 +224,22 @@ describe("saveSpecs", () => {
       ok: false,
       error: "not_found",
     });
+    expect(mocks.tags).toEqual([]);
+  });
+});
+
+const slot = (carId: string) =>
+  form({ carId, posX: "2", posY: "0", posZ: "-3", rotY: "1.5", scale: "1" });
+
+describe("saveSlot", () => {
+  it("expires the car and the lobby on success only", async () => {
+    expect(await saveSlot(null, slot(CAR))).toMatchObject({ ok: true });
+    expect(mocks.tags).toEqual(EXPIRED);
+
+    mocks.tags.length = 0;
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.dbError = { message: "boom" };
+    expect(await saveSlot(null, slot(CAR))).toMatchObject({ ok: false });
     expect(mocks.tags).toEqual([]);
   });
 });

@@ -333,6 +333,7 @@ export async function saveSlot(
   });
   if (audit) return audit;
 
+  invalidateCar(carId.data);
   refresh();
   return { ok: true, id: carId.data };
 }

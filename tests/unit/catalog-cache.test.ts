@@ -69,19 +69,19 @@ beforeEach(() => {
 describe("cache tags", () => {
   it("invalidateCar expires the car by id and the cached misses", () => {
     invalidateCar(CAR);
-    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses", "lobby"]);
   });
 
-  it("invalidateCatalog expires every cached public car", () => {
+  it("invalidateCatalog expires every cached public car and the lobby", () => {
     invalidateCatalog();
-    expect(mocks.tags).toEqual(["cars"]);
+    expect(mocks.tags).toEqual(["cars", "lobby"]);
   });
 });
 
 describe("brand and model edits", () => {
   it("renaming a brand expires every cached car", async () => {
     expect(await saveBrand(null, brand(BRAND))).toMatchObject({ ok: true });
-    expect(mocks.tags).toEqual(["cars"]);
+    expect(mocks.tags).toEqual(["cars", "lobby"]);
   });
 
   it("creating a brand leaves the cache alone", async () => {
@@ -100,7 +100,7 @@ describe("brand and model edits", () => {
 
   it("editing a model expires every cached car; creating one does not", async () => {
     expect(await saveModel(null, model(BRAND))).toMatchObject({ ok: true });
-    expect(mocks.tags).toEqual(["cars"]);
+    expect(mocks.tags).toEqual(["cars", "lobby"]);
     mocks.tags.length = 0;
     await saveModel(null, model(""));
     expect(mocks.tags).toEqual([]);

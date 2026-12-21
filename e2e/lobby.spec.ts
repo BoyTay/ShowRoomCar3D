@@ -62,7 +62,12 @@ test("trang chủ render HTML trước", async ({ request }) => {
   // the page loads up front for the renderer's class name, which survives
   // minification (it is a runtime-visible identifier in three.js).
   const scriptUrls = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map(
-    (match) => match[1].replaceAll("&amp;", "&"),
+    (match) => {
+      const src = match[1];
+      if (src === undefined)
+        throw new Error("script tag without a src capture");
+      return src.replaceAll("&amp;", "&");
+    },
   );
   expect(scriptUrls.length).toBeGreaterThan(0);
   for (const src of scriptUrls) {

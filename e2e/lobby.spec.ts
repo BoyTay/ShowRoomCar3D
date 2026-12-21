@@ -121,3 +121,17 @@ test("chuyển 3D/2D", async ({ page }) => {
   await expect(page.getByTestId("lobby-canvas")).toBeVisible();
   await expect(page.getByRole("button", { name: "Chế độ 2D" })).toBeVisible();
 });
+
+test("sảnh sẵn sàng", async ({ page }) => {
+  const names = await hallCarNames();
+  await page.goto("/");
+  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
+    timeout: 15_000,
+  });
+  // One hidden marker per car; the local seed has no GLB, so none loads.
+  const cars = page.locator('[data-testid^="lobby-car-"]');
+  await expect(cars).toHaveCount(names.length);
+  for (const car of await cars.all())
+    await expect(car).toHaveAttribute("data-load", "idle");
+  await expect(page.getByText("Đang chuẩn bị sảnh…")).toBeHidden();
+});

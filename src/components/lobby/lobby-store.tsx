@@ -114,3 +114,11 @@ export function useLobby<T>(selector: (s: LobbyState) => T): T {
     throw new Error("useLobby must be used inside LobbyStoreProvider");
   return useStore(store, selector);
 }
+
+/** The store itself, for code that reads or subscribes outside of render. */
+export function useLobbyStore(): StoreApi<LobbyState> {
+  const store = useContext(LobbyStoreContext);
+  if (!store)
+    throw new Error("useLobbyStore must be used inside LobbyStoreProvider");
+  return store;
+}

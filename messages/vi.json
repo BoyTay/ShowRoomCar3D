@@ -13,7 +13,8 @@
     "try3d": "Vẫn xem 3D",
     "empty": "Sảnh chưa có xe.",
     "gridTitle": "Xe trong sảnh",
-    "allCars": "Xem tất cả xe"
+    "allCars": "Xem tất cả xe",
+    "loading": "Đang chuẩn bị sảnh…"
   },
   "LocaleSwitcher": {
     "label": "Ngôn ngữ",

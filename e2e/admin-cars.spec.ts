@@ -114,6 +114,25 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   await page.getByRole("button", { name: "Hiện xe" }).click();
   await expect(page.getByRole("button", { name: "Ẩn xe" })).toBeVisible();
 
+  // Kịch bản 9: give the car a slot far from the others; the hall shows it
+  // there after a reload but does not fetch its GLB (too far from the camera).
+  const slot = page.locator("form").filter({
+    has: page.getByLabel("Vị trí X (m)"),
+  });
+  await slot.getByLabel("Vị trí X (m)").fill("20");
+  await slot.getByLabel("Vị trí Y (m)").fill("0");
+  await slot.getByLabel("Vị trí Z (m)").fill("0");
+  await slot.getByRole("button", { name: "Lưu" }).click();
+  await expect(slot.getByText("Đã lưu.")).toBeVisible();
+
+  await page.goto("/");
+  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
+    timeout: 15_000,
+  });
+  const marker = page.getByTestId(`lobby-car-${SLUG}`);
+  await expect(marker).toHaveAttribute("data-slot-x", "20");
+  await expect(marker).toHaveAttribute("data-load", "idle");
+
   await page.goto(`/cars?q=${MODEL_NAME}`);
   await expect(page.getByRole("article")).toHaveCount(1);
   await page.getByRole("link", { name: new RegExp(MODEL_NAME) }).click();

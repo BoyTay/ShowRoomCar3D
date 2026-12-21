@@ -56,6 +56,20 @@ test("trang chủ render HTML trước", async ({ request }) => {
   for (const name of await hallCarNames()) expect(html).toContain(name);
   // Nothing of three / R3F in the initial HTML: the 3D bundle loads later.
   expect(html).not.toContain("@react-three");
+
+  // A production build minifies module names, so the check above alone would
+  // pass even if three.js leaked into the initial JS. Look inside the scripts
+  // the page loads up front for the renderer's class name, which survives
+  // minification (it is a runtime-visible identifier in three.js).
+  const scriptUrls = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map(
+    (match) => match[1].replaceAll("&amp;", "&"),
+  );
+  expect(scriptUrls.length).toBeGreaterThan(0);
+  for (const src of scriptUrls) {
+    const script = await request.get(src);
+    expect(script.status(), src).toBe(200);
+    expect(await script.text(), src).not.toContain("WebGLRenderer");
+  }
 });
 
 test("WebGL tắt → lưới 2D", async ({ page }) => {

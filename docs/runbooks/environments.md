@@ -52,6 +52,7 @@ Làm một lần cho mỗi project. Mục nào xong thì đánh dấu và ghi ng
 7. **Dữ liệu mẫu cho demo**: nạp `supabase/seeds/01_settings.sql` và `02_catalog.sql` bằng `psql`. **Không** nạp `90_test_users.sql` (mật khẩu công khai).
 8. **Admin thật**: đăng ký bằng email của bạn trên demo, xác minh, rồi chạy một lần trong SQL Editor: `update public.profiles set role = 'admin' where email = '<email>';` (SQL Editor chạy bằng `postgres` nên trigger chặn đổi vai trò cho phép).
 9. **Vercel**: import repo; biến Production = khoá demo, Preview = khoá dev; `CRON_SECRET` chỉ ở Production.
+   - **Vùng chạy hàm**: `vercel.json` đặt `regions: ["hnd1"]` (Tokyo), cạnh project demo. Mặc định là `iad1` (Mỹ), mỗi truy vấn Supabase mất khoảng 150 ms đi về.
 10. **GitHub**: secrets, variables, environments theo [backup-restore.md](backup-restore.md); branch protection cho `main` với các check bắt buộc `quality`, `database`, `e2e`.
 
 ### Tình trạng (cập nhật 2026-12-09)

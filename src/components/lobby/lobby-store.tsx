@@ -27,7 +27,7 @@ export type CameraRig = {
 export type LobbyState = {
   cars: LobbyCar[];
   mode: Mode;
-  modeReason: ModeReason | "fps" | "context-lost" | "user";
+  modeReason: ModeReason | "fps" | "context-lost" | "user" | "retry";
   quality: Quality;
   focusedIndex: number;
   hoveredSlug: string | null;
@@ -45,6 +45,11 @@ export type LobbyState = {
   cameraMoving: boolean;
   setMode(m: Mode, reason: LobbyState["modeReason"]): void;
   setQuality(q: Quality): void;
+  /**
+   * "Try 3D again" after a runtime fallback: back to 3D (a fresh Canvas), not
+   * remembered. After an FPS fallback it comes back in low quality.
+   */
+  retry3d(): void;
   focus(index: number): void;
   hover(slug: string | null): void;
   select(slug: string | null): void;
@@ -108,6 +113,12 @@ export function createLobbyStore(
       set({ mode, modeReason });
     },
     setQuality: (quality) => set({ quality }),
+    retry3d: () =>
+      set((s) => ({
+        mode: "3d",
+        modeReason: "retry",
+        ...(s.modeReason === "fps" ? { quality: "low" as const } : {}),
+      })),
     focus: (focusedIndex) => set({ focusedIndex }),
     hover: (hoveredSlug) => set({ hoveredSlug }),
     select: (selectedSlug) => set({ selectedSlug }),

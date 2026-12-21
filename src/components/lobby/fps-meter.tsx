@@ -44,6 +44,7 @@ export function FpsMeter({
   return (
     <output
       ref={ref}
+      data-testid="fps-meter"
       className="pointer-events-none absolute bottom-2 left-2 z-[2] rounded bg-black/60 px-2 py-1 font-mono text-xs text-white empty:hidden"
     />
   );

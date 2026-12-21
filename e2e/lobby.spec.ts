@@ -591,3 +591,132 @@ test("đã đăng nhập: Yêu thích trong bảng giữ nguyên canvas", async 
   expect(await canvas.getAttribute("data-canvas-id")).toBe(canvasId);
   await clearGuestFavourites();
 });
+
+// Kịch bản 2: the hall falls back to 2D at runtime and can try 3D again.
+
+/** Loses the WebGL context of the hall's canvas, as a GPU reset would. */
+async function loseContext(page: Page) {
+  await page.evaluate(() => {
+    // data-testid sits on the Canvas's wrapper; the WebGL canvas is inside it.
+    const canvas = document.querySelector<HTMLCanvasElement>(
+      '[data-testid="lobby-canvas"] canvas',
+    );
+    const ext = canvas
+      ?.getContext("webgl2")
+      ?.getExtension("WEBGL_lose_context");
+    if (!ext) throw new Error("no WEBGL_lose_context on the hall's canvas");
+    ext.loseContext();
+  });
+}
+
+test("mất ngữ cảnh WebGL → 2D có thông báo, thử lại 3D", async ({ page }) => {
+  const names = await hallCarNames();
+  await openHall(page);
+  const canvas = page.getByTestId("lobby-canvas");
+  const canvasId = await canvas.getAttribute("data-canvas-id");
+
+  await loseContext(page);
+  const notice = page.getByRole("status").filter({
+    hasText: "Sảnh 3D gặp sự cố nên đã chuyển sang 2D.",
+  });
+  await expect(notice).toBeVisible();
+  await expect(canvas).toHaveCount(0);
+  await expect(grid(page)).toHaveCount(names.length);
+  await expectNoViolations(page);
+
+  await notice.getByRole("button", { name: "Thử lại 3D" }).click();
+  await expect(canvas).toBeVisible();
+  expect(await canvas.getAttribute("data-canvas-id")).not.toBe(canvasId);
+  await expect(notice).toHaveCount(0);
+  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
+    timeout: 15_000,
+  });
+
+  // The new Canvas has created its renderer (a second first-frame mark) and
+  // React has had a couple of frames to attach its listeners.
+  await page.waitForFunction(
+    () => performance.getEntriesByName("lobby-first-frame").length >= 2,
+  );
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  );
+  // A fallback is not the visitor's choice: a reload starts in 3D again.
+  await loseContext(page);
+  await expect(notice).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId("lobby-canvas")).toBeVisible();
+});
+
+test("mất ngữ cảnh khi bảng xe đang mở: URL và bảng vẫn khớp", async ({
+  page,
+}) => {
+  await openHall(page);
+  await tabToCar(page, SOLVANE);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/cars\/solvane-aria-gt-2025$/);
+  await expect(panel(page, SOLVANE_NAME)).toBeVisible();
+
+  await loseContext(page);
+  await expect(
+    page.getByText("Sảnh 3D gặp sự cố nên đã chuyển sang 2D."),
+  ).toBeVisible();
+  // The panel is not tied to the canvas: it stays with its URL.
+  await expect(panel(page, SOLVANE_NAME)).toBeVisible();
+  await expect(page).toHaveURL(/\/cars\/solvane-aria-gt-2025$/);
+
+  // "Về sảnh" closes it the usual way and the URL goes back to the hall.
+  await panel(page, SOLVANE_NAME)
+    .getByRole("button", { name: "Về sảnh" })
+    .click();
+  await expect(panel(page)).toHaveCount(0);
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("đóng sảnh 3D chủ động không bị coi là mất ngữ cảnh", async ({ page }) => {
+  await openHall(page);
+  await page.getByRole("button", { name: "Chế độ 2D" }).click();
+  await expect(page.getByTestId("lobby-canvas")).toHaveCount(0);
+  // R3F frees the renderer (forceContextLoss) about half a second later.
+  await page.waitForTimeout(1_500);
+  await expect(page.getByText("Sảnh 3D gặp sự cố")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Chế độ 3D" })).toBeVisible();
+});
+
+test("?debug=fps hiện bộ đếm FPS", async ({ page }) => {
+  await page.goto("/?debug=fps");
+  await expect(page.getByTestId("fps-meter")).toHaveText(/^\d+ FPS$/, {
+    timeout: 15_000,
+  });
+});
+
+test("FPS thấp kéo dài → 2D có thông báo, thử lại 3D ở chất lượng thấp", async ({
+  page,
+}) => {
+  const names = await hallCarNames();
+  // ?debug=fps draws every frame, so the monitor measures without any input;
+  // the throttle keeps a fast machine under 30 FPS too.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  await page.goto("/?debug=fps");
+
+  const notice = page.getByRole("status").filter({
+    hasText: "Máy chạy sảnh 3D chưa mượt nên đã chuyển sang 2D.",
+  });
+  await expect(notice).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByTestId("lobby-canvas")).toHaveCount(0);
+  await expect(grid(page)).toHaveCount(names.length);
+  await expectNoViolations(page);
+
+  await notice.getByRole("button", { name: "Thử lại 3D" }).click();
+  await expect(page.getByTestId("lobby-canvas")).toBeVisible();
+  await expect(page.locator('[data-quality="low"]')).toHaveCount(1);
+  await expect(notice).toHaveCount(0);
+
+  // Not remembered: the next visit starts in 3D (at its own quality).
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+  await page.goto("/");
+  await expect(page.getByTestId("lobby-canvas")).toBeVisible();
+});

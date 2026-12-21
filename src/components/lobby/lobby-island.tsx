@@ -147,6 +147,7 @@ function LobbyStage() {
   const mode = useLobby((s) => s.mode);
   const reason = useLobby((s) => s.modeReason);
   const setMode = useLobby((s) => s.setMode);
+  const retry3d = useLobby((s) => s.retry3d);
   const [idle, setIdle] = useState(false);
   useLobbyHistorySync();
 
@@ -178,6 +179,19 @@ function LobbyStage() {
                 onClick={() => setMode("3d", "user")}
               >
                 {t("try3d")}
+              </Button>
+            </div>
+          ) : reason === "fps" || reason === "context-lost" ? (
+            // Runtime fallbacks are not remembered: a reload tries 3D again.
+            <div role="status" className="flex flex-wrap items-center gap-3">
+              <p>{t(reason === "fps" ? "fpsFallback" : "contextLost")}</p>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={retry3d}
+              >
+                {t("retry3d")}
               </Button>
             </div>
           ) : null}

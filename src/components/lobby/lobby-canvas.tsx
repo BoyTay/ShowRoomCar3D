@@ -3,6 +3,7 @@
 import { Canvas } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { lobbyOverviewPose } from "@/lib/lobby/camera";
+import { AdaptiveQuality } from "./adaptive-quality";
 import {
   LabelLayerContext,
   LobbyLabelDock,
@@ -56,6 +57,7 @@ export default function LobbyCanvas() {
     <div
       className="absolute inset-0"
       data-lobby-ready={ready ? "true" : "false"}
+      data-quality={quality}
     >
       <LabelLayerContext.Provider value={layer}>
         <Canvas
@@ -73,6 +75,7 @@ export default function LobbyCanvas() {
           }}
         >
           <LobbyCamera />
+          <AdaptiveQuality always={fps} />
           <LobbyScene />
           {fps ? <FpsCounter output={fpsRef} /> : null}
         </Canvas>

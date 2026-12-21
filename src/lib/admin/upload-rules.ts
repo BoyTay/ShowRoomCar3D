@@ -168,3 +168,11 @@ const CONTENT_TYPES: Record<string, string> = {
 export function contentTypeFor(ext: string): string {
   return CONTENT_TYPES[ext] ?? "application/octet-stream";
 }
+
+/**
+ * Extra options for `uploadToSignedUrl`. GLB objects get a one-year cache lifetime (their path
+ * holds a fresh UUID, so a replaced model is a new URL); other kinds keep the Storage default.
+ */
+export function uploadOptionsFor(kind: UploadKind): { cacheControl?: string } {
+  return kind === "model" ? { cacheControl: "31536000" } : {};
+}

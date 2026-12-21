@@ -50,10 +50,16 @@ insert into public.car_specs (car_id, horsepower, torque_nm, top_speed_kmh, acce
   ('c0000000-0000-4000-8000-000000000005', 450, 560, 300, 4.0, '8-speed automatic')
 on conflict do nothing;
 
--- Showroom slots: one row along X, 6 m apart, cars facing the camera (+Z).
-insert into public.showroom_slots (car_id, pos_x, pos_y, pos_z)
-select id, (row_number() over (order by id) - 3) * 6, 0, 0
-from public.cars where id::text like 'c0000000-%'
+-- Showroom slots: an arc of radius 22 m centred on (0, 10), metres and radians, cars facing +Z.
+-- theta = -36, -18, 0, 18, 36 degrees for c...01 to c...05; pos_x = 22 sin(theta),
+-- pos_z = 10 - 22 cos(theta), rot_y = -theta, rounded to 3 decimals.
+insert into public.showroom_slots (car_id, pos_x, pos_y, pos_z, rot_y)
+values
+  ('c0000000-0000-4000-8000-000000000001', -12.931, 0, -7.798, 0.628),
+  ('c0000000-0000-4000-8000-000000000002', -6.798, 0, -10.923, 0.314),
+  ('c0000000-0000-4000-8000-000000000003', 0, 0, -12, 0),
+  ('c0000000-0000-4000-8000-000000000004', 6.798, 0, -10.923, -0.314),
+  ('c0000000-0000-4000-8000-000000000005', 12.931, 0, -7.798, -0.628)
 on conflict do nothing;
 
 -- Configuration options: 3 paints, 3 wheels, 3 interiors for every model.

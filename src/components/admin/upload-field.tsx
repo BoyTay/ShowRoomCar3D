@@ -14,6 +14,7 @@ import {
   contentTypeFor,
   type UploadError,
   type UploadKind,
+  uploadOptionsFor,
   validateUploadRequest,
 } from "@/lib/admin/upload-rules";
 import type { GlbIssue } from "@/lib/glb/inspect";
@@ -93,6 +94,7 @@ async function putFile(
     .storage.from(signed.data.bucket)
     .uploadToSignedUrl(signed.data.path, signed.data.token, blob, {
       contentType: contentTypeFor(request.ext),
+      ...uploadOptionsFor(kind),
     });
   if (error) throw new UploadFailure("upload_failed");
   return signed.data.path;

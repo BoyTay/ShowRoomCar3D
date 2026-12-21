@@ -5,6 +5,7 @@ import {
   isOwnUploadPath,
   isMp4Brand,
   UPLOAD_RULES,
+  uploadOptionsFor,
   validateUploadRequest,
 } from "@/lib/admin/upload-rules";
 
@@ -180,5 +181,16 @@ describe("contentTypeFor", () => {
     expect(contentTypeFor("webp")).toBe("image/webp");
     expect(contentTypeFor("jpg")).toBe("image/jpeg");
     expect(contentTypeFor("webp")).toBe("image/webp");
+  });
+});
+
+describe("uploadOptionsFor", () => {
+  it("gives GLB models a one-year cache lifetime", () => {
+    expect(uploadOptionsFor("model")).toEqual({ cacheControl: "31536000" });
+  });
+
+  it("leaves other kinds on the Storage default", () => {
+    for (const kind of ["cover", "image", "panorama", "video"] as const)
+      expect(uploadOptionsFor(kind)).toEqual({});
   });
 });

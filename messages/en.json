@@ -340,7 +340,13 @@
       "label": "3D model",
       "source": "source"
     },
-    "loading": "Loading car details…"
+    "loading": "Loading car details…",
+    "view3d": "View in 3D",
+    "close3d": "Close",
+    "modelError": "Model failed to load",
+    "stageLabel": "3D model of {name}, drag to rotate",
+    "stageLoading": "Loading the model…",
+    "stageProgress": "Loading the model… {percent}%"
   },
   "Favorites": {
     "title": "Favorite cars",
@@ -620,7 +626,8 @@
     "model": {
       "has": "The car has a 3D model.",
       "none": "The car has no 3D model yet.",
-      "open": "Open model file"
+      "open": "Open model file",
+      "preview3d": "Preview"
     }
   }
 }

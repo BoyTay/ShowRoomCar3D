@@ -13,6 +13,8 @@ test("khách lọc và xem chi tiết", async ({ page }) => {
   await page.getByRole("link", { name: /Kestralis K9/ }).click();
   await expect(page).toHaveURL(/\/cars\/kestralis-k9-2024$/);
   await expect(page.getByRole("cell", { name: "510 hp" })).toBeVisible();
+  // The seed has no GLB, so there is no 3D viewer to open.
+  await expect(page.getByRole("button", { name: "Xem 3D" })).toHaveCount(0);
 });
 
 // Matches the hero <img>: the only one with fetchpriority="high" on the page.
@@ -28,6 +30,7 @@ test("xe đã công khai: ảnh hero nằm sẵn trong HTML đầu tiên", async
   const hero = html.search(HERO_IMG);
   expect(hero).toBeGreaterThan(-1);
   expect(html).toContain("Solvane Aria GT");
+  expect(html).not.toContain("@react-three");
   // The personal parts (favourite heart, currency line) stream in afterwards, as
   // hidden "S:" segments; the hero must come before the first of them.
   const streamed = html.indexOf('id="S:');

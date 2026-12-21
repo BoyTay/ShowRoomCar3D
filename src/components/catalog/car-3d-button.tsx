@@ -1,0 +1,102 @@
+"use client";
+
+import { Box, X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
+import { useCallback, useId, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import type { LoadStatus } from "@/lib/lobby/types";
+
+// The only door to three/R3F on this page: requested when the dialog opens.
+const CarStage = dynamic(() => import("@/components/three/car-stage"), {
+  ssr: false,
+});
+
+type Props = {
+  /** Absolute URL of the car's GLB (built with publicAssetUrl). */
+  glbUrl: string;
+  /** Car name, the dialog's accessible name. */
+  name: string;
+  /** Button text; "Xem 3D" / "View in 3D" by default. */
+  label?: string;
+};
+
+/**
+ * "View in 3D" button opening the single-car viewer in a native modal
+ * <dialog> (the browser gives the focus trap, Esc and the inert page). The
+ * viewer mounts only while the dialog is open: closing it unmounts the stage,
+ * which aborts a download and disposes the model, and focus returns here.
+ */
+export function Car3dButton({ glbUrl, name, label }: Props) {
+  const t = useTranslations("Car");
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const openerRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState<LoadStatus>("idle");
+
+  function show() {
+    setStatus("loading");
+    setOpen(true);
+    dialogRef.current?.showModal();
+  }
+
+  // Fires for Esc, the close button and backdrop clicks alike.
+  function onClose() {
+    setOpen(false);
+    setStatus("idle");
+    openerRef.current?.focus();
+  }
+
+  const onStatusChange = useCallback((s: LoadStatus) => setStatus(s), []);
+
+  return (
+    <>
+      <Button
+        ref={openerRef}
+        type="button"
+        variant="outline"
+        size="lg"
+        onClick={show}
+        aria-haspopup="dialog"
+      >
+        <Box aria-hidden />
+        {label ?? t("view3d")}
+      </Button>
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={titleId}
+        data-stage-load={status}
+        onClose={onClose}
+        onClick={(e) => {
+          // A click on the backdrop targets the <dialog> element itself.
+          if (e.target === e.currentTarget) e.currentTarget.close();
+        }}
+        className="bg-background text-foreground m-auto w-[min(94vw,72rem)] rounded-xl p-0 backdrop:bg-black/70"
+      >
+        <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+          <h2 id={titleId} className="text-lg font-semibold">
+            {name}
+          </h2>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => dialogRef.current?.close()}
+          >
+            <X aria-hidden />
+            {t("close3d")}
+          </Button>
+        </div>
+        <div className="relative h-[min(70vh,40rem)] bg-black">
+          {open ? (
+            <CarStage
+              glbUrl={glbUrl}
+              name={name}
+              onStatusChange={onStatusChange}
+            />
+          ) : null}
+        </div>
+      </dialog>
+    </>
+  );
+}

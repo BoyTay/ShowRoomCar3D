@@ -340,7 +340,13 @@
       "label": "Mô hình 3D",
       "source": "nguồn"
     },
-    "loading": "Đang tải thông tin xe…"
+    "loading": "Đang tải thông tin xe…",
+    "view3d": "Xem 3D",
+    "close3d": "Đóng",
+    "modelError": "Không tải được mô hình",
+    "stageLabel": "Mô hình 3D của {name}, kéo để xoay",
+    "stageLoading": "Đang tải mô hình…",
+    "stageProgress": "Đang tải mô hình… {percent}%"
   },
   "Favorites": {
     "title": "Xe yêu thích",
@@ -620,7 +626,8 @@
     "model": {
       "has": "Xe đã có mô hình 3D.",
       "none": "Xe chưa có mô hình 3D.",
-      "open": "Mở tệp mô hình"
+      "open": "Mở tệp mô hình",
+      "preview3d": "Xem trước"
     }
   }
 }

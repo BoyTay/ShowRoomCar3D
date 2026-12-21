@@ -49,6 +49,33 @@ test.afterAll(async () => {
   await admin.from("car_models").delete().eq("id", modelId);
 });
 
+/** A string only three.js's renderer carries; absent from chunks without it. */
+const THREE_MARKER = "THREE.WebGLRenderer";
+
+/**
+ * Opens the single-car viewer from the button named `label`, waits for the
+ * model, closes it with Esc and checks focus went back to the button.
+ */
+async function expectViewerOpensAndCloses(page: Page, label: string) {
+  const opener = page.getByRole("button", { name: label, exact: true });
+  await opener.click();
+  const dialog = page.getByRole("dialog", { name: new RegExp(MODEL_NAME) });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute("data-stage-load", "ready", {
+    timeout: 20_000,
+  });
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  // The close button does the same.
+  await opener.click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Đóng", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+}
+
 /** Opens the hall, Tabs from it to the list button of `slug` and presses Enter. */
 async function openHallAndPick(page: Page, slug: string) {
   await page.goto("/");
@@ -129,6 +156,9 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   await expect(model.getByText("Đã tải lên.")).toBeVisible();
   await expect(page.getByText("Xe đã có mô hình 3D.")).toBeVisible();
 
+  // Staff preview the uploaded model in the same viewer guests get.
+  await expectViewerOpensAndCloses(page, "Xem trước");
+
   await page.getByRole("button", { name: "Hiện xe" }).click();
   await expect(page.getByRole("button", { name: "Ẩn xe" })).toBeVisible();
 
@@ -194,10 +224,34 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   await expect(page).toHaveURL(new RegExp(`/cars/${SLUG}$`));
   await expect(page.getByText(/Mô hình 3D/)).toBeVisible();
   await expect(page.getByText(/CC-BY-4\.0/)).toBeVisible();
+  await expectViewerOpensAndCloses(page, "Xem 3D");
+
+  // A GLB that fails shows the error in the viewer, which still closes.
+  await page.route("**/*.glb", (r) => r.fulfill({ status: 404 }));
+  await page.getByRole("button", { name: "Xem 3D", exact: true }).click();
+  const viewer = page.getByRole("dialog", { name: new RegExp(MODEL_NAME) });
+  await expect(viewer).toHaveAttribute("data-stage-load", "error", {
+    timeout: 20_000,
+  });
+  await expect(viewer.getByText("Không tải được mô hình")).toBeVisible();
+  await viewer.getByRole("button", { name: "Đóng", exact: true }).click();
+  await expect(viewer).toBeHidden();
+  await page.unroute("**/*.glb");
 
   // Guests (the `request` context has no session) get the cached public page.
   const shown = await (await request.get(`/cars/${SLUG}`)).text();
   expect(shown).toContain(MODEL_NAME);
+  // The viewer stays out of the page's first load: no three.js in its scripts.
+  expect(shown).toContain("Xem 3D");
+  expect(shown).not.toContain("@react-three");
+  const scripts = [...shown.matchAll(/<script[^>]+src="([^"]+)"/g)].map(
+    (m) => m[1]!,
+  );
+  expect(scripts.length).toBeGreaterThan(0);
+  for (const src of scripts) {
+    const js = await (await request.get(src)).text();
+    expect(js, src).not.toContain(THREE_MARKER);
+  }
 
   // Hiding the car must reach guests at once, not when the cache entry expires.
   await page.goto(adminUrl);

@@ -1,0 +1,160 @@
+import type { Material, Mesh, Object3D, Texture } from "three";
+
+export type ProgressFn = (loaded: number, total: number | null) => void;
+
+function abortError(signal?: AbortSignal): Error {
+  const reason: unknown = signal?.reason;
+  if (reason instanceof Error && reason.name === "AbortError") return reason;
+  return new DOMException("The operation was aborted.", "AbortError");
+}
+
+/** Download a URL as an ArrayBuffer, reporting byte progress. */
+export async function fetchWithProgress(
+  url: string,
+  opts: {
+    signal?: AbortSignal;
+    onProgress?: ProgressFn;
+    fetchImpl?: typeof fetch;
+  } = {},
+): Promise<ArrayBuffer> {
+  const { signal, onProgress } = opts;
+  const doFetch = opts.fetchImpl ?? fetch;
+  if (signal?.aborted) throw abortError(signal);
+
+  const res = await doFetch(url, { signal });
+  if (!res.ok) {
+    await res.body?.cancel().catch(() => {});
+    throw new Error(`glb_http_${res.status}`);
+  }
+  if (!res.body) throw new Error("glb_no_body");
+
+  const header = res.headers.get("content-length");
+  const parsed = header === null ? NaN : Number(header);
+  const total = Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+
+  const reader = res.body.getReader();
+  const onAbort = () => {
+    reader.cancel().catch(() => {});
+  };
+  signal?.addEventListener("abort", onAbort, { once: true });
+
+  const chunks: Uint8Array[] = [];
+  let loaded = 0;
+  try {
+    for (;;) {
+      if (signal?.aborted) throw abortError(signal);
+      const { done, value } = await reader.read();
+      if (signal?.aborted) throw abortError(signal);
+      if (done) break;
+      chunks.push(value);
+      loaded += value.byteLength;
+      onProgress?.(loaded, total);
+    }
+  } catch (err) {
+    if (signal?.aborted) throw abortError(signal);
+    throw err;
+  } finally {
+    signal?.removeEventListener("abort", onAbort);
+  }
+
+  const out = new Uint8Array(loaded);
+  let offset = 0;
+  for (const c of chunks) {
+    out.set(c, offset);
+    offset += c.byteLength;
+  }
+  return out.buffer;
+}
+
+let defaultLoader: Promise<{
+  parseAsync(data: ArrayBuffer, path: string): Promise<{ scene: Object3D }>;
+}> | null = null;
+
+/** Shared GLTFLoader with Meshopt, created lazily on first parse. */
+function getDefaultLoader() {
+  defaultLoader ??= (async () => {
+    const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
+      import("three/addons/loaders/GLTFLoader.js"),
+      import("three/addons/libs/meshopt_decoder.module.js"),
+    ]);
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    return loader;
+  })();
+  return defaultLoader;
+}
+
+async function defaultParse(buf: ArrayBuffer): Promise<Object3D> {
+  const loader = await getDefaultLoader();
+  const gltf = await loader.parseAsync(buf, "");
+  gltf.scene.traverse((o) => {
+    o.castShadow = false;
+  });
+  return gltf.scene;
+}
+
+export async function loadGlb(
+  url: string,
+  opts: {
+    signal?: AbortSignal;
+    onProgress?: ProgressFn;
+    parse?: (buf: ArrayBuffer) => Promise<Object3D>;
+    fetchImpl?: typeof fetch;
+  } = {},
+): Promise<{ scene: Object3D; bytes: number }> {
+  const { signal, onProgress, fetchImpl } = opts;
+  const buf = await fetchWithProgress(url, { signal, onProgress, fetchImpl });
+  if (signal?.aborted) throw abortError(signal);
+  const scene = await (opts.parse ?? defaultParse)(buf);
+  return { scene, bytes: buf.byteLength };
+}
+
+/** Dispose geometry, every material and every texture held by a material. */
+export function disposeObject(root: Object3D): void {
+  const done = new Set<{ dispose(): void }>();
+  const once = (res: { dispose(): void }) => {
+    if (done.has(res)) return;
+    done.add(res);
+    res.dispose();
+  };
+  root.traverse((node) => {
+    const mesh = node as Partial<Mesh>;
+    if (mesh.geometry) once(mesh.geometry);
+    if (mesh.material) {
+      const mats: Material[] = Array.isArray(mesh.material)
+        ? mesh.material
+        : [mesh.material];
+      for (const mat of mats) {
+        for (const value of Object.values(mat)) {
+          if ((value as Texture | null)?.isTexture) once(value as Texture);
+        }
+        once(mat);
+      }
+    }
+  });
+}
+
+export class ModelRegistry {
+  private models = new Map<string, Object3D>();
+
+  get(slug: string): Object3D | undefined {
+    return this.models.get(slug);
+  }
+
+  set(slug: string, scene: Object3D): void {
+    const prev = this.models.get(slug);
+    if (prev && prev !== scene) disposeObject(prev);
+    this.models.set(slug, scene);
+  }
+
+  release(slug: string): void {
+    const scene = this.models.get(slug);
+    if (!scene) return;
+    this.models.delete(slug);
+    disposeObject(scene);
+  }
+
+  releaseAll(): void {
+    for (const slug of [...this.models.keys()]) this.release(slug);
+  }
+}

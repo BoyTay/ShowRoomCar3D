@@ -110,6 +110,14 @@ test.describe("xe đang ẩn", () => {
     ).toBeAttached();
   });
 
+  test("HTML thô của khách không chứa dữ liệu xe ẩn", async ({ request }) => {
+    const html = await (await request.get(`/cars/${slug}`)).text();
+    expect(html).not.toContain("Ferrari Roma");
+    expect(html).not.toContain("Bản nháp, chưa công khai");
+    expect(html).not.toMatch(/<img[^>]*fetchpriority="high"/i);
+    expect(html).toMatch(/<meta name="robots" content="noindex/);
+  });
+
   test("nhân viên xem được bản nháp", async ({ page }) => {
     await signIn(page, STAFF);
     await page.goto(`/cars/${slug}`);

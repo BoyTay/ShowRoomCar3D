@@ -49,7 +49,10 @@ test.afterAll(async () => {
   await admin.from("car_models").delete().eq("id", modelId);
 });
 
-test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({ page }) => {
+test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
+  page,
+  request,
+}) => {
   await signIn(page, STAFF);
 
   await page.goto("/admin/cars/new");
@@ -63,6 +66,7 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({ page }) =>
   await page.getByRole("button", { name: "Thêm", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/cars\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { name: SLUG })).toBeVisible();
+  const adminUrl = page.url();
 
   // Cover image: re-encoded to WebP in the browser, then uploaded straight to Storage.
   const cover = page.locator("form").filter({
@@ -116,6 +120,18 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({ page }) =>
   await expect(page).toHaveURL(new RegExp(`/cars/${SLUG}$`));
   await expect(page.getByText(/Mô hình 3D/)).toBeVisible();
   await expect(page.getByText(/CC-BY-4\.0/)).toBeVisible();
+
+  // Guests (the `request` context has no session) get the cached public page.
+  const shown = await (await request.get(`/cars/${SLUG}`)).text();
+  expect(shown).toContain(MODEL_NAME);
+
+  // Hiding the car must reach guests at once, not when the cache entry expires.
+  await page.goto(adminUrl);
+  await page.getByRole("button", { name: "Ẩn xe" }).click();
+  await expect(page.getByRole("button", { name: "Hiện xe" })).toBeVisible();
+  const hidden = await (await request.get(`/cars/${SLUG}`)).text();
+  expect(hidden).not.toContain(MODEL_NAME);
+  expect(hidden).toMatch(/<meta name="robots" content="noindex/);
 });
 
 test("trang quản lý xe: ?page quá lớn hiện trang trống kèm liên kết về trang 1", async ({

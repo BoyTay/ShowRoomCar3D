@@ -34,6 +34,7 @@ const mocks = vi.hoisted(() => ({
   downloads: [] as string[],
   removes: [] as { bucket: string; paths: string[] }[],
   signedFor: [] as { bucket: string; path: string }[],
+  tags: [] as string[],
   audits: [] as {
     action: string;
     entity: string;
@@ -43,7 +44,12 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("next/cache", () => ({ refresh: vi.fn() }));
+vi.mock("next/cache", () => ({
+  refresh: vi.fn(),
+  updateTag: vi.fn((tag: string) => {
+    mocks.tags.push(tag);
+  }),
+}));
 vi.mock("@/lib/auth/require-staff", () => {
   class ForbiddenError extends Error {}
   return {
@@ -278,6 +284,7 @@ beforeEach(() => {
   mocks.removes.length = 0;
   mocks.signedFor.length = 0;
   mocks.audits.length = 0;
+  mocks.tags.length = 0;
   world();
 });
 
@@ -668,6 +675,7 @@ describe("attachUpload: success paths", () => {
       action: "media.attach",
       entity: "car_media",
     });
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
   });
 
   it("keeps only http(s) source URLs", async () => {
@@ -877,6 +885,7 @@ describe("attachUpload: success paths", () => {
       action: "model.attach",
       entity: "cars",
     });
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
   });
 
   it("rejects a GLB without the body_paint material", async () => {
@@ -960,6 +969,8 @@ describe("attachUpload: success paths", () => {
       path: path("image"),
     });
     expect(res).toEqual({ ok: false, error: "failed" });
+    // The change was saved, so the public page must still be refreshed.
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
   });
 });
 
@@ -1008,6 +1019,7 @@ describe("removeMedia", () => {
       entity: "car_media",
       entityId: MEDIA_ID,
     });
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
   });
 
   describe("a cover", () => {
@@ -1132,6 +1144,7 @@ describe("updateMediaMeta", () => {
         fields: ["alt", "credit", "license", "source_url"],
       },
     });
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
   });
 
   it("leaves fields that were not sent alone", async () => {
@@ -1202,6 +1215,7 @@ describe("moveMedia", () => {
       [[["id", MEDIA_ID]], { sort_order: 1 }],
     ]);
     expect(mocks.audits[0]).toMatchObject({ action: "media.move" });
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
   });
 
   it("does nothing at the edge of the list", async () => {

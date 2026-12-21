@@ -1,24 +1,31 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { useParams } from "next/navigation";
+import { hasLocale, useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+
+/** The address bar's path without its locale prefix (/en/login → /login). */
+function pathWithoutLocale(): string {
+  const [, first, ...rest] = location.pathname.split("/");
+  if (hasLocale(routing.locales, first)) return `/${rest.join("/")}`;
+  return location.pathname;
+}
 
 /** Switches language while keeping the current path (e.g. /login ↔ /en/login). */
 export function LocaleSwitcher() {
   const t = useTranslations("LocaleSwitcher");
   const locale = useLocale();
   const router = useRouter();
-  const pathname = usePathname();
-  const params = useParams();
   const [isPending, startTransition] = useTransition();
 
   function onChange(next: Locale) {
+    // Read from the address bar, not usePathname(): the 3D lobby shows an
+    // open car's page there while the router's URL stays the hall's, and the
+    // switch should land on that car's page (spec Phase 3, decision 12).
+    const pathname = pathWithoutLocale();
     startTransition(() => {
-      // @ts-expect-error -- pathname and params always match the current route
-      router.replace({ pathname, params }, { locale: next });
+      router.replace(pathname, { locale: next });
     });
   }
 

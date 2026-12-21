@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Suspense, useEffect, useRef } from "react";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { getPathname, Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { statusBadge } from "@/lib/catalog/status";
 import { carTitle } from "@/lib/lobby/label";
@@ -66,7 +66,6 @@ function CarPanelBody({ car }: { car: LobbyCar }) {
   const currency = useLobby((s) => s.currency);
   const rates = useLobby((s) => s.rates);
   const favorited = useLobby((s) => s.favoriteIds.includes(car.id));
-  const setFavorite = useLobby((s) => s.setFavorite);
   const failed = useLobby((s) => s.load[car.slug]?.status === "error");
   const actions = useHallActions();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -130,7 +129,7 @@ function CarPanelBody({ car }: { car: LobbyCar }) {
             carId={car.id}
             favorited={favorited}
             name={name}
-            onToggled={(on) => setFavorite(car.id, on)}
+            next={getPathname({ href: `/cars/${car.slug}`, locale })}
           />
         </Suspense>
       </div>

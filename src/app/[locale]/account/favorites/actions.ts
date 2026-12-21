@@ -30,8 +30,7 @@ function failed(error: unknown): ToggleFavoriteResult {
  * Signed-out visitors go to /login?next=<page they were on>; `next` comes from a
  * hidden field, so it is validated with safeNextPath. An unknown or unpublished
  * car cannot be added: { ok: false, error: "not_found" }. Database errors
- * return { ok: false, error: "failed" }. The page is refreshed afterwards
- * unless the form sends refresh=0.
+ * return { ok: false, error: "failed" }.
  */
 export async function toggleFavorite(
   _prev: ToggleFavoriteResult,
@@ -85,9 +84,6 @@ export async function toggleFavorite(
     if (error && error.code !== "23505") return failed(error);
   }
 
-  // The 3D lobby opts out (refresh=0): its URL is the car's page, pushed with
-  // the History API, so a refresh would render that page over the hall. It
-  // updates its own state from the result instead.
-  if (field(formData, "refresh") !== "0") refresh();
+  refresh();
   return { ok: true };
 }

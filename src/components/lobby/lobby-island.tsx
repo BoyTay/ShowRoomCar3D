@@ -117,15 +117,22 @@ function LobbyIslandMounted({
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the store needs browser-only facts, so it can only be made after mount.
     setStore(next);
-    // Server props of this page do not change while it is open.
+    // The cars do not change while the page is open; pricing and favourites
+    // are synced by the effects below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Changing the header currency refreshes the page's props; the store (and
+  // Changing the header currency refreshes the page's props (the router's URL
+  // stays the hall's even with a car open, see hall-url.ts); the store (and
   // with it the Canvas) stays, only the prices follow.
   useEffect(() => {
     store?.getState().setPricing(currency, rates);
   }, [store, currency, rates]);
+
+  // A heart toggled anywhere on the page (panel or grid) refreshes these too.
+  useEffect(() => {
+    store?.getState().setFavoriteIds(favoriteIds);
+  }, [store, favoriteIds]);
 
   if (!store) return null;
   return (

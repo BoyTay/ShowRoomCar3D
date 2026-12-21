@@ -489,6 +489,36 @@ test("Esc đóng bảng, đổi ngôn ngữ khi bảng đóng và khi bảng m�
   ).toBeVisible();
 });
 
+test("đổi tiền tệ khi bảng đang mở giữ nguyên sảnh", async ({ page }) => {
+  await openHall(page);
+  const canvas = page.getByTestId("lobby-canvas");
+  const canvasId = await canvas.getAttribute("data-canvas-id");
+  await tabToCar(page, SOLVANE);
+  await page.keyboard.press("Enter");
+  const open = panel(page, SOLVANE_NAME);
+  await expect(open).toBeVisible();
+  await expect(open).not.toContainText("tham khảo");
+
+  await page.getByLabel("Tiền tệ hiển thị").selectOption("USD");
+  await expect(open).toContainText(/≈ .*US\$.*\(tham khảo\)/);
+  await expect(page).toHaveURL(/\/cars\/solvane-aria-gt-2025$/);
+  await expect(open).toBeVisible();
+  expect(await canvas.getAttribute("data-canvas-id")).toBe(canvasId);
+  // The grid under the hero follows too.
+  await expect(
+    page
+      .getByRole("region", { name: "Xe trong sảnh" })
+      .getByText(/≈ .*US\$/)
+      .first(),
+  ).toBeVisible();
+
+  // Back still closes the panel on the hall.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(panel(page)).toHaveCount(0);
+  expect(await canvas.getAttribute("data-canvas-id")).toBe(canvasId);
+});
+
 test("khách bấm Yêu thích trong bảng → đăng nhập", async ({ page }) => {
   await openHall(page);
   await tabToCar(page, SOLVANE);
@@ -547,6 +577,17 @@ test("đã đăng nhập: Yêu thích trong bảng giữ nguyên canvas", async 
   // Clean up: take the favourite off again.
   await remove.click();
   await expect(add).toHaveAttribute("aria-pressed", "false");
+  expect(await canvas.getAttribute("data-canvas-id")).toBe(canvasId);
+
+  // A heart in the 2D grid under the hero, with the panel still open, keeps
+  // the hall too, and the panel's heart follows it.
+  await page
+    .getByRole("region", { name: "Xe trong sảnh" })
+    .getByRole("button", { name: "Thêm Solvane Aria GT vào yêu thích" })
+    .click();
+  await expect(remove).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/\/cars\/solvane-aria-gt-2025$/);
+  await expect(open).toBeVisible();
   expect(await canvas.getAttribute("data-canvas-id")).toBe(canvasId);
   await clearGuestFavourites();
 });

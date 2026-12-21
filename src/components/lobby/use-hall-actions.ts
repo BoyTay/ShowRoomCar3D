@@ -6,8 +6,13 @@ import type { StoreApi } from "zustand/vanilla";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { carViewPose, lobbyOverviewPose } from "@/lib/lobby/camera";
-import { carHistoryState, readLobbyState } from "@/lib/lobby/history";
+import { readLobbyState } from "@/lib/lobby/history";
 import { stepFocus } from "@/lib/lobby/nav";
+import {
+  anchorRouterToHall,
+  useHallUrlGuard,
+  writeHallEntry,
+} from "./hall-url";
 import { carButtonId } from "./ids";
 import { useLobbyStore, type LobbyState } from "./lobby-store";
 import { usePrefersReducedMotion } from "./use-reduced-motion";
@@ -18,6 +23,11 @@ const DOLLY_STEP = 1.5;
 /** The car's page, e.g. /cars/<slug> (vi, no prefix) or /en/cars/<slug>. */
 function carPath(slug: string, locale: Locale): string {
   return getPathname({ href: `/cars/${slug}`, locale });
+}
+
+/** The hall's own path: / (vi) or /en. */
+function hallPath(locale: Locale): string {
+  return getPathname({ href: "/", locale });
 }
 
 /** Opens `slug`: focus, selection and the camera flight. False for an unknown car. */
@@ -55,7 +65,8 @@ function showHall(store: StoreApi<LobbyState>, smooth: boolean) {
  *
  * Opening a car pushes its page's URL with the History API (the canvas stays;
  * a reload or shared link gets the real detail page); switching car while one
- * is open replaces that entry, so Back always returns to the hall.
+ * is open replaces that entry, so Back always returns to the hall. The
+ * router's own URL stays the hall's (see hall-url.ts).
  */
 export function useHallActions() {
   const store = useLobbyStore();
@@ -66,10 +77,7 @@ export function useHallActions() {
   function openCar(slug: string) {
     const wasOpen = store.getState().selectedSlug !== null;
     if (!showCar(store, slug, smooth)) return;
-    const state = carHistoryState(slug);
-    const url = carPath(slug, locale);
-    if (wasOpen) history.replaceState(state, "", url);
-    else history.pushState(state, "", url);
+    writeHallEntry(wasOpen ? "replace" : "push", slug, carPath(slug, locale));
   }
 
   return {
@@ -105,12 +113,9 @@ export function useHallActions() {
         history.back();
         return;
       }
-      history.replaceState(
-        carHistoryState(null),
-        "",
-        getPathname({ href: "/", locale }),
-      );
+      // Closed first, so the URL guard lets the hall's path through.
       showHall(store, smooth);
+      writeHallEntry("replace", null, hallPath(locale));
     },
     dolly(dir: 1 | -1) {
       store.getState().dolly(dir * DOLLY_STEP, smooth);
@@ -120,19 +125,28 @@ export function useHallActions() {
 
 /**
  * Keeps the hall in step with Back/Forward: an entry of the lobby with a car
- * opens it, any other entry closes the open car.
+ * opens it, any other entry closes the open car. Also installs the URL guard
+ * that keeps router refreshes on the hall while a car is open.
  */
 export function useLobbyHistorySync() {
   const store = useLobbyStore();
+  const locale = useLocale() as Locale;
   const reduced = usePrefersReducedMotion();
+  const hall = hallPath(locale);
+
+  useHallUrlGuard(store, hall, (slug) => carPath(slug, locale));
 
   useEffect(() => {
     function onPopState(e: PopStateEvent) {
       const slug = readLobbyState(e.state)?.slug;
-      if (slug && showCar(store, slug, !reduced)) return;
+      if (slug && showCar(store, slug, !reduced)) {
+        // The router followed the entry's URL (the car's): send it back.
+        anchorRouterToHall(slug, hall);
+        return;
+      }
       if (store.getState().selectedSlug !== null) showHall(store, !reduced);
     }
     addEventListener("popstate", onPopState);
     return () => removeEventListener("popstate", onPopState);
-  }, [store, reduced]);
+  }, [store, reduced, hall]);
 }

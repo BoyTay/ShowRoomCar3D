@@ -4,7 +4,11 @@ import { CameraControls } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { Box3, MathUtils, Vector3 } from "three";
-import { lobbyBounds, lobbyOverviewPose } from "@/lib/lobby/camera";
+import {
+  carViewPose,
+  lobbyBounds,
+  lobbyOverviewPose,
+} from "@/lib/lobby/camera";
 import type { Pose } from "@/lib/lobby/types";
 import { useLobby, useLobbyStore, type CameraRig } from "./lobby-store";
 
@@ -26,7 +30,8 @@ function poseDistance(pose: Pose): number {
 /**
  * The lobby's camera rig: drei CameraControls (the default controls, whose
  * `rest` event drives the car loader) limited to the hall, starting at the
- * overview. Registers flyTo/dolly in the store for the DOM controls.
+ * overview (or at the open car). Registers flyTo/dolly in the store for the
+ * DOM controls.
  */
 export function LobbyCamera() {
   const store = useLobbyStore();
@@ -51,9 +56,14 @@ export function LobbyCamera() {
     const controls = ref.current;
     if (!controls) return;
     controls.setBoundary(boundary);
-    void controls.setLookAt(...overview.position, ...overview.target, false);
+    // A car already open (restored from history on the way back from its
+    // detail page) starts the camera at that car instead of the overview.
+    const { selectedSlug } = store.getState();
+    const open = cars.find((c) => c.slug === selectedSlug);
+    const pose = open ? carViewPose(open.slot) : overview;
+    void controls.setLookAt(...pose.position, ...pose.target, false);
     invalidate();
-  }, [boundary, overview, invalidate]);
+  }, [boundary, overview, invalidate, store, cars]);
 
   useEffect(() => {
     const controls = ref.current;

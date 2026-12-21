@@ -21,7 +21,9 @@
     "search": "Tìm xe",
     "keys": "Dùng ← → để chuyển xe, Enter để mở, Esc để quay lại, kéo chuột để xoay.",
     "list": "Danh sách xe trong sảnh",
-    "modelError": "Không tải được mô hình"
+    "modelError": "Không tải được mô hình",
+    "details": "Xem chi tiết",
+    "back": "Về sảnh"
   },
   "LocaleSwitcher": {
     "label": "Ngôn ngữ",

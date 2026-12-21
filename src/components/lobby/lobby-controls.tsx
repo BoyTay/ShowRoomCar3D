@@ -10,58 +10,11 @@ import {
 } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { carViewPose, lobbyOverviewPose } from "@/lib/lobby/camera";
-import { isTypingTarget, readSwipe, stepFocus } from "@/lib/lobby/nav";
+import { isTypingTarget, readSwipe } from "@/lib/lobby/nav";
 import type { Mode } from "@/lib/lobby/types";
 import { LOBBY_KEYS_ID } from "./ids";
-import { useLobby, useLobbyStore } from "./lobby-store";
-import { usePrefersReducedMotion } from "./use-reduced-motion";
-
-/** Metres one press of + or − moves the camera. */
-const DOLLY_STEP = 1.5;
-
-/**
- * What the hall's keys, buttons and swipes do. Every move goes through the
- * store (focus/select) and its camera rig (flyTo/dolly), which the Canvas
- * registers once it has loaded; before that only the focus changes.
- */
-function useHallActions() {
-  const store = useLobbyStore();
-  const reduced = usePrefersReducedMotion();
-  const smooth = !reduced;
-
-  return {
-    step(dir: 1 | -1) {
-      const s = store.getState();
-      const index = stepFocus(
-        s.cars.map((c) => c.slot),
-        s.focusedIndex,
-        dir,
-      );
-      const car = s.cars[index];
-      if (!car) return;
-      s.focus(index);
-      // An open car follows the visitor to the next one.
-      if (s.selectedSlug !== null) s.select(car.slug);
-      s.flyTo(carViewPose(car.slot), smooth);
-    },
-    open() {
-      const s = store.getState();
-      const car = s.cars[s.focusedIndex];
-      if (!car) return;
-      s.select(car.slug);
-      s.flyTo(carViewPose(car.slot), smooth);
-    },
-    overview() {
-      const s = store.getState();
-      s.select(null);
-      s.flyTo(lobbyOverviewPose(s.cars.map((c) => c.slot)), smooth);
-    },
-    dolly(dir: 1 | -1) {
-      store.getState().dolly(dir * DOLLY_STEP, smooth);
-    },
-  };
-}
+import { useLobby } from "./lobby-store";
+import { useHallActions } from "./use-hall-actions";
 
 type Gesture = {
   id: number;
@@ -74,10 +27,10 @@ type Gesture = {
 /**
  * The lobby's wrapper around the canvas and its controls. In 3D it is the
  * keyboard-focusable "3D showroom hall" group: ← → switch cars, Enter opens
- * the focused one, Esc goes back to the overview, + − dolly, and a quick
- * horizontal one-finger swipe switches cars on touch screens. In 2D it adds
- * no box of its own (display: contents), so the controls keep their place
- * and focus when the mode changes.
+ * the focused one, Esc closes it (or flies back to the overview), + − dolly,
+ * and a quick horizontal one-finger swipe switches cars on touch screens.
+ * In 2D it adds no box of its own (display: contents), so the controls keep
+ * their place and focus when the mode changes.
  */
 export function LobbyHall({
   active,
@@ -106,7 +59,7 @@ export function LobbyHall({
         actions.step(-1);
         break;
       case "Escape":
-        actions.overview();
+        actions.close();
         break;
       case "+":
       case "=":
@@ -132,7 +85,10 @@ export function LobbyHall({
     // whose pointerup never arrived, or it would block every later swipe.
     if (e.isPrimary) touches.current.clear();
     touches.current.add(e.pointerId);
-    const onControl = (e.target as Element).closest?.("a, button");
+    // Controls and the info panel are not swipe surfaces.
+    const onControl = (e.target as Element).closest?.(
+      "a, button, [role=dialog]",
+    );
     if (touches.current.size === 1 && !onControl) {
       gesture.current = {
         id: e.pointerId,

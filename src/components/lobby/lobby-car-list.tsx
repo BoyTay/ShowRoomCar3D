@@ -7,19 +7,23 @@ import { statusBadge } from "@/lib/catalog/status";
 import { carListName } from "@/lib/lobby/label";
 import { orderByX } from "@/lib/lobby/nav";
 import { lobbyPrice } from "@/lib/lobby/price";
+import { carButtonId } from "./ids";
 import { useLobby, useLobbyStore } from "./lobby-store";
+import { useHallActions } from "./use-hall-actions";
 
 /**
  * The hall's cars as DOM buttons, left to right: what screen readers and the
  * keyboard use, since the canvas is aria-hidden. Visually hidden until one of
  * its buttons has focus (like a skip link). Focusing a car shows its label
- * without moving the camera; Enter or a click opens it.
+ * without moving the camera; Enter or a click opens it (panel and URL), and
+ * closing the panel brings focus back to its button.
  */
 export function LobbyCarList() {
   const t = useTranslations("Lobby");
   const tStatus = useTranslations("Cars.status");
   const locale = useLocale() as Locale;
   const store = useLobbyStore();
+  const actions = useHallActions();
   const cars = useLobby((s) => s.cars);
   const load = useLobby((s) => s.load);
   const order = useMemo(() => orderByX(cars.map((c) => c.slot)), [cars]);
@@ -42,6 +46,7 @@ export function LobbyCarList() {
             <li key={car.slug}>
               <button
                 type="button"
+                id={carButtonId(car.slug)}
                 data-testid={`lobby-car-${car.slug}`}
                 data-load={load[car.slug]?.status ?? "idle"}
                 data-slot-x={car.slot.x}
@@ -57,7 +62,7 @@ export function LobbyCarList() {
                 }}
                 // Enter presses the button; the hall's own Enter only handles
                 // key presses on the hall itself, so it is not opened twice.
-                onClick={() => store.getState().select(car.slug)}
+                onClick={() => actions.openCar(car.slug)}
               >
                 {name}
               </button>

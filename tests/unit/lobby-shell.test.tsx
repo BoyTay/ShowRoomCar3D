@@ -1,10 +1,16 @@
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi as vitest } from "vitest";
 import { LobbyShell } from "@/components/lobby/lobby-shell";
 import { LobbyIsland } from "@/components/lobby/lobby-island";
 import vi from "../../messages/vi.json";
+
+// The island's info panel holds the favourite button, whose Server Action
+// imports server-only modules; this file only renders the island markup.
+vitest.mock("@/app/[locale]/account/favorites/actions", () => ({
+  toggleFavorite: vitest.fn(),
+}));
 
 function render(node: ReactNode) {
   return renderToStaticMarkup(

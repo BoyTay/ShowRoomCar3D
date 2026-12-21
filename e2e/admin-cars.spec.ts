@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { adminClient, randomToken, signIn, STAFF } from "./helpers/supabase";
 
 const FIXTURES = path.join(__dirname, "..", "tests", "fixtures");
@@ -49,9 +49,27 @@ test.afterAll(async () => {
   await admin.from("car_models").delete().eq("id", modelId);
 });
 
+/** Opens the hall, Tabs from it to the list button of `slug` and presses Enter. */
+async function openHallAndPick(page: Page, slug: string) {
+  await page.goto("/");
+  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
+    timeout: 15_000,
+  });
+  const button = page.getByTestId(`lobby-car-${slug}`);
+  await page.getByRole("group", { name: "Sảnh trưng bày 3D" }).focus();
+  for (let i = 0; i < 50; i++) {
+    await page.keyboard.press("Tab");
+    if (await button.evaluate((el) => el === document.activeElement)) break;
+  }
+  await expect(button).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`/cars/${slug}$`));
+}
+
 test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   page,
   request,
+  browser,
 }) => {
   await signIn(page, STAFF);
 
@@ -132,6 +150,43 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   const marker = page.getByTestId(`lobby-car-${SLUG}`);
   await expect(marker).toHaveAttribute("data-slot-x", "20");
   await expect(marker).toHaveAttribute("data-load", "idle");
+
+  // A guest picks the new car from the keyboard list: it loads on demand.
+  const guest = await browser.newContext();
+  try {
+    const guestPage = await guest.newPage();
+    await openHallAndPick(guestPage, SLUG);
+    await expect(guestPage.getByTestId(`lobby-car-${SLUG}`)).toHaveAttribute(
+      "data-load",
+      "ready",
+      { timeout: 20_000 },
+    );
+    await expect(guestPage.getByRole("dialog")).toBeVisible();
+  } finally {
+    await guest.close();
+  }
+
+  // A GLB that fails (404) leaves the car on its billboard: the panel still
+  // opens, the error shows, and the hall stays ready.
+  const broken = await browser.newContext();
+  try {
+    const brokenPage = await broken.newPage();
+    await brokenPage.route("**/*.glb", (r) => r.fulfill({ status: 404 }));
+    await openHallAndPick(brokenPage, SLUG);
+    await expect(brokenPage.getByTestId(`lobby-car-${SLUG}`)).toHaveAttribute(
+      "data-load",
+      "error",
+      { timeout: 20_000 },
+    );
+    const dialog = brokenPage.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText("Không tải được mô hình")).toBeVisible();
+    await expect(brokenPage.locator('[data-lobby-ready="true"]')).toHaveCount(
+      1,
+    );
+  } finally {
+    await broken.close();
+  }
 
   await page.goto(`/cars?q=${MODEL_NAME}`);
   await expect(page.getByRole("article")).toHaveCount(1);

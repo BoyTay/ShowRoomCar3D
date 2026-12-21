@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import type { StoreApi } from "zustand/vanilla";
 import { Button } from "@/components/ui/button";
+import { readLobbyState } from "@/lib/lobby/history";
 import { pickInitialMode, type ModeInput } from "@/lib/lobby/mode";
 import type { LobbyCar, Mode } from "@/lib/lobby/types";
 import type { Currency, ForeignCurrency } from "@/lib/money";
@@ -16,8 +17,10 @@ import {
   useLobby,
   type LobbyState,
 } from "./lobby-store";
+import { CarPanel } from "./car-panel";
 import { LOBBY_GRID_ID } from "./ids";
 import { LobbyControls, LobbyHall } from "./lobby-controls";
+import { useLobbyHistorySync } from "./use-hall-actions";
 
 // The only door to three/R3F on `/`: loaded in the browser, after idle, in 3D mode.
 const LobbyCanvas = dynamic(() => import("./lobby-canvas"), { ssr: false });
@@ -104,6 +107,14 @@ function LobbyIslandMounted({
       rates,
       favoriteIds,
     });
+    // Back from a car's detail page lands on the lobby's entry for that car:
+    // the hall mounts again, so open the car the entry names.
+    const slug = readLobbyState(history.state)?.slug;
+    const index = cars.findIndex((c) => c.slug === slug);
+    if (slug && index !== -1) {
+      next.getState().focus(index);
+      next.getState().select(slug);
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the store needs browser-only facts, so it can only be made after mount.
     setStore(next);
     // Server props of this page do not change while it is open.
@@ -130,6 +141,7 @@ function LobbyStage() {
   const reason = useLobby((s) => s.modeReason);
   const setMode = useLobby((s) => s.setMode);
   const [idle, setIdle] = useState(false);
+  useLobbyHistorySync();
 
   // Ask for the 3D bundle only once the page has painted and gone quiet.
   useEffect(() => {
@@ -142,6 +154,7 @@ function LobbyStage() {
       <LobbyHall active={mode === "3d"}>
         {mode === "3d" && idle ? <LobbyCanvas /> : null}
         <LobbyControls />
+        <CarPanel />
       </LobbyHall>
 
       {mode === "2d" ? (

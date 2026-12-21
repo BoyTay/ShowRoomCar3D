@@ -59,6 +59,8 @@ export type LobbyState = {
     currency: Currency,
     rates: Partial<Record<ForeignCurrency, number>>,
   ): void;
+  /** The panel's heart toggled a favourite (the lobby is not refreshed). */
+  setFavorite(carId: string, on: boolean): void;
   /** Forwards to the camera rig; does nothing before the Canvas has one. */
   flyTo(pose: Pose, smooth: boolean): void;
   dolly(distance: number, smooth: boolean): void;
@@ -122,6 +124,14 @@ export function createLobbyStore(
     setCamera: (camera) => set({ camera }),
     setCameraMoving: (cameraMoving) => set({ cameraMoving }),
     setPricing: (currency, rates) => set({ currency, rates }),
+    setFavorite: (carId, on) =>
+      set((s) => ({
+        favoriteIds: on
+          ? s.favoriteIds.includes(carId)
+            ? s.favoriteIds
+            : [...s.favoriteIds, carId]
+          : s.favoriteIds.filter((id) => id !== carId),
+      })),
     flyTo: (pose, smooth) => get().camera?.flyTo(pose, smooth),
     dolly: (distance, smooth) => get().camera?.dolly(distance, smooth),
   }));

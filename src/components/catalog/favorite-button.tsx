@@ -20,11 +20,17 @@ export function FavoriteButton({
   carId,
   favorited,
   name,
+  onToggled,
 }: {
   carId: string;
   favorited: boolean;
   /** Car name, so each heart in a grid has a distinct accessible name. */
   name: string;
+  /**
+   * For a page that must not be refreshed (the 3D lobby, whose URL is the
+   * car's page): the action skips its refresh and this gets the new state.
+   */
+  onToggled?: (favorited: boolean) => void;
 }) {
   const t = useTranslations("Favorites");
   const pathname = usePathname();
@@ -32,13 +38,23 @@ export function FavoriteButton({
   const [state, formAction, pending] = useActionState<
     ToggleFavoriteResult,
     FormData
-  >(toggleFavorite, { ok: true });
+  >(
+    onToggled
+      ? async (prev, formData) => {
+          const result = await toggleFavorite(prev, formData);
+          if (result.ok) onToggled(formData.get("intent") === "add");
+          return result;
+        }
+      : toggleFavorite,
+    { ok: true },
+  );
 
   return (
     <form action={formAction} className="flex items-center gap-2">
       <input type="hidden" name="carId" value={carId} />
       {/* The state this button asks for, so a stale page cannot flip it back. */}
       <input type="hidden" name="intent" value={favorited ? "remove" : "add"} />
+      {onToggled ? <input type="hidden" name="refresh" value="0" /> : null}
       {/* Where to come back to after signing in; the action validates it. */}
       <input
         type="hidden"

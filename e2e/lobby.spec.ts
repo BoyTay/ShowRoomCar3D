@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { adminClient } from "./helpers/supabase";
+import { adminClient, GUEST_A, signIn } from "./helpers/supabase";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -347,4 +347,206 @@ test("nhãn xe khi focus, đổi tiền tệ và rê chuột", async ({ page }) 
   await expect
     .poll(() => page.evaluate(() => document.body.style.cursor))
     .not.toBe("pointer");
+});
+
+// Kịch bản 1: picking a car opens its panel and moves the URL to its page.
+const SOLVANE = "solvane-aria-gt-2025";
+const SOLVANE_NAME = "Solvane Aria GT 2025";
+
+const panel = (page: Page, name?: string) =>
+  name ? page.getByRole("dialog", { name }) : page.getByRole("dialog");
+
+/** Tabs from the hall until the list button of `slug` has focus. */
+async function tabToCar(page: Page, slug: string, hallName?: string) {
+  const target = listButton(page, slug);
+  await (
+    hallName ? page.getByRole("group", { name: hallName }) : hall(page)
+  ).focus();
+  for (let i = 0; i < 50; i++) {
+    await page.keyboard.press("Tab");
+    if (await target.evaluate((el) => el === document.activeElement)) return;
+  }
+  throw new Error(`Tab never reached the list button of ${slug}`);
+}
+
+async function openHall(page: Page, path = "/") {
+  await page.goto(path);
+  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
+    timeout: 15_000,
+  });
+}
+
+/** "Brand Model Year" of a car, read from its list button. */
+async function carHeading(page: Page, slug: string): Promise<string> {
+  const name = await listButton(page, slug).evaluate(
+    (el) => el.textContent ?? "",
+  );
+  const { brandModel, year } = parseCarName(name);
+  return `${brandModel} ${year}`;
+}
+
+test("chọn xe: bảng thông tin, URL và lịch sử", async ({ page }) => {
+  await openHall(page);
+  const order = await slugsByX(page);
+  const next = order[(order.indexOf(SOLVANE) + 1) % order.length]!;
+  const nextName = await carHeading(page, next);
+  const canvas = page.getByTestId("lobby-canvas");
+  const canvasId = await canvas.getAttribute("data-canvas-id");
+
+  await tabToCar(page, SOLVANE);
+  const before = await page.evaluate(() => history.length);
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/cars\/solvane-aria-gt-2025$/);
+  const open = panel(page, SOLVANE_NAME);
+  await expect(open).toBeVisible();
+  await expect(open).toContainText(/16\.500\.000\.000\s₫/);
+  await expect(open).toContainText("680 hp");
+  await expect(open).toContainText("2,9 giây");
+  await expect(open).toContainText("325 km/h");
+  await expect(
+    open.getByRole("link", { name: "Xem chi tiết" }),
+  ).toHaveAttribute("href", `/cars/${SOLVANE}`);
+  await expect(open.getByRole("heading", { name: SOLVANE_NAME })).toBeFocused();
+  expect(await page.evaluate(() => history.length)).toBe(before + 1);
+  await expectNoViolations(page);
+
+  // → moves the open panel to the next car and replaces the history entry.
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(new RegExp(`/cars/${next}$`));
+  await expect(panel(page, nextName)).toBeVisible();
+  expect(await page.evaluate(() => history.length)).toBe(before + 1);
+
+  // Back closes the panel and gives focus to the car that was open.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(panel(page)).toHaveCount(0);
+  await expect(listButton(page, next)).toBeFocused();
+
+  // Forward opens it again.
+  await page.goForward();
+  await expect(page).toHaveURL(new RegExp(`/cars/${next}$`));
+  await expect(panel(page, nextName)).toBeVisible();
+
+  // "‹ Về sảnh" goes back to the hall the same way.
+  await panel(page, nextName).getByRole("button", { name: "Về sảnh" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(panel(page)).toHaveCount(0);
+  await expect(listButton(page, next)).toBeFocused();
+
+  // The hall never remounted its canvas.
+  expect(await canvas.getAttribute("data-canvas-id")).toBe(canvasId);
+
+  // A reload on the car's URL is its real detail page.
+  await tabToCar(page, SOLVANE);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/cars\/solvane-aria-gt-2025$/);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Thông số" }),
+  ).toBeVisible();
+  await expect(page.getByTestId("lobby-canvas")).toHaveCount(0);
+});
+
+test("Esc đóng bảng, đổi ngôn ngữ khi bảng đóng và khi bảng mở", async ({
+  page,
+}) => {
+  await openHall(page);
+  await tabToCar(page, SOLVANE);
+  await page.keyboard.press("Enter");
+  await expect(panel(page, SOLVANE_NAME)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(panel(page)).toHaveCount(0);
+  await expect(listButton(page, SOLVANE)).toBeFocused();
+
+  // Panel closed: the hall itself in English.
+  await page.getByLabel("Ngôn ngữ").selectOption("en");
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
+    timeout: 15_000,
+  });
+  await expect(
+    page.getByRole("button", { name: "Previous car" }),
+  ).toBeVisible();
+  await tabToCar(page, SOLVANE, "3D showroom hall");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/en\/cars\/solvane-aria-gt-2025$/);
+  const open = panel(page, SOLVANE_NAME);
+  await expect(
+    open.getByRole("link", { name: "View details" }),
+  ).toHaveAttribute("href", `/en/cars/${SOLVANE}`);
+  await expect(
+    open.getByRole("button", { name: "Back to the hall" }),
+  ).toBeVisible();
+
+  // Panel open: the URL is the car's page, so the switch lands on its detail page.
+  await page.getByLabel("Language").selectOption("vi");
+  await expect(page).toHaveURL(/\/cars\/solvane-aria-gt-2025$/);
+  await expect(page).not.toHaveURL(/\/en\//);
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Thông số" }),
+  ).toBeVisible();
+});
+
+test("khách bấm Yêu thích trong bảng → đăng nhập", async ({ page }) => {
+  await openHall(page);
+  await tabToCar(page, SOLVANE);
+  await page.keyboard.press("Enter");
+  const open = panel(page, SOLVANE_NAME);
+  await expect(open).toBeVisible();
+  await open
+    .getByRole("button", { name: `Thêm ${SOLVANE_NAME} vào yêu thích` })
+    .click();
+  await expect(page).toHaveURL(
+    new RegExp(`/login\\?next=%2Fcars%2F${SOLVANE}$`),
+  );
+});
+
+/** Removes every favourite of GUEST_A (a failed run may leave one behind). */
+async function clearGuestFavourites() {
+  const admin = adminClient();
+  const { data: user, error: userError } = await admin
+    .from("profiles")
+    .select("id")
+    .eq("email", GUEST_A)
+    .single();
+  expect(userError).toBeNull();
+  const { error } = await admin
+    .from("favorites")
+    .delete()
+    .eq("user_id", user!.id);
+  expect(error).toBeNull();
+}
+
+test("đã đăng nhập: Yêu thích trong bảng giữ nguyên canvas", async ({
+  page,
+}) => {
+  await clearGuestFavourites();
+  await signIn(page, GUEST_A);
+  await openHall(page);
+  const canvas = page.getByTestId("lobby-canvas");
+  const canvasId = await canvas.getAttribute("data-canvas-id");
+  await tabToCar(page, SOLVANE);
+  await page.keyboard.press("Enter");
+  const open = panel(page, SOLVANE_NAME);
+  await expect(open).toBeVisible();
+
+  const add = open.getByRole("button", {
+    name: `Thêm ${SOLVANE_NAME} vào yêu thích`,
+  });
+  await expect(add).toHaveAttribute("aria-pressed", "false");
+  await add.click();
+  const remove = open.getByRole("button", {
+    name: `Bỏ ${SOLVANE_NAME} khỏi yêu thích`,
+  });
+  await expect(remove).toHaveAttribute("aria-pressed", "true");
+  expect(await canvas.getAttribute("data-canvas-id")).toBe(canvasId);
+  await expect(page).toHaveURL(/\/cars\/solvane-aria-gt-2025$/);
+
+  // Clean up: take the favourite off again.
+  await remove.click();
+  await expect(add).toHaveAttribute("aria-pressed", "false");
+  expect(await canvas.getAttribute("data-canvas-id")).toBe(canvasId);
+  await clearGuestFavourites();
 });

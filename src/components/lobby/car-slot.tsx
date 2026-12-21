@@ -9,6 +9,7 @@ import { CarLabel } from "./car-label";
 import { FallbackBoundary } from "./fallback-boundary";
 import { progressRatio, type ModelRegistry } from "./glb-loader";
 import { useLobby, useLobbyStore } from "./lobby-store";
+import { useHallActions } from "./use-hall-actions";
 
 /** The registry useCarLoader fills; provided by LobbyScene. */
 export const RegistryContext = createContext<ModelRegistry | null>(null);
@@ -81,6 +82,7 @@ function ProgressRing({ ratio }: { ratio: number }) {
 export function CarSlot({ car, index }: { car: LobbyCar; index: number }) {
   const registry = useContext(RegistryContext);
   const store = useLobbyStore();
+  const actions = useHallActions();
   // Whether this slot set the pointer cursor, so it can take it back.
   const pointing = useRef(false);
   const load = useLobby((s) => s.load[car.slug]);
@@ -121,7 +123,7 @@ export function CarSlot({ car, index }: { car: LobbyCar; index: number }) {
 
   function onClick(e: ThreeEvent<MouseEvent>) {
     e.stopPropagation();
-    if (e.delta < CLICK_MAX_DELTA) store.getState().select(car.slug);
+    if (e.delta < CLICK_MAX_DELTA) actions.openCar(car.slug);
   }
 
   return (

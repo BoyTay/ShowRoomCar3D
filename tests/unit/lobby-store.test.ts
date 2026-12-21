@@ -47,6 +47,15 @@ describe("createLobbyStore", () => {
     expect(init([]).getState().focusedIndex).toBe(0);
   });
 
+  test("setFavorite adds once and removes", () => {
+    const store = init([car("a")]);
+    store.getState().setFavorite("a", true);
+    store.getState().setFavorite("a", true);
+    expect(store.getState().favoriteIds).toEqual(["a"]);
+    store.getState().setFavorite("a", false);
+    expect(store.getState().favoriteIds).toEqual([]);
+  });
+
   test("remembers the mode only when the visitor picked it", () => {
     const setItem = stubStorage();
     const store = init([car("a")]);

@@ -128,6 +128,9 @@ export function LobbyHall({
 
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
     if (e.pointerType !== "touch") return;
+    // A new first finger means no other finger is down: forget any touch
+    // whose pointerup never arrived, or it would block every later swipe.
+    if (e.isPrimary) touches.current.clear();
     touches.current.add(e.pointerId);
     const onControl = (e.target as Element).closest?.("a, button");
     if (touches.current.size === 1 && !onControl) {
@@ -219,8 +222,9 @@ export function LobbyControls() {
       </div>
 
       {mode === "3d" ? (
-        <div className="absolute inset-x-0 bottom-6 z-10 mx-auto flex w-full max-w-5xl flex-col items-center gap-2 px-6 text-white">
-          <div className="flex items-center gap-3">
+        // Click-through strip, so the canvas behind it can still be dragged.
+        <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10 mx-auto flex w-full max-w-5xl flex-col items-center gap-2 px-6 text-white">
+          <div className="pointer-events-auto flex items-center gap-3">
             <Button
               type="button"
               variant="secondary"

@@ -18,7 +18,18 @@ export default defineConfig({
     timezoneId: "Asia/Ho_Chi_Minh",
     trace: "off",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        // Software WebGL 2 so the 3D lobby renders in headless Chromium.
+        launchOptions: {
+          args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+        },
+      },
+    },
+  ],
   // Tests run against the production build: `npm run build` first.
   webServer: {
     command: "npm run start",

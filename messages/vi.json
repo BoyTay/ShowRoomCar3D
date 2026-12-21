@@ -3,10 +3,17 @@
     "title": "Showroom siêu xe 3D",
     "description": "Dạo sảnh trưng bày siêu xe ba chiều, xem chi tiết và đặt cọc trực tuyến."
   },
-  "Home": {
+  "Lobby": {
     "title": "Showroom siêu xe 3D",
-    "subtitle": "Sảnh trưng bày 3D đang được xây dựng.",
-    "viewCars": "Xem danh sách xe"
+    "subtitle": "Dạo quanh sảnh, bấm vào xe để xem chi tiết.",
+    "mode2d": "Chế độ 2D",
+    "mode3d": "Chế độ 3D",
+    "noWebgl": "Thiết bị của bạn không hỗ trợ 3D.",
+    "weakDevice": "Thiết bị có vẻ yếu nên sảnh đang ở chế độ 2D.",
+    "try3d": "Vẫn xem 3D",
+    "empty": "Sảnh chưa có xe.",
+    "gridTitle": "Xe trong sảnh",
+    "allCars": "Xem tất cả xe"
   },
   "LocaleSwitcher": {
     "label": "Ngôn ngữ",

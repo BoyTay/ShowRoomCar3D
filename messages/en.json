@@ -3,10 +3,17 @@
     "title": "3D Supercar Showroom",
     "description": "Walk a 3D supercar showroom, explore every car and reserve it online."
   },
-  "Home": {
+  "Lobby": {
     "title": "3D Supercar Showroom",
-    "subtitle": "The 3D showroom is under construction.",
-    "viewCars": "Browse cars"
+    "subtitle": "Walk the hall and click a car for details.",
+    "mode2d": "2D view",
+    "mode3d": "3D view",
+    "noWebgl": "Your device does not support 3D.",
+    "weakDevice": "Your device looks slow, so the hall is in 2D.",
+    "try3d": "Show 3D anyway",
+    "empty": "No cars in the hall yet.",
+    "gridTitle": "Cars in the hall",
+    "allCars": "See all cars"
   },
   "LocaleSwitcher": {
     "label": "Language",

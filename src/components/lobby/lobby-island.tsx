@@ -1,0 +1,180 @@
+"use client";
+
+import { ArrowDown } from "lucide-react";
+import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
+import type { StoreApi } from "zustand/vanilla";
+import { Button } from "@/components/ui/button";
+import { pickInitialMode, type ModeInput } from "@/lib/lobby/mode";
+import type { LobbyCar, Mode } from "@/lib/lobby/types";
+import type { Currency, ForeignCurrency } from "@/lib/money";
+import {
+  createLobbyStore,
+  LobbyStoreProvider,
+  MODE_STORAGE_KEY,
+  useLobby,
+  type LobbyState,
+} from "./lobby-store";
+import { LOBBY_GRID_ID } from "./ids";
+
+// The only door to three/R3F on `/`: loaded in the browser, after idle, in 3D mode.
+const LobbyCanvas = dynamic(() => import("./lobby-canvas"), { ssr: false });
+
+type IslandProps = {
+  cars: LobbyCar[];
+  currency: Currency;
+  rates: Partial<Record<ForeignCurrency, number>>;
+  favoriteIds: string[];
+};
+
+function hasWebgl2(): boolean {
+  try {
+    return document.createElement("canvas").getContext("webgl2") !== null;
+  } catch {
+    return false;
+  }
+}
+
+function savedMode(): Mode | null {
+  try {
+    const value = localStorage.getItem(MODE_STORAGE_KEY);
+    return value === "3d" || value === "2d" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** What the browser tells us about the device; read once, after mount. */
+function readDevice(): ModeInput {
+  const nav = navigator as Navigator & {
+    connection?: { saveData?: boolean };
+    deviceMemory?: number;
+  };
+  return {
+    webgl2: hasWebgl2(),
+    saved: savedMode(),
+    saveData: nav.connection?.saveData === true,
+    deviceMemory: nav.deviceMemory,
+    cores: nav.hardwareConcurrency || undefined,
+    coarsePointer: matchMedia("(pointer: coarse)").matches,
+    viewportWidth: innerWidth,
+  };
+}
+
+/** Resolves once the browser is idle (or after 200 ms where idle callbacks are missing). */
+function whenIdle(run: () => void): () => void {
+  if (typeof requestIdleCallback === "function") {
+    const id = requestIdleCallback(run);
+    return () => cancelIdleCallback(id);
+  }
+  const id = setTimeout(run, 200);
+  return () => clearTimeout(id);
+}
+
+/**
+ * Client island of the lobby. Renders nothing on the server and on the first
+ * client render (the device checks need the browser, and this keeps hydration
+ * exact), then picks 3D or 2D. An empty lobby renders nothing at all and never
+ * asks for the 3D bundle.
+ */
+export function LobbyIsland(props: IslandProps) {
+  if (props.cars.length === 0) return null;
+  return <LobbyIslandMounted {...props} />;
+}
+
+function LobbyIslandMounted({
+  cars,
+  currency,
+  rates,
+  favoriteIds,
+}: IslandProps) {
+  const [store, setStore] = useState<StoreApi<LobbyState> | null>(null);
+
+  useEffect(() => {
+    const device = readDevice();
+    const { mode, quality, reason } = pickInitialMode(device);
+    const next = createLobbyStore({
+      cars,
+      mode,
+      modeReason: reason,
+      quality,
+      currency,
+      rates,
+      favoriteIds,
+    });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the store needs browser-only facts, so it can only be made after mount.
+    setStore(next);
+    // Server props of this page do not change while it is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!store) return null;
+  return (
+    <LobbyStoreProvider store={store}>
+      <LobbyStage />
+    </LobbyStoreProvider>
+  );
+}
+
+function LobbyStage() {
+  const t = useTranslations("Lobby");
+  const mode = useLobby((s) => s.mode);
+  const reason = useLobby((s) => s.modeReason);
+  const setMode = useLobby((s) => s.setMode);
+  const [idle, setIdle] = useState(false);
+
+  // Ask for the 3D bundle only once the page has painted and gone quiet.
+  useEffect(() => {
+    if (mode !== "3d" || idle) return;
+    return whenIdle(() => setIdle(true));
+  }, [mode, idle]);
+
+  const webgl2 = reason !== "no-webgl2";
+  const other: Mode = mode === "3d" ? "2d" : "3d";
+
+  return (
+    <>
+      {mode === "3d" && idle ? <LobbyCanvas /> : null}
+
+      <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          disabled={!webgl2}
+          onClick={() => setMode(other, "user")}
+        >
+          {other === "2d" ? t("mode2d") : t("mode3d")}
+        </Button>
+      </div>
+
+      {mode === "2d" ? (
+        <div className="absolute inset-x-0 bottom-6 z-10 mx-auto flex w-full max-w-5xl flex-col items-start gap-3 px-6 text-sm text-white">
+          {reason === "no-webgl2" ? (
+            <p role="status">{t("noWebgl")}</p>
+          ) : reason === "weak-device" ? (
+            <div role="status" className="flex flex-wrap items-center gap-3">
+              <p>{t("weakDevice")}</p>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setMode("3d", "user")}
+              >
+                {t("try3d")}
+              </Button>
+            </div>
+          ) : null}
+          <a
+            href={`#${LOBBY_GRID_ID}`}
+            className="inline-flex items-center gap-1 underline underline-offset-4"
+          >
+            {t("gridTitle")}
+            <ArrowDown aria-hidden="true" className="size-4" />
+          </a>
+        </div>
+      ) : null}
+    </>
+  );
+}

@@ -5,13 +5,13 @@ test("khách lọc và xem chi tiết", async ({ page }) => {
   await page.goto("/cars");
   await expect(page.getByRole("article")).toHaveCount(5);
 
-  await page.getByRole("checkbox", { name: "Porsche" }).check();
+  await page.getByRole("checkbox", { name: "Kestralis" }).check();
   await page.getByRole("button", { name: "Lọc", exact: true }).click();
-  await expect(page).toHaveURL(/[?&]brand=porsche(&|$)/);
+  await expect(page).toHaveURL(/[?&]brand=kestralis(&|$)/);
   await expect(page.getByRole("article")).toHaveCount(1);
 
-  await page.getByRole("link", { name: /Porsche 911 GT3/ }).click();
-  await expect(page).toHaveURL(/\/cars\/porsche-911-gt3-2024$/);
+  await page.getByRole("link", { name: /Kestralis K9/ }).click();
+  await expect(page).toHaveURL(/\/cars\/kestralis-k9-2024$/);
   await expect(page.getByRole("cell", { name: "510 hp" })).toBeVisible();
 });
 
@@ -21,13 +21,13 @@ const HERO_IMG = /<img[^>]*fetchpriority="high"/i;
 test("xe đã công khai: ảnh hero nằm sẵn trong HTML đầu tiên", async ({
   request,
 }) => {
-  const response = await request.get("/cars/ferrari-roma-2020");
+  const response = await request.get("/cars/solvane-aria-gt-2025");
   // Served from the prerendered shell, not rendered on request.
   expect(response.headers()["x-nextjs-prerender"]).toBe("1");
   const html = await response.text();
   const hero = html.search(HERO_IMG);
   expect(hero).toBeGreaterThan(-1);
-  expect(html).toContain("Ferrari Roma");
+  expect(html).toContain("Solvane Aria GT");
   // The personal parts (favourite heart, currency line) stream in afterwards, as
   // hidden "S:" segments; the hero must come before the first of them.
   const streamed = html.indexOf('id="S:');
@@ -118,7 +118,7 @@ test.describe("yêu thích", () => {
   test("khách phải đăng nhập, rồi thêm và bỏ yêu thích", async ({ page }) => {
     await page.goto("/cars");
     await page
-      .getByRole("button", { name: "Thêm Ferrari Roma vào yêu thích" })
+      .getByRole("button", { name: "Thêm Solvane Aria GT vào yêu thích" })
       .click();
     await expect(page).toHaveURL(/\/login\?next=%2Fcars/);
 
@@ -128,20 +128,20 @@ test.describe("yêu thích", () => {
     await expect(page).toHaveURL(/\/cars$/);
 
     await page
-      .getByRole("button", { name: "Thêm Ferrari Roma vào yêu thích" })
+      .getByRole("button", { name: "Thêm Solvane Aria GT vào yêu thích" })
       .click();
     await expect(
-      page.getByRole("button", { name: "Bỏ Ferrari Roma khỏi yêu thích" }),
+      page.getByRole("button", { name: "Bỏ Solvane Aria GT khỏi yêu thích" }),
     ).toHaveAttribute("aria-pressed", "true");
 
     await page.goto("/account/favorites");
     await expect(page.getByRole("article")).toHaveCount(1);
     await expect(
-      page.getByRole("link", { name: /Ferrari Roma/ }),
+      page.getByRole("link", { name: /Solvane Aria GT/ }),
     ).toBeVisible();
 
     await page
-      .getByRole("button", { name: "Bỏ Ferrari Roma khỏi yêu thích" })
+      .getByRole("button", { name: "Bỏ Solvane Aria GT khỏi yêu thích" })
       .click();
     await expect(page.getByText("Bạn chưa có xe yêu thích nào.")).toBeVisible();
     await expect(page.getByRole("article")).toHaveCount(0);

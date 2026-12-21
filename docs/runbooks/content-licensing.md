@@ -13,6 +13,8 @@ Cơ sở dữ liệu chỉ nhận 4 giá trị này cho `cars.model_license` (r�
 | `Sketchfab-Standard` | Giấy phép chuẩn của Sketchfab cho mô hình mua hoặc được cấp quyền dùng thương mại | Ghi tác giả; xem điều khoản của đúng mô hình |
 | `Owned` | Mô hình do dự án tự làm hoặc có hợp đồng | Ghi người tạo |
 
+Mô hình Sketchfab mà tác giả ghi rõ CC0 trong tiêu đề hoặc mô tả (ví dụ các xe "FREE Concept Car … public domain (CC0)" của Unity Fan) thì ghi `CC0-1.0`, dù ô giấy phép của Sketchfab hiện "Free Standard": tuyên bố CC0 của tác giả rộng hơn. Chụp lại phần mô tả có chữ CC0 làm bằng chứng.
+
 Không nhận: mọi giấy phép có chữ `NC` (NonCommercial), `ND` (NoDerivatives, vì ta nén và đổi tên material), và **CC-BY-SA cho mô hình** (xem dưới).
 
 Ràng buộc `cars_glb_needs_attribution`: xe có `glb_url` phải có đủ `model_license`, `model_author`, `model_source_url`, nếu không CSDL từ chối.

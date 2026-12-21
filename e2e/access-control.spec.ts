@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import {
   adminClient,
-  FERRARI_MODEL_ID,
+  SOLVANE_MODEL_ID,
   GUEST_A,
   randomToken,
   signIn,
@@ -86,7 +86,7 @@ test.describe("xe đang ẩn", () => {
     const { error } = await adminClient()
       .from("cars")
       .insert({
-        model_id: FERRARI_MODEL_ID,
+        model_id: SOLVANE_MODEL_ID,
         slug,
         year: 2024,
         price: 10_000_000_000,
@@ -110,7 +110,7 @@ test.describe("xe đang ẩn", () => {
       page.getByRole("heading", { name: "Không tìm thấy trang" }),
     ).toBeVisible();
     await expect(page.getByText("Bản nháp, chưa công khai")).toHaveCount(0);
-    await expect(page.getByText("Ferrari Roma")).toHaveCount(0);
+    await expect(page.getByText("Solvane Aria GT")).toHaveCount(0);
     await expect(
       page.locator('meta[name="robots"][content="noindex"]').first(),
     ).toBeAttached();
@@ -118,7 +118,7 @@ test.describe("xe đang ẩn", () => {
 
   test("HTML thô của khách không chứa dữ liệu xe ẩn", async ({ request }) => {
     const html = await (await request.get(`/cars/${slug}`)).text();
-    expect(html).not.toContain("Ferrari Roma");
+    expect(html).not.toContain("Solvane Aria GT");
     expect(html).not.toContain(secret);
     expect(html).not.toMatch(/<img[^>]*fetchpriority="high"/i);
     expect(html).toMatch(/<meta name="robots" content="noindex/);
@@ -128,7 +128,7 @@ test.describe("xe đang ẩn", () => {
     await signIn(page, STAFF);
     await page.goto(`/cars/${slug}`);
     await expect(
-      page.getByRole("heading", { name: /Ferrari Roma/ }),
+      page.getByRole("heading", { name: /Solvane Aria GT/ }),
     ).toBeVisible();
     await expect(page.getByText("Bản nháp, chưa công khai")).toBeVisible();
   });

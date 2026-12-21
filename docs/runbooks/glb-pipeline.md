@@ -42,6 +42,32 @@ Mô hình tải từ Sketchfab hiếm khi đạt ngay quy ước của showroom.
 
 Script không tự sửa trục, tỉ lệ hay gốc toạ độ. Nếu bước 5 lệch, chỉnh trong Blender (Apply Scale, đặt Origin, xoay trục) rồi xuất lại GLB trước khi chạy script.
 
+## Năm xe mẫu trong seed
+
+Năm xe trong `supabase/seeds/02_catalog.sql` là xe ý tưởng tên tự đặt, dùng mô hình có giấy phép thương mại. Script `scripts/glb/concept-cars.mjs` làm phần việc riêng cho từng xe rồi gọi `optimize.mjs` với `--map` đã chọn sẵn:
+
+```bash
+node scripts/glb/concept-cars.mjs Models
+```
+
+`Models/` (ngoài git) chứa 5 tệp tải về đúng tên như bảng. Kết quả nằm ở `Models/optimized/<slug>.glb`, upload ở admin cho đúng xe.
+
+| Xe (slug) | Tệp tải về | Nguồn | Giấy phép |
+| --- | --- | --- | --- |
+| `solvane-aria-gt-2025` | `CarConcept.glb` | [Khronos glTF Sample Assets, Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) | CC-BY 4.0, ghi tác giả bắt buộc |
+| `talvik-lumen-e-2026` | `free_concept_car_011__-_public_domain_cc0.glb` | [Sketchfab, Unity Fan, Concept Car 011](https://sketchfab.com/3d-models/free-concept-car-011-public-domain-cc0-099f72bca4494ef9af317e8d76cd99af) | CC0 |
+| `kestralis-k9-2024` | `free_concept_car_025__-_public_domain_cc0.glb` | [Concept Car 025](https://sketchfab.com/3d-models/free-concept-car-025-public-domain-cc0-e3a65443d3e44c33b594cec591c01c05) | CC0 |
+| `orvenne-vesper-2025` | `free_concept_car_039_-_public_domain_cc0.glb` | [Concept Car 039](https://sketchfab.com/3d-models/free-concept-car-039-public-domain-cc0-f17b9d37e0e34f15b4c2e417a98f5ed6) | CC0 |
+| `merovic-nox-2024` | `free_concept_car_040__-_public_domain_cc0.glb` | [Concept Car 040](https://sketchfab.com/3d-models/free-concept-car-040-public-domain-cc0-9363e93183274ea1bad403ea6fe3ee79) | CC0 |
+
+Việc script làm thêm, ngoài `optimize.mjs`:
+
+- **Bỏ logo của bên thứ ba.** Bốn xe Unity Fan có chữ hãng lốp thật trên normal map hông lốp, nên bỏ hết texture của material `rubber___tires.001`. Car Concept có logo Khronos và 3D Commerce ở biển số (node `License Plate`), logo vô lăng (node `InteriorSteeringEmblem`), hông lốp (material `Tireside`) và một texture phát sáng dùng chung; script xoá hai node, bỏ texture hông lốp và tắt phần phát sáng dùng texture logo.
+- **Bỏ biến thể màu** `KHR_materials_variants` của Car Concept (showroom tự đổi màu `body_paint`), và ghi vào `asset.copyright` rằng tệp đã được chỉnh sửa, như CC-BY yêu cầu.
+- **Đặt gốc toạ độ** giữa mặt đáy, bánh chạm y = 0. Cả 5 mô hình đã hướng đầu xe về +Z, đơn vị mét, nên không xoay hay đổi tỉ lệ.
+
+Ba xe 025, 039, 040 không có nội thất nên `interior_main` chỉ báo cảnh báo; tuỳ chọn nội thất của các xe này sẽ không đổi được màu.
+
 ## Lỗi thường gặp
 
 | Triệu chứng | Nguyên nhân và cách xử lý |

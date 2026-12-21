@@ -56,8 +56,8 @@ Tài khoản thử (chỉ local và CI, mật khẩu `Showroom!Test2026`): `admi
 | --- | --- | --- |
 | Nhân viên thêm xe mới kèm GLB, xe hiện trên `/cars` | E2E `admin-cars.spec.ts` trong CI | Đạt ở E2E: CI xanh trên PR 6 (upload `ok.glb` + ảnh bìa, xe hiện trên `/cars`). Chưa làm tay trên demo vì chưa có mô hình hợp lệ (dòng cuối). |
 | Mỗi GLB ≤ 10 MB | `inspectGlb` chặn khi upload, `glb:optimize` | Đạt về cơ chế: server từ chối tệp > 10 MB, texture > 2048, không nén, tài nguyên ngoài. Chưa có GLB nào trên demo. |
-| LCP trang chi tiết ≤ 2,5 giây | Lighthouse 12 trên `/cars/ferrari-roma-2020` | Desktop **đạt**: LCP 0,6 s, Performance 98. Mobile (giả lập 4G chậm) **chưa đạt**: LCP 2,6 đến 3,1 s qua 3 lần đo, Performance 90. Phần tử LCP là ảnh lớn của xe, hiện ra sau khi phần dữ liệu động tải xong. Việc sửa ghi ở dưới. |
+| LCP trang chi tiết ≤ 2,5 giây | Lighthouse 12 trên `/cars/ferrari-roma-2020` | Đạt (đo lại 2026-12-21 sau [PR 8](https://github.com/BoyTay/ShowRoomCar3D/pull/8) và [PR 9](https://github.com/BoyTay/ShowRoomCar3D/pull/9)). Mobile (giả lập 4G chậm), 6 lần đo: LCP 1,86 đến 2,78 s, trung vị 2,25 s, Performance 96 đến 100, CLS 0. Desktop: LCP 0,6 s, Performance 100. Lần đo đầu 2026-12-20 được 2,6 đến 3,1 s, do server chạy ở Mỹ và ảnh lớn chỉ có trong phần tải động. |
 | Không lỗi truy cập AA trên `/cars`, `/cars/[slug]` | `a11y.spec.ts` (axe, WCAG 2.2 AA) + Lighthouse Accessibility | Đạt: axe 0 lỗi trên 4 trang trong CI. Lighthouse Accessibility 100 trên cả hai trang. |
 | Mọi mô hình có giấy phép thương mại và nguồn | `select slug, model_license, model_author from cars where glb_url is not null` | Đạt: 0 dòng, chưa gắn mô hình nào. CSDL chặn `glb_url` khi thiếu giấy phép. Cả 5 mô hình "CC-BY" ứng viên trên Sketchfab đều bị loại vì là bản lấy từ game (CSR Racing 2, Assetto Corsa) hoặc sai đời xe. Sẽ tìm lại trước Giai đoạn 3. |
 
-Còn mở: LCP mobile (đưa ảnh lớn của xe ra khỏi phần stream động hoặc cache dữ liệu xe công khai), và mô hình 3D có giấy phép thật.
+Còn mở: mô hình 3D có giấy phép thật.

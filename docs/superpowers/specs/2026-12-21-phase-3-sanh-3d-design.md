@@ -1,6 +1,6 @@
 # Giai đoạn 3 – Sảnh 3D – Thiết kế
 
-Ngày: 2026-12-21 · Trạng thái: **chờ duyệt** · Nguồn: SRS (gốc repo) mục 3.1, 8.2–8.4, NFR-01/02/09; kế hoạch 6 giai đoạn (https://claude.ai/artifact/EpqzkXUTE9MoC29PZRNTGr) mục "Giai đoạn 3"; thiết kế và quyết định GĐ2 trong `docs/superpowers/`.
+Ngày: 2026-12-21 · Trạng thái: **đã duyệt (2026-12-21)** · Nguồn: SRS (gốc repo) mục 3.1, 8.2–8.4, NFR-01/02/09; kế hoạch 6 giai đoạn (https://claude.ai/artifact/EpqzkXUTE9MoC29PZRNTGr) mục "Giai đoạn 3"; thiết kế và quyết định GĐ2 trong `docs/superpowers/`.
 
 ## 1. Mục đích
 

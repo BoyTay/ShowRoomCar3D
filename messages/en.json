@@ -14,7 +14,12 @@
     "empty": "No cars in the hall yet.",
     "gridTitle": "Cars in the hall",
     "allCars": "See all cars",
-    "loading": "Preparing the hall…"
+    "loading": "Preparing the hall…",
+    "hall": "3D showroom hall",
+    "prev": "Previous car",
+    "next": "Next car",
+    "search": "Find a car",
+    "keys": "Use ← → to switch cars, Enter to open, Esc to go back, drag to look around."
   },
   "LocaleSwitcher": {
     "label": "Language",

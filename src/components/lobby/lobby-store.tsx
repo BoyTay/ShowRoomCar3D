@@ -4,11 +4,25 @@ import { createContext, useContext, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import type { ModeReason } from "@/lib/lobby/mode";
-import type { LoadState, LobbyCar, Mode, Quality } from "@/lib/lobby/types";
+import type {
+  LoadState,
+  LobbyCar,
+  Mode,
+  Pose,
+  Quality,
+} from "@/lib/lobby/types";
 import type { Currency, ForeignCurrency } from "@/lib/money";
 
 /** localStorage key holding the mode the visitor picked with the 3D/2D button. */
 export const MODE_STORAGE_KEY = "lobby-mode";
+
+/** What LobbyCamera (inside the Canvas) lets the DOM controls do to the camera. */
+export type CameraRig = {
+  /** Moves the camera to `pose`: a ~1 s flight when smooth, a jump otherwise. */
+  flyTo(pose: Pose, smooth: boolean): void;
+  /** Moves the camera towards (positive) or away from (negative) its target, in metres. */
+  dolly(distance: number, smooth: boolean): void;
+};
 
 export type LobbyState = {
   cars: LobbyCar[];
@@ -25,6 +39,10 @@ export type LobbyState = {
   currency: Currency;
   rates: Partial<Record<ForeignCurrency, number>>;
   favoriteIds: string[];
+  /** Registered by LobbyCamera while the Canvas is mounted. */
+  camera: CameraRig | null;
+  /** True while the camera flies to a pose (never with reduced motion). */
+  cameraMoving: boolean;
   setMode(m: Mode, reason: LobbyState["modeReason"]): void;
   setQuality(q: Quality): void;
   focus(index: number): void;
@@ -34,6 +52,11 @@ export type LobbyState = {
   addAutoBytes(n: number): void;
   allowNeighbours(): void;
   markReady(): void;
+  setCamera(rig: CameraRig | null): void;
+  setCameraMoving(moving: boolean): void;
+  /** Forwards to the camera rig; does nothing before the Canvas has one. */
+  flyTo(pose: Pose, smooth: boolean): void;
+  dolly(distance: number, smooth: boolean): void;
 };
 
 const IDLE_LOAD: LoadState = {
@@ -55,7 +78,7 @@ export function createLobbyStore(
     | "favoriteIds"
   >,
 ): StoreApi<LobbyState> {
-  return createStore<LobbyState>()((set) => ({
+  return createStore<LobbyState>()((set, get) => ({
     ...init,
     focusedIndex: Math.floor(init.cars.length / 2),
     hoveredSlug: null,
@@ -64,6 +87,8 @@ export function createLobbyStore(
     autoBytes: 0,
     neighboursAllowed: false,
     ready: false,
+    camera: null,
+    cameraMoving: false,
     setMode(mode, modeReason) {
       // Only an explicit choice is remembered; automatic fallbacks are not.
       if (modeReason === "user") {
@@ -89,6 +114,10 @@ export function createLobbyStore(
     addAutoBytes: (n) => set((s) => ({ autoBytes: s.autoBytes + n })),
     allowNeighbours: () => set({ neighboursAllowed: true }),
     markReady: () => set({ ready: true }),
+    setCamera: (camera) => set({ camera }),
+    setCameraMoving: (cameraMoving) => set({ cameraMoving }),
+    flyTo: (pose, smooth) => get().camera?.flyTo(pose, smooth),
+    dolly: (distance, smooth) => get().camera?.dolly(distance, smooth),
   }));
 }
 

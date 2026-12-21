@@ -14,7 +14,12 @@
     "empty": "Sảnh chưa có xe.",
     "gridTitle": "Xe trong sảnh",
     "allCars": "Xem tất cả xe",
-    "loading": "Đang chuẩn bị sảnh…"
+    "loading": "Đang chuẩn bị sảnh…",
+    "hall": "Sảnh trưng bày 3D",
+    "prev": "Xe trước",
+    "next": "Xe sau",
+    "search": "Tìm xe",
+    "keys": "Dùng ← → để chuyển xe, Enter để mở, Esc để quay lại, kéo chuột để xoay."
   },
   "LocaleSwitcher": {
     "label": "Ngôn ngữ",

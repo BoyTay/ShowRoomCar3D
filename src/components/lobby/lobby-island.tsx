@@ -17,6 +17,7 @@ import {
   type LobbyState,
 } from "./lobby-store";
 import { LOBBY_GRID_ID } from "./ids";
+import { LobbyControls, LobbyHall } from "./lobby-controls";
 
 // The only door to three/R3F on `/`: loaded in the browser, after idle, in 3D mode.
 const LobbyCanvas = dynamic(() => import("./lobby-canvas"), { ssr: false });
@@ -130,24 +131,12 @@ function LobbyStage() {
     return whenIdle(() => setIdle(true));
   }, [mode, idle]);
 
-  const webgl2 = reason !== "no-webgl2";
-  const other: Mode = mode === "3d" ? "2d" : "3d";
-
   return (
     <>
-      {mode === "3d" && idle ? <LobbyCanvas /> : null}
-
-      <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={!webgl2}
-          onClick={() => setMode(other, "user")}
-        >
-          {other === "2d" ? t("mode2d") : t("mode3d")}
-        </Button>
-      </div>
+      <LobbyHall active={mode === "3d"}>
+        {mode === "3d" && idle ? <LobbyCanvas /> : null}
+        <LobbyControls />
+      </LobbyHall>
 
       {mode === "2d" ? (
         <div className="absolute inset-x-0 bottom-6 z-10 mx-auto flex w-full max-w-5xl flex-col items-start gap-3 px-6 text-sm text-white">

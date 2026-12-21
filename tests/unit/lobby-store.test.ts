@@ -105,3 +105,38 @@ describe("createLobbyStore", () => {
     });
   });
 });
+
+describe("camera rig in the store", () => {
+  test("flyTo and dolly do nothing until a rig registers", () => {
+    const store = init([car("a")]);
+    expect(() =>
+      store.getState().flyTo({ position: [0, 1, 2], target: [0, 0, 0] }, true),
+    ).not.toThrow();
+    expect(() => store.getState().dolly(1, false)).not.toThrow();
+  });
+
+  test("flyTo and dolly reach the registered rig", () => {
+    const store = init([car("a")]);
+    const rig = { flyTo: vi.fn(), dolly: vi.fn() };
+    store.getState().setCamera(rig);
+    const pose = { position: [1, 2, 3], target: [0, 0, 0] } as const;
+    store.getState().flyTo({ position: [1, 2, 3], target: [0, 0, 0] }, false);
+    store.getState().dolly(-1.5, true);
+    expect(rig.flyTo).toHaveBeenCalledWith(
+      { position: [...pose.position], target: [...pose.target] },
+      false,
+    );
+    expect(rig.dolly).toHaveBeenCalledWith(-1.5, true);
+
+    store.getState().setCamera(null);
+    store.getState().flyTo({ position: [1, 2, 3], target: [0, 0, 0] }, false);
+    expect(rig.flyTo).toHaveBeenCalledTimes(1);
+  });
+
+  test("cameraMoving starts false and follows setCameraMoving", () => {
+    const store = init([car("a")]);
+    expect(store.getState().cameraMoving).toBe(false);
+    store.getState().setCameraMoving(true);
+    expect(store.getState().cameraMoving).toBe(true);
+  });
+});

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { lobbyOverviewPose } from "@/lib/lobby/camera";
 import { FpsCounter, FpsMeter } from "./fps-meter";
 import { LoadingOverlay } from "./loading-overlay";
+import { LobbyCamera } from "./lobby-camera";
 import { LobbyScene } from "./lobby-scene";
 import { useLobby } from "./lobby-store";
 
@@ -25,7 +26,7 @@ export default function LobbyCanvas() {
   const cars = useLobby((s) => s.cars);
   const ready = useLobby((s) => s.ready);
   const load = useLobby((s) => s.load);
-  // Camera starts at the overview; CameraControls (Task 7) take over later.
+  // The camera starts at the overview; LobbyCamera's CameraControls take over.
   const overview = useMemo(
     () => lobbyOverviewPose(cars.map((c) => c.slot)),
     [cars],
@@ -58,6 +59,7 @@ export default function LobbyCanvas() {
           performance.mark("lobby-first-frame");
         }}
       >
+        <LobbyCamera />
         <LobbyScene />
         {fps ? <FpsCounter output={fpsRef} /> : null}
       </Canvas>

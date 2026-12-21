@@ -10,8 +10,6 @@ import { useLobbyStore, type LobbyState } from "./lobby-store";
 
 /** Progress updates reach the store at most this often per car. */
 const PROGRESS_THROTTLE_MS = 100;
-/** Without CameraControls, how often the camera is checked for a new resting place. */
-const CAMERA_POLL_MS = 500;
 
 export type CarLoaderDeps = {
   store: StoreApi<LobbyState>;
@@ -177,31 +175,28 @@ export function createCarLoader(deps: CarLoaderDeps) {
   return { plan, schedule, dispose };
 }
 
+/** The part of camera-controls' event API the loader needs. */
+export type RestEvents = {
+  addEventListener(type: "rest" | "sleep", listener: () => void): void;
+  removeEventListener(type: "rest" | "sleep", listener: () => void): void;
+};
+
 /**
- * Calls onRest whenever the camera has come to rest somewhere new. Until the
- * lobby has CameraControls (Task 7, whose `rest` event replaces this), the
- * camera position is polled every 500 ms.
+ * Calls onRest whenever CameraControls settle. A transition ends in `rest`;
+ * a jump (reduced motion, Esc without a flight) never rests and only goes to
+ * `sleep`, so both are heard. Returns the unsubscribe function.
  */
-function useCameraRest(onRest: () => void) {
-  const get = useThree((s) => s.get);
-  const onRestRef = useRef(onRest);
-  useEffect(() => {
-    onRestRef.current = onRest;
-  });
-  useEffect(() => {
-    const reported = get().camera.position.clone();
-    const previous = reported.clone();
-    const id = setInterval(() => {
-      const p = get().camera.position;
-      const settled = p.distanceToSquared(previous) < 1e-6;
-      previous.copy(p);
-      if (settled && p.distanceToSquared(reported) > 1e-6) {
-        reported.copy(p);
-        onRestRef.current();
-      }
-    }, CAMERA_POLL_MS);
-    return () => clearInterval(id);
-  }, [get]);
+export function onCameraRest(
+  controls: RestEvents,
+  onRest: () => void,
+): () => void {
+  const listener = () => onRest();
+  controls.addEventListener("rest", listener);
+  controls.addEventListener("sleep", listener);
+  return () => {
+    controls.removeEventListener("rest", listener);
+    controls.removeEventListener("sleep", listener);
+  };
 }
 
 /**
@@ -229,6 +224,12 @@ export function useCarLoader(): ModelRegistry {
     };
   }, [store, registry, get]);
 
-  useCameraRest(() => loaderRef.current?.schedule());
+  // The default controls are LobbyCamera's CameraControls (makeDefault).
+  const controls = useThree((s) => s.controls) as unknown as RestEvents | null;
+  useEffect(() => {
+    if (!controls) return;
+    return onCameraRest(controls, () => loaderRef.current?.schedule());
+  }, [controls]);
+
   return registry;
 }

@@ -135,3 +135,115 @@ test("sảnh sẵn sàng", async ({ page }) => {
     await expect(car).toHaveAttribute("data-load", "idle");
   await expect(page.getByText("Đang chuẩn bị sảnh…")).toBeHidden();
 });
+
+const hall = (page: Page) =>
+  page.getByRole("group", { name: "Sảnh trưng bày 3D" });
+
+/** Slugs of the hall's cars, ordered as ← → walk them (by slot x). */
+async function slugsByX(page: Page): Promise<string[]> {
+  const markers = page.locator('[data-testid^="lobby-car-"]');
+  await expect(markers.first()).toBeAttached();
+  const rows = await markers.evaluateAll((els) =>
+    els.map((el) => ({
+      slug: (el.getAttribute("data-testid") ?? "").replace("lobby-car-", ""),
+      x: Number(el.getAttribute("data-slot-x")),
+    })),
+  );
+  return rows.sort((a, b) => a.x - b.x).map((r) => r.slug);
+}
+
+async function focusedSlug(page: Page): Promise<string> {
+  const slug = await hall(page).getAttribute("data-focused-slug");
+  if (!slug) throw new Error("hall has no data-focused-slug");
+  return slug;
+}
+
+/** Records every value data-camera-moving takes on the hall from now on. */
+async function watchCameraMoving(page: Page) {
+  await page.evaluate(() => {
+    const el = document.querySelector('[role="group"][data-camera-moving]');
+    if (!el) throw new Error("hall wrapper not found");
+    const seen: string[] = [el.getAttribute("data-camera-moving") ?? ""];
+    (window as unknown as { __moving: string[] }).__moving = seen;
+    new MutationObserver(() =>
+      seen.push(el.getAttribute("data-camera-moving") ?? ""),
+    ).observe(el, {
+      attributes: true,
+      attributeFilter: ["data-camera-moving"],
+    });
+  });
+}
+
+const cameraMovingSeen = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __moving: string[] }).__moving);
+
+test("điều hướng xe bằng phím và nút", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
+    timeout: 15_000,
+  });
+  const order = await slugsByX(page);
+  expect(order.length).toBeGreaterThan(1);
+  const first = order[0]!;
+  const last = order[order.length - 1]!;
+  const next = (slug: string) =>
+    order[(order.indexOf(slug) + 1) % order.length]!;
+
+  await hall(page).focus();
+  await expect(hall(page)).toBeFocused();
+  await expect(hall(page)).toHaveAttribute("aria-describedby", /.+/);
+
+  // → moves to the next car by slot x, and the camera flies there.
+  await watchCameraMoving(page);
+  const start = await focusedSlug(page);
+  await page.keyboard.press("ArrowRight");
+  await expect(hall(page)).toHaveAttribute("data-focused-slug", next(start));
+  await expect(hall(page)).toHaveAttribute("data-camera-moving", "false", {
+    timeout: 5_000,
+  });
+  expect(await cameraMovingSeen(page)).toContain("true");
+
+  // ← walks back to the first car, then wraps round to the last.
+  for (let i = 0; i < order.length; i++) {
+    if ((await focusedSlug(page)) === first) break;
+    await page.keyboard.press("ArrowLeft");
+  }
+  await expect(hall(page)).toHaveAttribute("data-focused-slug", first);
+  await page.keyboard.press("ArrowLeft");
+  await expect(hall(page)).toHaveAttribute("data-focused-slug", last);
+  // → from the last wraps to the first.
+  await page.keyboard.press("ArrowRight");
+  await expect(hall(page)).toHaveAttribute("data-focused-slug", first);
+
+  // The on-screen button does the same as →.
+  await page.getByRole("button", { name: "Xe sau" }).click();
+  await expect(hall(page)).toHaveAttribute("data-focused-slug", next(first));
+  await page.getByRole("button", { name: "Xe trước" }).click();
+  await expect(hall(page)).toHaveAttribute("data-focused-slug", first);
+
+  await expect(page.getByRole("link", { name: "Tìm xe" })).toHaveAttribute(
+    "href",
+    "/cars",
+  );
+  await expectNoViolations(page);
+});
+
+test("giảm chuyển động: camera nhảy thẳng", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
+    timeout: 15_000,
+  });
+  const order = await slugsByX(page);
+  const start = await focusedSlug(page);
+  const next = order[(order.indexOf(start) + 1) % order.length];
+
+  await hall(page).focus();
+  await watchCameraMoving(page);
+  await page.keyboard.press("ArrowRight");
+  await expect(hall(page)).toHaveAttribute("data-focused-slug", next!);
+  // Give a would-be flight (~1 s) time to show up.
+  await page.waitForTimeout(1_500);
+  expect(await cameraMovingSeen(page)).not.toContain("true");
+  await expect(hall(page)).toHaveAttribute("data-camera-moving", "false");
+});

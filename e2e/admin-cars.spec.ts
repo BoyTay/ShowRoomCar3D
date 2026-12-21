@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { adminClient, randomToken, signIn, STAFF } from "./helpers/supabase";
 
 const FIXTURES = path.join(__dirname, "..", "tests", "fixtures");
-const ASTON_MARTIN_ID = "b0000000-0000-4000-8000-000000000005";
+const MEROVIC_ID = "b0000000-0000-4000-8000-000000000005";
 
 // Unique per run, so a search for the model name finds only this car.
 const token = randomToken();
@@ -15,7 +15,7 @@ test.beforeAll(async () => {
   const { data, error } = await adminClient()
     .from("car_models")
     .insert({
-      brand_id: ASTON_MARTIN_ID,
+      brand_id: MEROVIC_ID,
       name: MODEL_NAME,
       slug: `e2e-model-${token}`,
       body_type: "coupe",
@@ -58,7 +58,7 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   await page.goto("/admin/cars/new");
   await page
     .getByLabel("Mẫu xe")
-    .selectOption({ label: `Aston Martin ${MODEL_NAME}` });
+    .selectOption({ label: `Merovic ${MODEL_NAME}` });
   await page.getByLabel("Slug (đường dẫn)").fill(SLUG);
   await page.getByLabel("Năm sản xuất").fill("2025");
   await page.getByLabel("Giá (VND)").fill("12000000000");

@@ -344,7 +344,7 @@
       "cancel": "Đóng",
       "name": "Tên",
       "slug": "Slug (đường dẫn)",
-      "slugHint": "Chữ thường, số và dấu gạch ngang, ví dụ ferrari-roma.",
+      "slugHint": "Chữ thường, số và dấu gạch ngang, ví dụ solvane-aria-gt.",
       "descriptionVi": "Mô tả (tiếng Việt)",
       "descriptionEn": "Mô tả (tiếng Anh)",
       "descriptionHint": "Để trống cả hai nếu chưa có mô tả. Nếu nhập thì tiếng Việt là bắt buộc.",

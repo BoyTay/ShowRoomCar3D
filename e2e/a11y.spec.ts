@@ -18,9 +18,9 @@ test("/cars không có lỗi truy cập", async ({ page }) => {
 });
 
 test("trang chi tiết xe không có lỗi truy cập", async ({ page }) => {
-  await page.goto("/cars/ferrari-roma-2020");
+  await page.goto("/cars/solvane-aria-gt-2025");
   await expect(
-    page.getByRole("heading", { level: 1, name: /Ferrari Roma/ }),
+    page.getByRole("heading", { level: 1, name: /Solvane Aria GT/ }),
   ).toBeVisible();
   await expectNoViolations(page);
 });

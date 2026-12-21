@@ -48,4 +48,5 @@ Từ review toàn nhánh (chi tiết trong lịch sử review):
 - Vệ sinh tỷ giá: so sánh chuỗi `fetched_at`, lỗi bị nuốt, cron không ghi log khi 502/503.
 - Select tiền tệ và ngôn ngữ đổi ngay khi bấm phím mũi tên (WCAG 3.2.2).
 - Axe chưa thấy gallery, lightbox, panorama vì seed không có ảnh.
+- Trang chi tiết xe nằm trong cache công khai (`getPublicCarDetail`, tối đa khoảng 1 phút): khi làm đặt cọc, mọi chỗ đổi `cars.status` (trigger `sync_car_status`, webhook, cron hết hạn) phải gọi `revalidateTag(carIdTag(id), { expire: 0 })`, hoặc chuyển trạng thái và nút đặt cọc vào một vùng động trong `<Suspense>`; việc kiểm tra đặt cọc phía server vẫn là nguồn quyết định.
 - Các lỗ test nhỏ khác từ review từng task.

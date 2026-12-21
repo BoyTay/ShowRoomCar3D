@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { cache, Suspense } from "react";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
@@ -16,22 +16,81 @@ import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { publicAssetUrl } from "@/lib/assets";
 import { getFavoriteIds } from "@/lib/catalog/favorites";
-import { getCarDetail, type CarMedia } from "@/lib/catalog/queries";
+import { getPublicCarDetail } from "@/lib/catalog/public";
+import {
+  getCarDetail,
+  listPublishedCarSlugs,
+  type CarDetail,
+  type CarMedia,
+} from "@/lib/catalog/queries";
 import { canDeposit, statusBadge } from "@/lib/catalog/status";
 import { pickLocale, type I18nText } from "@/lib/i18n-text";
+import { formatMoney } from "@/lib/money";
+import { createPublicSupabase } from "@/lib/supabase/public";
 import { createServerSupabase } from "@/lib/supabase/server";
 
-// Next 16 + cacheComponents: `params` is a Promise and the Supabase client reads
-// cookies() (RLS decides what the caller sees), so all of the page body streams
-// inside <Suspense>. Per decision 38 an unknown / hidden car is a "soft" 404:
-// notFound() thrown inside Suspense, HTTP 200 + noindex, nothing leaked.
+// Next 16 + cacheComponents. A published car comes from a cached, cookie-free
+// read (getPublicCarDetail), so its content (hero, title, specs, description,
+// gallery, credits) is part of the prerendered page and the hero <img> is in
+// the first bytes of HTML. Only what depends on the visitor stays dynamic, each
+// piece in its own <Suspense>: the display-currency price line (cookie) and the
+// favourite heart (session).
+//
+// Unknown and hidden cars take the other path: the session-aware read runs
+// (RLS decides; staff see drafts with a notice), then everyone else gets the
+// "soft" 404 of decision 38: notFound() thrown inside Suspense, HTTP 200 +
+// noindex, nothing leaked. That read uses cookies, so it stays request-time.
 
 const PLACEHOLDER = "/placeholder-car.svg";
+
+/** Detail pages prerendered at build time; the rest render on first visit. */
+const PRERENDER_LIMIT = 200;
+
+/** Used when the catalog is empty or unreachable at build time (see below). */
+const BUILD_PLACEHOLDER_SLUG = "__placeholder__";
+
+/**
+ * Prerenders the newest published cars. Cache Components needs at least one
+ * param, so an empty or unreachable catalog yields a placeholder slug: it is
+ * not a car, so it takes the dynamic "not found" path.
+ */
+export async function generateStaticParams() {
+  try {
+    const slugs = await listPublishedCarSlugs(
+      createPublicSupabase(),
+      PRERENDER_LIMIT,
+    );
+    if (slugs.length > 0) return slugs.map((slug) => ({ slug }));
+  } catch (error) {
+    console.error("generateStaticParams for cars failed", error);
+  }
+  return [{ slug: BUILD_PLACEHOLDER_SLUG }];
+}
 
 /** One DB round trip per request, shared by generateMetadata and the page. */
 const loadCar = cache(async (slug: string) =>
   getCarDetail(await createServerSupabase(), slug),
 );
+
+/**
+ * The cached public read. A failure is logged and treated as "not public", so
+ * the session-aware path still gets a chance to render the page.
+ */
+const loadPublicCar = cache(async (slug: string) => {
+  try {
+    return await getPublicCarDetail(slug);
+  } catch (error) {
+    // Not Next's own prerender/dynamic signals: those must reach the framework.
+    unstable_rethrow(error);
+    console.error("getPublicCarDetail failed", error);
+    return null;
+  }
+});
+
+/** The car for this slug: the cached public one, else whatever the session may see. */
+async function loadAnyCar(slug: string): Promise<CarDetail | null> {
+  return (await loadPublicCar(slug)) ?? (await loadCar(slug));
+}
 
 const text = (value: unknown) => value as I18nText | null;
 
@@ -41,7 +100,7 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const [detail, t] = await Promise.all([
-    loadCar(slug),
+    loadAnyCar(slug),
     getTranslations({ locale, namespace: "Car" }),
   ]);
   if (!detail) return { title: t("meta.fallbackTitle") };
@@ -53,8 +112,9 @@ export async function generateMetadata({
   };
 }
 
-// generateMetadata reads cookies (staff see drafts), so mark the route dynamic
-// on purpose; the page content itself still streams from the Suspense below.
+// A hidden or unknown slug is read with the session in generateMetadata (staff
+// see drafts), which defers to request time. Mark the route dynamic on purpose
+// so that is allowed; published cars still prerender from the cached read.
 async function Connection() {
   await connection();
   return null;
@@ -87,24 +147,58 @@ function SpecsTable({ rows, title }: { rows: SpecRow[]; title: string }) {
   );
 }
 
+/** The price as stored (VND), shown until the visitor's currency choice is known. */
+function PriceFallback({ vnd, locale }: { vnd: number; locale: Locale }) {
+  return (
+    <span className="inline-flex flex-col">
+      <span className="font-semibold">{formatMoney(vnd, "VND", locale)}</span>
+    </span>
+  );
+}
+
+/** Same footprint as the heart (Button size="icon") while the session is read. */
+function FavoritePlaceholder() {
+  return <span className="inline-block size-8 shrink-0" aria-hidden />;
+}
+
+/** Reads the session, so it streams in on its own. */
+async function Favorite({ carId, name }: { carId: string; name: string }) {
+  const favoriteIds = await getFavoriteIds();
+  return (
+    <FavoriteButton
+      carId={carId}
+      favorited={favoriteIds.has(carId)}
+      name={name}
+    />
+  );
+}
+
 async function CarDetailBody({
   params,
 }: {
   params: PageProps<"/[locale]/cars/[slug]">["params"];
 }) {
   const { slug } = await params;
-  const detail = await loadCar(slug);
+  const detail = await loadAnyCar(slug);
   if (!detail) notFound();
+  return <CarDetailContent detail={detail} />;
+}
 
-  const [t, tCars, locale, favoriteIds] = await Promise.all([
+async function CarDetailContent({ detail }: { detail: CarDetail }) {
+  const [t, tCars, locale] = await Promise.all([
     getTranslations("Car"),
     getTranslations("Cars"),
     getLocale().then((l) => l as Locale),
-    getFavoriteIds(),
   ]);
 
   const { car, brand, model, specs, media } = detail;
   const name = `${brand.name} ${model.name}`;
+  // Status and the deposit button come from the cached public read, so they can
+  // lag by up to a minute. Order and deposit code must either expire the car's
+  // `car-id:<id>` tag whenever it changes cars.status (the sync_car_status
+  // trigger does so in the DB, outside any Server Action) or move this into a
+  // dynamic <Suspense> hole. The deposit check itself must stay authoritative
+  // on the server.
   const status = statusBadge(car.status);
   const depositOpen = canDeposit(car);
 
@@ -216,7 +310,9 @@ async function CarDetailBody({
               </span>
             </h1>
             <div className="flex flex-wrap items-center gap-3 text-xl">
-              <Suspense fallback={<span className="font-semibold">…</span>}>
+              <Suspense
+                fallback={<PriceFallback vnd={car.price} locale={locale} />}
+              >
                 <Price vnd={car.price} />
               </Suspense>
               <StatusBadge status={car.status} />
@@ -242,11 +338,9 @@ async function CarDetailBody({
               ) : null}
               {/* A draft (staff preview) cannot be favourited. */}
               {car.is_published ? (
-                <FavoriteButton
-                  carId={car.id}
-                  favorited={favoriteIds.has(car.id)}
-                  name={name}
-                />
+                <Suspense fallback={<FavoritePlaceholder />}>
+                  <Favorite carId={car.id} name={name} />
+                </Suspense>
               ) : null}
             </div>
             <p className="text-muted-foreground text-sm">

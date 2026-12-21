@@ -19,6 +19,7 @@ import {
   type SaveState,
   withValues,
 } from "@/lib/admin/catalog-form";
+import { invalidateCar } from "@/lib/catalog/cache";
 import { toI18nText } from "@/lib/i18n-text";
 import { createServerSupabase } from "@/lib/supabase/server";
 import {
@@ -219,6 +220,8 @@ export async function updateCar(
   if (!data.length)
     return withValues({ ok: false, error: "not_found" }, values);
 
+  invalidateCar(id.data);
+
   const audit = await auditOrFailed({
     actorId: user.id,
     action: "car.update",
@@ -268,6 +271,8 @@ export async function saveSpecs(
     { onConflict: "car_id" },
   );
   if (error) return withValues(carFailure("saveSpecs", error), values);
+
+  invalidateCar(carId.data);
 
   const audit = await auditOrFailed({
     actorId: user.id,
@@ -369,6 +374,8 @@ export async function saveModelLicense(
   if (!data.length)
     return withValues({ ok: false, error: "not_found" }, values);
 
+  invalidateCar(carId.data);
+
   const audit = await auditOrFailed({
     actorId: user.id,
     action: "car.license",
@@ -431,6 +438,8 @@ export async function setCarPublished(input: {
     .select("id");
   if (error) return carFailure("setCarPublished", error);
   if (!data.length) return { ok: false, error: "not_found" };
+
+  invalidateCar(carId);
 
   const audit = await auditOrFailed({
     actorId: user.id,

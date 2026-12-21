@@ -15,6 +15,25 @@ test("khách lọc và xem chi tiết", async ({ page }) => {
   await expect(page.getByRole("cell", { name: "510 hp" })).toBeVisible();
 });
 
+// Matches the hero <img>: the only one with fetchpriority="high" on the page.
+const HERO_IMG = /<img[^>]*fetchpriority="high"/i;
+
+test("xe đã công khai: ảnh hero nằm sẵn trong HTML đầu tiên", async ({
+  request,
+}) => {
+  const response = await request.get("/cars/ferrari-roma-2020");
+  // Served from the prerendered shell, not rendered on request.
+  expect(response.headers()["x-nextjs-prerender"]).toBe("1");
+  const html = await response.text();
+  const hero = html.search(HERO_IMG);
+  expect(hero).toBeGreaterThan(-1);
+  expect(html).toContain("Ferrari Roma");
+  // The personal parts (favourite heart, currency line) stream in afterwards, as
+  // hidden "S:" segments; the hero must come before the first of them.
+  const streamed = html.indexOf('id="S:');
+  if (streamed !== -1) expect(hero).toBeLessThan(streamed);
+});
+
 test("tham số lọc sai không làm hỏng trang", async ({ page }) => {
   const response = await page.goto("/cars?page=abc&sort=drop&min=9&max=1");
   expect(response?.status()).toBe(200);

@@ -13,6 +13,7 @@ import {
   type SaveState,
   withValues,
 } from "@/lib/admin/catalog-form";
+import { invalidateCatalog } from "@/lib/catalog/cache";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { brandSchema } from "@/lib/validation/catalog";
 
@@ -82,6 +83,9 @@ export async function saveBrand(
       return withValues({ ok: false, error: "not_found" }, values);
     savedId = id;
   }
+
+  // A brand renamed is a new name on every public car page of that brand.
+  if (id !== null) invalidateCatalog();
 
   const audit = await auditOrFailed({
     actorId: user.id,

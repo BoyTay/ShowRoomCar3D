@@ -75,17 +75,22 @@ export async function listCars(
 /**
  * Full detail for one car. Returns null for unknown slugs and for cars RLS hides
  * from the caller (unpublished cars are invisible to guests and customers).
+ * `publishedOnly` adds an explicit `is_published` filter on top of RLS, so a
+ * staff session cannot pull a draft through it either.
  */
 export async function getCarDetail(
   db: Db,
   slug: string,
+  { publishedOnly = false }: { publishedOnly?: boolean } = {},
 ): Promise<CarDetail | null> {
-  const { data, error } = await db
+  let query = db
     .from("cars")
     .select(
       "*, car_models!inner(*, brands!inner(*)), car_specs(*), car_media(*)",
     )
-    .eq("slug", slug)
+    .eq("slug", slug);
+  if (publishedOnly) query = query.eq("is_published", true);
+  const { data, error } = await query
     .order("sort_order", { referencedTable: "car_media", ascending: true })
     .order("created_at", { referencedTable: "car_media", ascending: true })
     .maybeSingle();
@@ -101,6 +106,21 @@ export async function getCarDetail(
     specs: car_specs ?? null,
     media: car_media,
   };
+}
+
+/** Slugs of the newest published cars, to prerender their detail pages. */
+export async function listPublishedCarSlugs(
+  db: Db,
+  limit: number,
+): Promise<string[]> {
+  const { data, error } = await db
+    .from("cars")
+    .select("slug")
+    .eq("is_published", true)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []).map((row) => row.slug);
 }
 
 /** Brands for the filter sidebar, alphabetical. */

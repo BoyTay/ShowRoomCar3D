@@ -15,6 +15,7 @@ import {
 } from "@/lib/admin/upload-rules";
 import type { ActionData } from "@/lib/action-result";
 import { publicAssetUrl } from "@/lib/assets";
+import { invalidateCar } from "@/lib/catalog/cache";
 import { inspectGlb, type GlbIssue } from "@/lib/glb/inspect";
 import type { I18nText } from "@/lib/i18n-text";
 import { readImageSize } from "@/lib/media/image-size";
@@ -329,8 +330,12 @@ export async function attachUpload(
   const warnings = checks.flatMap((c) => (isFail(c) ? [] : c.warnings));
   // What this call has put in Storage and must delete again if a later step fails.
   let uploaded = paths;
+  // Set once rows of the gallery may have been rewritten: a failure after that
+  // still leaves the public page out of date, so it must be refreshed too.
+  let reordered = false;
   const discard = async (result: Fail) => {
     await removeObjects(admin, bucket, uploaded);
+    if (reordered) invalidateCar(car.id);
     return result;
   };
 
@@ -370,6 +375,8 @@ export async function attachUpload(
     if (previous && previous !== path)
       await removeObjects(admin, bucket, [previous]);
 
+    invalidateCar(car.id);
+
     const audit = await auditOrFail({
       actorId: user.id,
       action: "model.attach",
@@ -387,6 +394,7 @@ export async function attachUpload(
 
   if (kind === "cover") {
     // The cover goes first; everything else moves down one place.
+    reordered = true;
     for (const [index, row] of rows.entries()) {
       const moved = await setSortOrder(db, row.id, index + 1);
       if (moved) return discard(moved);
@@ -429,6 +437,8 @@ export async function attachUpload(
     if (previous && previous !== thumbnailPath)
       await removeObjects(admin, bucket, [previous]);
   }
+
+  invalidateCar(car.id);
 
   const audit = await auditOrFail({
     actorId: user.id,
@@ -495,6 +505,8 @@ export async function removeMedia(input: {
   // The row is gone first: a failed file delete leaves an orphan, never a broken gallery.
   await removeObjects(createAdminSupabase(), "car-media", files);
 
+  invalidateCar(row.car_id);
+
   const audit = await auditOrFail({
     actorId: user.id,
     action: "media.remove",
@@ -542,6 +554,8 @@ export async function updateMediaMeta(input: {
   if (error) return failed("update car_media meta", error);
   const row = data[0];
   if (!row) return fail("not_found");
+
+  invalidateCar(row.car_id);
 
   const audit = await auditOrFail({
     actorId: user.id,
@@ -591,8 +605,14 @@ export async function moveMedia(input: {
   for (const [index, item] of order.entries()) {
     if (item.sort_order === index) continue;
     const moved = await setSortOrder(db, item.id, index);
-    if (moved) return moved;
+    if (moved) {
+      // Earlier items may already have moved: the page must not keep the old order.
+      invalidateCar(row.car_id);
+      return moved;
+    }
   }
+
+  invalidateCar(row.car_id);
 
   const audit = await auditOrFail({
     actorId: user.id,

@@ -4,6 +4,7 @@ import { ContactShadows, useTexture } from "@react-three/drei";
 import { createContext, Suspense, useContext } from "react";
 import { DoubleSide, SRGBColorSpace } from "three";
 import type { LobbyCar } from "@/lib/lobby/types";
+import { FallbackBoundary } from "./fallback-boundary";
 import { progressRatio, type ModelRegistry } from "./glb-loader";
 import { useLobby } from "./lobby-store";
 
@@ -34,9 +35,13 @@ function Billboard({ url }: { url: string | null }) {
     <mesh position={[0, PODIUM_HEIGHT + BILLBOARD_H / 2 + 0.05, -1.4]}>
       <planeGeometry args={[BILLBOARD_W, BILLBOARD_H]} />
       {url ? (
-        <Suspense fallback={grey}>
-          <BillboardImage url={url} />
-        </Suspense>
+        // A stale or broken thumbnail must not take the hall down: the grey
+        // plate stands in for this one billboard only.
+        <FallbackBoundary key={url} fallback={grey}>
+          <Suspense fallback={grey}>
+            <BillboardImage url={url} />
+          </Suspense>
+        </FallbackBoundary>
       ) : (
         grey
       )}

@@ -78,18 +78,24 @@ test("khách thường vào /admin/cars thấy trang 404", async ({ page }) => {
 
 test.describe("xe đang ẩn", () => {
   const slug = `e2e-hidden-${randomToken()}`;
+  // Unique to this car, so the raw-HTML check can't be fooled by UI strings
+  // (the draft notice text ships to every client in the i18n messages).
+  const secret = `hidden-marker-${randomToken()}`;
 
   test.beforeAll(async () => {
-    const { error } = await adminClient().from("cars").insert({
-      model_id: FERRARI_MODEL_ID,
-      slug,
-      year: 2024,
-      price: 10_000_000_000,
-      condition: "new",
-      fuel_type: "petrol",
-      mileage_km: 0,
-      is_published: false,
-    });
+    const { error } = await adminClient()
+      .from("cars")
+      .insert({
+        model_id: FERRARI_MODEL_ID,
+        slug,
+        year: 2024,
+        price: 10_000_000_000,
+        condition: "new",
+        fuel_type: "petrol",
+        mileage_km: 0,
+        description: { vi: secret, en: secret },
+        is_published: false,
+      });
     expect(error).toBeNull();
   });
 
@@ -113,7 +119,7 @@ test.describe("xe đang ẩn", () => {
   test("HTML thô của khách không chứa dữ liệu xe ẩn", async ({ request }) => {
     const html = await (await request.get(`/cars/${slug}`)).text();
     expect(html).not.toContain("Ferrari Roma");
-    expect(html).not.toContain("Bản nháp, chưa công khai");
+    expect(html).not.toContain(secret);
     expect(html).not.toMatch(/<img[^>]*fetchpriority="high"/i);
     expect(html).toMatch(/<meta name="robots" content="noindex/);
   });

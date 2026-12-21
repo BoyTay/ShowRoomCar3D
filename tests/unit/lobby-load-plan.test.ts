@@ -301,8 +301,8 @@ describe("planLoads: release", () => {
   const ready = (slug: string) => [slug, state("ready")] as const;
 
   it("releases exactly the farthest ready car that is neither focused nor selected (low)", () => {
-    // low budget is 3; 4 ready. c focused, a selected. Camera at x=-12 side:
-    // farthest of the rest is e (x=12), then d (x=6), b (x=-6).
+    // low budget is 3; a, b, c, d are ready (4). c is focused, a is selected,
+    // so b and d may go. Camera is on the x=-12 side: d (x=6) is farther.
     const plan = planLoads(
       input({
         quality: "low",
@@ -409,5 +409,84 @@ describe("planLoads: release", () => {
     );
     // 5 ready, budget 3 -> release 2: e then d.
     expect(plan.release).toEqual(["e", "d"]);
+  });
+
+  it("does not start a near car into a full budget, so nothing is evicted for it", () => {
+    // 5 ready cars fill the high budget; f is idle and within NEAR_RADIUS.
+    const cars = [...row(), car("f", 1)];
+    const plan = planLoads(
+      input({
+        cars,
+        focusedSlug: "c",
+        cameraPos: [0, 0, 0],
+        load: Object.fromEntries([
+          ready("a"),
+          ready("b"),
+          ready("c"),
+          ready("d"),
+          ready("e"),
+        ]),
+      }),
+    );
+    expect(plan).toEqual({ start: [], release: [] });
+  });
+
+  it("does not start a neighbour into a full budget", () => {
+    const cars = [...row(), car("f", 3)];
+    const plan = planLoads(
+      input({
+        cars,
+        focusedSlug: "c",
+        neighboursAllowed: true,
+        load: Object.fromEntries([
+          ready("a"),
+          ready("b"),
+          ready("c"),
+          ready("d"),
+          ready("e"),
+        ]),
+      }),
+    );
+    expect(plan).toEqual({ start: [], release: [] });
+  });
+
+  it("still starts the focused car into a full budget and releases the farthest other", () => {
+    const cars = [...row(), car("f", 1)];
+    const plan = planLoads(
+      input({
+        cars,
+        focusedSlug: "f",
+        cameraPos: [-12, 7, 14],
+        load: Object.fromEntries([
+          ready("a"),
+          ready("b"),
+          ready("c"),
+          ready("d"),
+          ready("e"),
+        ]),
+      }),
+    );
+    expect(plan.start).toEqual([{ slug: "f", auto: true }]);
+    expect(plan.release).toEqual(["e"]);
+  });
+
+  it("still starts the selected car into a full budget and releases the farthest other", () => {
+    const plan = planLoads(
+      input({
+        selectedSlug: "x",
+        cars: [...row(), car("x", 30)],
+        focusedSlug: "c",
+        cameraPos: [-12, 7, 14],
+        load: Object.fromEntries([
+          ready("a"),
+          ready("b"),
+          ready("c"),
+          ready("d"),
+          ready("e"),
+        ]),
+      }),
+    );
+    expect(plan.start).toEqual([{ slug: "x", auto: false }]);
+    expect(plan.release).toEqual(["e"]);
   });
 });

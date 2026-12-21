@@ -40,8 +40,9 @@ function distance(a: Vec3, car: PlanCar): number {
  * first). Cars that are loading, ready or errored are never started, and
  * neither are cars without a glbUrl. The selected car is the only explicit
  * user intent (auto: false); every other start is auto and is dropped once
- * autoBytes reaches AUTO_BYTES_CAP. The combined list is cut to the free
- * concurrency slots.
+ * autoBytes reaches AUTO_BYTES_CAP. Only the selected and focused cars may
+ * exceed LIVE_BUDGET; neighbours and near cars start only into free budget
+ * slots. The combined list is cut to the free concurrency slots.
  *
  * Release: when ready + loading + start exceeds LIVE_BUDGET, the farthest
  * ready cars go first. The focused and selected cars are never released, and
@@ -82,10 +83,27 @@ export function planLoads(i: LoadPlanInput): LoadPlan {
 
   const overCap = i.autoBytes >= AUTO_BYTES_CAP;
   const loading = i.cars.filter((c) => statusOf(c.slug) === "loading").length;
-  const free = Math.max(0, CONCURRENCY[i.quality] - loading);
-  const start = ordered.filter((s) => !(s.auto && overCap)).slice(0, free);
-
   const ready = i.cars.filter((c) => statusOf(c.slug) === "ready");
+  const free = Math.max(0, CONCURRENCY[i.quality] - loading);
+
+  // Only the selected and focused cars may push the live count over budget
+  // (release then makes room). Neighbours and near cars fill free budget
+  // slots only; otherwise they would evict a ready car that then becomes
+  // idle and near again, and the planner would load and release in a loop.
+  let roomForOthers = Math.max(
+    0,
+    LIVE_BUDGET[i.quality] - ready.length - loading,
+  );
+  const start = ordered
+    .filter((s) => !(s.auto && overCap))
+    .filter((s) => {
+      if (s.slug === i.selectedSlug || s.slug === i.focusedSlug) return true;
+      if (roomForOthers === 0) return false;
+      roomForOthers -= 1;
+      return true;
+    })
+    .slice(0, free);
+
   const live = ready.length + loading + start.length;
   const excess = live - LIVE_BUDGET[i.quality];
   const release =

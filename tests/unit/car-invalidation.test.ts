@@ -80,6 +80,7 @@ import {
   setCarPublished,
   updateCar,
 } from "@/app/[locale]/admin/cars/actions";
+import { writeAudit } from "@/lib/audit";
 
 function form(fields: Record<string, string>) {
   const data = new FormData();
@@ -241,6 +242,15 @@ describe("saveSlot", () => {
     mocks.dbError = { message: "boom" };
     expect(await saveSlot(null, slot(CAR))).toMatchObject({ ok: false });
     expect(mocks.tags).toEqual([]);
+  });
+});
+
+describe("saveSlot when the audit write fails", () => {
+  it("still expires the car and the lobby, as the slot is already saved", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(writeAudit).mockRejectedValueOnce(new Error("audit down"));
+    expect(await saveSlot(null, slot(CAR))).toMatchObject({ ok: false });
+    expect(mocks.tags).toEqual(EXPIRED);
   });
 });
 

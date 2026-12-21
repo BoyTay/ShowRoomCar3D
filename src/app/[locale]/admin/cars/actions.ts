@@ -324,6 +324,8 @@ export async function saveSlot(
   );
   if (error) return withValues(carFailure("saveSlot", error), values);
 
+  invalidateCar(carId.data);
+
   const audit = await auditOrFailed({
     actorId: user.id,
     action: "car.slot",
@@ -333,7 +335,6 @@ export async function saveSlot(
   });
   if (audit) return audit;
 
-  invalidateCar(carId.data);
   refresh();
   return { ok: true, id: carId.data };
 }

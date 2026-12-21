@@ -24,6 +24,17 @@ function debugFps(): boolean {
   }
 }
 
+/** Test-only opt-in: plays a steady FPS decline (see AdaptiveQuality). */
+function forceDecline(): boolean {
+  try {
+    return (
+      new URLSearchParams(location.search).get("adapt") === "force-decline"
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The 3D hall. Loaded only through next/dynamic (ssr: false) from LobbyIsland,
  * so nothing of three/R3F reaches the initial bundle of `/`.
@@ -39,6 +50,7 @@ export default function LobbyCanvas() {
   );
   // ssr: false, so location exists on the first render.
   const [fps] = useState(debugFps);
+  const [forced] = useState(forceDecline);
   const fpsRef = useRef<HTMLOutputElement>(null);
   // The drei <Html> labels portal into this layer laid over the canvas.
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -75,7 +87,7 @@ export default function LobbyCanvas() {
           }}
         >
           <LobbyCamera />
-          <AdaptiveQuality always={fps} />
+          <AdaptiveQuality measure={!fps} forceDecline={forced} />
           <LobbyScene />
           {fps ? <FpsCounter output={fpsRef} /> : null}
         </Canvas>

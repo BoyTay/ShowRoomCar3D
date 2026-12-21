@@ -685,38 +685,47 @@ test("đóng sảnh 3D chủ động không bị coi là mất ngữ cảnh", as
   await expect(page.getByRole("button", { name: "Chế độ 3D" })).toBeVisible();
 });
 
-test("?debug=fps hiện bộ đếm FPS", async ({ page }) => {
+test("?debug=fps hiện bộ đếm FPS và sảnh vẫn ở 3D", async ({ page }) => {
   await page.goto("/?debug=fps");
   await expect(page.getByTestId("fps-meter")).toHaveText(/^\d+ FPS$/, {
     timeout: 15_000,
   });
+  // The meter is a measuring tool: even a slow machine (software WebGL here
+  // runs well under 30 FPS) never loses quality or falls back to 2D.
+  await page.waitForTimeout(9_000);
+  await expect(page.getByTestId("lobby-canvas")).toBeVisible();
+  await expect(page.locator('[data-quality="high"]')).toHaveCount(1);
+  await expect(page.getByTestId("fps-meter")).toHaveText(/^\d+ FPS$/);
+  await expect(page.getByText("Máy chạy sảnh 3D chưa mượt")).toHaveCount(0);
 });
 
 test("FPS thấp kéo dài → 2D có thông báo, thử lại 3D ở chất lượng thấp", async ({
   page,
 }) => {
   const names = await hallCarNames();
-  // ?debug=fps draws every frame, so the monitor measures without any input;
-  // the throttle keeps a fast machine under 30 FPS too.
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
-  await page.goto("/?debug=fps");
+  // ?adapt=force-decline plays a steady decline instead of measuring one.
+  await page.goto("/?adapt=force-decline");
+  // The first step drops the quality, the second leaves 3D.
+  await expect(page.locator('[data-quality="low"]')).toHaveCount(1);
 
   const notice = page.getByRole("status").filter({
     hasText: "Máy chạy sảnh 3D chưa mượt nên đã chuyển sang 2D.",
   });
-  await expect(notice).toBeVisible({ timeout: 45_000 });
+  await expect(notice).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("lobby-canvas")).toHaveCount(0);
   await expect(grid(page)).toHaveCount(names.length);
   await expectNoViolations(page);
 
+  // The retry's new Canvas reads the flag again: drop it, or it would decline
+  // straight back to 2D.
+  await page.evaluate(() => history.replaceState(history.state, "", "/"));
   await notice.getByRole("button", { name: "Thử lại 3D" }).click();
   await expect(page.getByTestId("lobby-canvas")).toBeVisible();
-  await expect(page.locator('[data-quality="low"]')).toHaveCount(1);
+  await expect(hall(page)).toBeFocused();
   await expect(notice).toHaveCount(0);
 
-  // Not remembered: the next visit starts in 3D (at its own quality).
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+  // Not remembered: the next visit starts in 3D at its own quality.
   await page.goto("/");
   await expect(page.getByTestId("lobby-canvas")).toBeVisible();
+  await expect(page.locator('[data-quality="high"]')).toHaveCount(1);
 });

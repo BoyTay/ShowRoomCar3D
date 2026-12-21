@@ -28,7 +28,7 @@ type MotionEvents = {
  * draws frames in a row. A still hall draws none, and a monitor left running
  * across that gap would read the pause as one very slow frame.
  */
-function useCameraMoving(always: boolean) {
+function useCameraMoving() {
   const controls = useThree(
     (s) => s.controls,
   ) as unknown as MotionEvents | null;
@@ -50,19 +50,44 @@ function useCameraMoving(always: boolean) {
     };
   }, [controls]);
 
-  return { run, active: always || moving };
+  return { run, moving };
+}
+
+/** Test-only: plays a sustained decline, one step every `FORCED_STEP_MS`. */
+const FORCED_STEP_MS = 800;
+function ForcedDecline() {
+  const store = useLobbyStore();
+  useEffect(() => {
+    const id = setInterval(
+      () => applyPerformanceFallback(store),
+      FORCED_STEP_MS,
+    );
+    return () => clearInterval(id);
+  }, [store]);
+  return null;
 }
 
 /**
  * Inside the Canvas: watches the frame rate while the camera moves and steps
  * the hall down when it stays under 30 FPS (high → low quality → 2D), and
- * falls back to 2D when the WebGL context is really lost. `always` is the
- * `?debug=fps` Canvas, which draws every frame.
+ * falls back to 2D when the WebGL context is really lost.
+ *
+ * `measure` is false for the `?debug=fps` Canvas: that one is a measuring
+ * tool and must never change quality under the person reading the meter.
+ * `forceDecline` (`?adapt=force-decline`) replaces the measurement with a
+ * steady decline, so tests reach the fallback without depending on the
+ * machine's speed; it changes nothing unless someone opts in with the flag.
  */
-export function AdaptiveQuality({ always }: { always: boolean }) {
+export function AdaptiveQuality({
+  measure,
+  forceDecline,
+}: {
+  measure: boolean;
+  forceDecline: boolean;
+}) {
   const store = useLobbyStore();
   const gl = useThree((s) => s.gl);
-  const { run, active } = useCameraMoving(always);
+  const { run, moving } = useCameraMoving();
 
   // The browser's own event, while this Canvas is mounted: tearing the Canvas
   // down on purpose removes the listener before R3F releases the context.
@@ -73,7 +98,8 @@ export function AdaptiveQuality({ always }: { always: boolean }) {
     return () => canvas.removeEventListener("webglcontextlost", lost);
   }, [gl, store]);
 
-  if (!active) return null;
+  if (forceDecline) return <ForcedDecline />;
+  if (!measure || !moving) return null;
   return (
     <PerformanceMonitor
       // A new motion starts a new measurement.
@@ -83,10 +109,7 @@ export function AdaptiveQuality({ always }: { always: boolean }) {
       bounds={bounds}
       flipflops={FLIPFLOPS}
       onDecline={() => applyPerformanceFallback(store)}
-      onFallback={() => {
-        const s = store.getState();
-        if (s.mode === "3d") s.setMode("2d", "fps");
-      }}
+      onFallback={() => applyPerformanceFallback(store)}
     />
   );
 }

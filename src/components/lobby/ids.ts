@@ -1,6 +1,9 @@
 /** Anchor of the 2D grid under the hero; the 2D notice links to it. */
 export const LOBBY_GRID_ID = "lobby-grid";
 
+/** Id of the hall's keyboard-focusable group (focus goes back here after a retry). */
+export const LOBBY_HALL_ID = "lobby-hall";
+
 /** Id of the key help under the hall; the hall's aria-describedby points here. */
 export const LOBBY_KEYS_ID = "lobby-keys";
 

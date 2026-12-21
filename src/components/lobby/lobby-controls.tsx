@@ -12,7 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { isTypingTarget, readSwipe } from "@/lib/lobby/nav";
 import type { Mode } from "@/lib/lobby/types";
-import { LOBBY_KEYS_ID } from "./ids";
+import { LOBBY_HALL_ID, LOBBY_KEYS_ID } from "./ids";
 import { useLobby } from "./lobby-store";
 import { useHallActions } from "./use-hall-actions";
 
@@ -125,6 +125,7 @@ export function LobbyHall({
 
   return (
     <div
+      id={LOBBY_HALL_ID}
       role="group"
       aria-label={t("hall")}
       aria-describedby={LOBBY_KEYS_ID}

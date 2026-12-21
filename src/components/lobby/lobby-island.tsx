@@ -3,7 +3,7 @@
 import { ArrowDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { StoreApi } from "zustand/vanilla";
 import { Button } from "@/components/ui/button";
 import { readLobbyState } from "@/lib/lobby/history";
@@ -18,7 +18,7 @@ import {
   type LobbyState,
 } from "./lobby-store";
 import { CarPanel } from "./car-panel";
-import { LOBBY_GRID_ID } from "./ids";
+import { LOBBY_GRID_ID, LOBBY_HALL_ID } from "./ids";
 import { LobbyControls, LobbyHall } from "./lobby-controls";
 import { useLobbyHistorySync } from "./use-hall-actions";
 
@@ -149,7 +149,15 @@ function LobbyStage() {
   const setMode = useLobby((s) => s.setMode);
   const retry3d = useLobby((s) => s.retry3d);
   const [idle, setIdle] = useState(false);
+  // "Try 3D again" removes the button that had focus: put it on the hall.
+  const focusHall = useRef(false);
   useLobbyHistorySync();
+
+  useEffect(() => {
+    if (mode !== "3d" || !focusHall.current) return;
+    focusHall.current = false;
+    document.getElementById(LOBBY_HALL_ID)?.focus();
+  }, [mode]);
 
   // Ask for the 3D bundle only once the page has painted and gone quiet.
   useEffect(() => {
@@ -189,7 +197,10 @@ function LobbyStage() {
                 type="button"
                 variant="secondary"
                 size="sm"
-                onClick={retry3d}
+                onClick={() => {
+                  focusHall.current = true;
+                  retry3d();
+                }}
               >
                 {t("retry3d")}
               </Button>

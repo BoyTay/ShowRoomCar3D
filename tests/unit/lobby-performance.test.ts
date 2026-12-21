@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { applyPerformanceFallback } from "@/components/lobby/performance";
+import {
+  applyContextLost,
+  applyPerformanceFallback,
+} from "@/components/lobby/performance";
 import {
   createLobbyStore,
   MODE_STORAGE_KEY,
@@ -47,7 +50,32 @@ describe("applyPerformanceFallback", () => {
   });
 });
 
+describe("fallbacks outside 3D", () => {
+  test("a fallback while already in 2D changes nothing", () => {
+    const store = init("high");
+    store.getState().setMode("2d", "user");
+    applyPerformanceFallback(store);
+    applyContextLost(store);
+    expect(store.getState()).toMatchObject({
+      mode: "2d",
+      modeReason: "user",
+      quality: "high",
+    });
+  });
+});
+
 describe("context loss and retry", () => {
+  test("applyContextLost leaves 3D with its own reason, not remembered", () => {
+    const setItem = stubStorage();
+    const store = init("high");
+    applyContextLost(store);
+    expect(store.getState()).toMatchObject({
+      mode: "2d",
+      modeReason: "context-lost",
+    });
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
   test("context-lost goes to 2D without touching storage", () => {
     const setItem = stubStorage();
     const store = init("high");

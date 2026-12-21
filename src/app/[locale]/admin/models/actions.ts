@@ -16,6 +16,7 @@ import {
   type SaveState,
   withValues,
 } from "@/lib/admin/catalog-form";
+import { invalidateCatalog } from "@/lib/catalog/cache";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { modelSchema, optionSchema } from "@/lib/validation/catalog";
 
@@ -102,6 +103,9 @@ export async function saveModel(
       return withValues({ ok: false, error: "not_found" }, values);
     savedId = id;
   }
+
+  // A model edited shows on every public car page of that model.
+  if (id !== undefined) invalidateCatalog();
 
   const audit = await auditOrFailed({
     actorId: user.id,

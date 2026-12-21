@@ -15,6 +15,7 @@ import {
 } from "@/lib/admin/upload-rules";
 import type { ActionData } from "@/lib/action-result";
 import { publicAssetUrl } from "@/lib/assets";
+import { invalidateCar } from "@/lib/catalog/cache";
 import { inspectGlb, type GlbIssue } from "@/lib/glb/inspect";
 import type { I18nText } from "@/lib/i18n-text";
 import { readImageSize } from "@/lib/media/image-size";
@@ -370,6 +371,8 @@ export async function attachUpload(
     if (previous && previous !== path)
       await removeObjects(admin, bucket, [previous]);
 
+    invalidateCar(car.id);
+
     const audit = await auditOrFail({
       actorId: user.id,
       action: "model.attach",
@@ -429,6 +432,8 @@ export async function attachUpload(
     if (previous && previous !== thumbnailPath)
       await removeObjects(admin, bucket, [previous]);
   }
+
+  invalidateCar(car.id);
 
   const audit = await auditOrFail({
     actorId: user.id,
@@ -495,6 +500,8 @@ export async function removeMedia(input: {
   // The row is gone first: a failed file delete leaves an orphan, never a broken gallery.
   await removeObjects(createAdminSupabase(), "car-media", files);
 
+  invalidateCar(row.car_id);
+
   const audit = await auditOrFail({
     actorId: user.id,
     action: "media.remove",
@@ -542,6 +549,8 @@ export async function updateMediaMeta(input: {
   if (error) return failed("update car_media meta", error);
   const row = data[0];
   if (!row) return fail("not_found");
+
+  invalidateCar(row.car_id);
 
   const audit = await auditOrFail({
     actorId: user.id,
@@ -593,6 +602,8 @@ export async function moveMedia(input: {
     const moved = await setSortOrder(db, item.id, index);
     if (moved) return moved;
   }
+
+  invalidateCar(row.car_id);
 
   const audit = await auditOrFail({
     actorId: user.id,

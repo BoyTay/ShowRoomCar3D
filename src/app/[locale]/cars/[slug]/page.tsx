@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { cache, Suspense } from "react";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
@@ -80,6 +80,8 @@ const loadPublicCar = cache(async (slug: string) => {
   try {
     return await getPublicCarDetail(slug);
   } catch (error) {
+    // Not Next's own prerender/dynamic signals: those must reach the framework.
+    unstable_rethrow(error);
     console.error("getPublicCarDetail failed", error);
     return null;
   }
@@ -191,6 +193,12 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
 
   const { car, brand, model, specs, media } = detail;
   const name = `${brand.name} ${model.name}`;
+  // Status and the deposit button come from the cached public read, so they can
+  // lag by up to a minute. Order and deposit code must either expire the car's
+  // `car-id:<id>` tag whenever it changes cars.status (the sync_car_status
+  // trigger does so in the DB, outside any Server Action) or move this into a
+  // dynamic <Suspense> hole. The deposit check itself must stay authoritative
+  // on the server.
   const status = statusBadge(car.status);
   const depositOpen = canDeposit(car);
 

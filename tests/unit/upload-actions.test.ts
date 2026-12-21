@@ -231,6 +231,8 @@ type World = {
   mediaRow?: { id: string; car_id: string; type: string; url: string } | null;
   carUpdateError?: { code?: string; message: string };
   mediaInsertError?: { code?: string; message: string };
+  /** Updating the sort order of this media id fails (the writes before it went through). */
+  sortFailsFor?: string;
   /** `updateMediaMeta` finds no row (unknown id, or RLS hides it). */
   metaMissing?: boolean;
 };
@@ -250,6 +252,8 @@ function world(w: World = {}) {
       case "select:car_media":
         return { data: op.single ? (w.mediaRow ?? null) : media };
       case "update:car_media":
+        if (w.sortFailsFor && op.filters.some((f) => f[1] === w.sortFailsFor))
+          return { error: { message: "boom" } };
         return {
           data: w.metaMissing ? [] : [{ id: MEDIA_ID, car_id: CAR }],
         };
@@ -785,6 +789,30 @@ describe("attachUpload: success paths", () => {
     );
   });
 
+  it("still expires the public page when shifting the gallery for a cover fails half way", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    world({
+      media: [
+        { id: "m1", sort_order: 0 },
+        { id: "m2", sort_order: 1 },
+      ],
+      sortFailsFor: "m2",
+    });
+    const big = path("cover", "big");
+    const small = path("cover", "small");
+    mocks.files.set(big, fixture("media", "tiny.webp"));
+    mocks.files.set(small, fixture("media", "tiny.webp"));
+    const res = await attachUpload({
+      carId: CAR,
+      kind: "cover",
+      path: big,
+      path640: small,
+    });
+    expect(res).toMatchObject({ ok: false });
+    expect(opsOf("insert:car_media")).toEqual([]);
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
+  });
+
   it("keeps the previous thumbnail and drops both new files when the move fails", async () => {
     mocks.moveError = { message: "boom" };
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -1215,6 +1243,23 @@ describe("moveMedia", () => {
       [[["id", MEDIA_ID]], { sort_order: 1 }],
     ]);
     expect(mocks.audits[0]).toMatchObject({ action: "media.move" });
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
+  });
+
+  it("still expires the public page when a reorder fails half way", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    world({
+      media: [
+        { id: MEDIA_ID, sort_order: 0 },
+        { id: "m2", sort_order: 1 },
+      ],
+      mediaRow: { id: MEDIA_ID, car_id: CAR, type: "image", url: "" },
+      sortFailsFor: MEDIA_ID,
+    });
+    const res = await moveMedia({ mediaId: MEDIA_ID, direction: "down" });
+    expect(res).toMatchObject({ ok: false });
+    // m2 was already moved up before the second write failed.
+    expect(opsOf("update:car_media")).toHaveLength(2);
     expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
   });
 

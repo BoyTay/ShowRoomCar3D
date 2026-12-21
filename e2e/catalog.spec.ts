@@ -21,7 +21,10 @@ const HERO_IMG = /<img[^>]*fetchpriority="high"/i;
 test("xe đã công khai: ảnh hero nằm sẵn trong HTML đầu tiên", async ({
   request,
 }) => {
-  const html = await (await request.get("/cars/ferrari-roma-2020")).text();
+  const response = await request.get("/cars/ferrari-roma-2020");
+  // Served from the prerendered shell, not rendered on request.
+  expect(response.headers()["x-nextjs-prerender"]).toBe("1");
+  const html = await response.text();
   const hero = html.search(HERO_IMG);
   expect(hero).toBeGreaterThan(-1);
   expect(html).toContain("Ferrari Roma");

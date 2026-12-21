@@ -330,8 +330,12 @@ export async function attachUpload(
   const warnings = checks.flatMap((c) => (isFail(c) ? [] : c.warnings));
   // What this call has put in Storage and must delete again if a later step fails.
   let uploaded = paths;
+  // Set once rows of the gallery may have been rewritten: a failure after that
+  // still leaves the public page out of date, so it must be refreshed too.
+  let reordered = false;
   const discard = async (result: Fail) => {
     await removeObjects(admin, bucket, uploaded);
+    if (reordered) invalidateCar(car.id);
     return result;
   };
 
@@ -390,6 +394,7 @@ export async function attachUpload(
 
   if (kind === "cover") {
     // The cover goes first; everything else moves down one place.
+    reordered = true;
     for (const [index, row] of rows.entries()) {
       const moved = await setSortOrder(db, row.id, index + 1);
       if (moved) return discard(moved);
@@ -600,7 +605,11 @@ export async function moveMedia(input: {
   for (const [index, item] of order.entries()) {
     if (item.sort_order === index) continue;
     const moved = await setSortOrder(db, item.id, index);
-    if (moved) return moved;
+    if (moved) {
+      // Earlier items may already have moved: the page must not keep the old order.
+      invalidateCar(row.car_id);
+      return moved;
+    }
   }
 
   invalidateCar(row.car_id);

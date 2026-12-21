@@ -110,6 +110,12 @@ function LobbyIslandMounted({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Changing the header currency refreshes the page's props; the store (and
+  // with it the Canvas) stays, only the prices follow.
+  useEffect(() => {
+    store?.getState().setPricing(currency, rates);
+  }, [store, currency, rates]);
+
   if (!store) return null;
   return (
     <LobbyStoreProvider store={store}>

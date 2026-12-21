@@ -19,7 +19,9 @@
     "prev": "Previous car",
     "next": "Next car",
     "search": "Find a car",
-    "keys": "Use ← → to switch cars, Enter to open, Esc to go back, drag to look around."
+    "keys": "Use ← → to switch cars, Enter to open, Esc to go back, drag to look around.",
+    "list": "Cars in the hall",
+    "modelError": "Model failed to load"
   },
   "LocaleSwitcher": {
     "label": "Language",

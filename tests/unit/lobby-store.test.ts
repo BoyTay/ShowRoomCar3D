@@ -140,3 +140,12 @@ describe("camera rig in the store", () => {
     expect(store.getState().cameraMoving).toBe(true);
   });
 });
+
+describe("setPricing", () => {
+  test("replaces the display currency and rates", () => {
+    const store = init(["a"].map(car));
+    store.getState().setPricing("USD", { USD: 0.00004 });
+    expect(store.getState().currency).toBe("USD");
+    expect(store.getState().rates).toEqual({ USD: 0.00004 });
+  });
+});

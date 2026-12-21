@@ -54,6 +54,11 @@ export type LobbyState = {
   markReady(): void;
   setCamera(rig: CameraRig | null): void;
   setCameraMoving(moving: boolean): void;
+  /** The header's display currency changed (the page refreshed its props). */
+  setPricing(
+    currency: Currency,
+    rates: Partial<Record<ForeignCurrency, number>>,
+  ): void;
   /** Forwards to the camera rig; does nothing before the Canvas has one. */
   flyTo(pose: Pose, smooth: boolean): void;
   dolly(distance: number, smooth: boolean): void;
@@ -116,6 +121,7 @@ export function createLobbyStore(
     markReady: () => set({ ready: true }),
     setCamera: (camera) => set({ camera }),
     setCameraMoving: (cameraMoving) => set({ cameraMoving }),
+    setPricing: (currency, rates) => set({ currency, rates }),
     flyTo: (pose, smooth) => get().camera?.flyTo(pose, smooth),
     dolly: (distance, smooth) => get().camera?.dolly(distance, smooth),
   }));

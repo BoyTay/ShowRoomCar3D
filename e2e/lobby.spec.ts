@@ -247,3 +247,104 @@ test("giảm chuyển động: camera nhảy thẳng", async ({ page }) => {
   expect(await cameraMovingSeen(page)).not.toContain("true");
   await expect(hall(page)).toHaveAttribute("data-camera-moving", "false");
 });
+
+/** The list button of a car, by slug. */
+const listButton = (page: Page, slug: string) =>
+  page.getByRole("button").and(page.getByTestId(`lobby-car-${slug}`));
+
+/** Splits a list button's name "Brand Model Year, price[, status]". */
+function parseCarName(name: string) {
+  const [title = "", price = ""] = name.split(", ");
+  const match = /^(.*) (\d{4})$/.exec(title);
+  if (!match) throw new Error(`unexpected car name: ${name}`);
+  return { brandModel: match[1]!, year: match[2]!, price };
+}
+
+test("nhãn xe khi focus, đổi tiền tệ và rê chuột", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
+    timeout: 15_000,
+  });
+  const order = await slugsByX(page);
+  const first = order[0]!;
+  const canvas = page.getByTestId("lobby-canvas");
+  const canvasId = await canvas.getAttribute("data-canvas-id");
+  expect(canvasId).toBeTruthy();
+
+  // Tab from the hall lands on the list's first car (smallest slot x).
+  await hall(page).focus();
+  await page.keyboard.press("Tab");
+  const button = listButton(page, first);
+  await expect(button).toBeFocused();
+  // The keyboard list shows itself while it holds focus (skip-link style).
+  await expect(button).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "Danh sách xe trong sảnh" }),
+  ).toBeVisible();
+
+  const name = await button.evaluate((el) => el.textContent ?? "");
+  const { brandModel, year, price } = parseCarName(name);
+  // formatMoney puts a no-break space before the symbol.
+  expect(price).toMatch(/^[\d.]+\s₫$/);
+  const label = page.getByTestId("lobby-label");
+  await expect(label).toBeVisible();
+  await expect(label).toContainText(brandModel);
+  await expect(label).toContainText(year);
+  await expect(label).toContainText(price);
+  await expect(label).not.toContainText("tham khảo");
+  // Focusing a car from the list must not fly the camera.
+  await expect(hall(page)).toHaveAttribute("data-camera-moving", "false");
+  // The open list and the label keep the page accessible.
+  await expectNoViolations(page);
+
+  // Switch the display currency; the hall keeps its canvas.
+  await page.getByLabel("Tiền tệ hiển thị").selectOption("USD");
+  await button.focus();
+  await expect(label).toContainText(/≈ .*US\$.*\(tham khảo\)/);
+  await expect(label).toContainText(price);
+  expect(await canvas.getAttribute("data-canvas-id")).toBe(canvasId);
+
+  // Blur hides the label again.
+  await hall(page).focus();
+  await expect(label).toHaveCount(0);
+
+  // Back to the overview, then point at the canvas centre: the overview looks
+  // at the middle of the slots, so the car nearest that x is under the mouse.
+  await page.keyboard.press("Escape");
+  await expect(hall(page)).toHaveAttribute("data-camera-moving", "false", {
+    timeout: 5_000,
+  });
+  const xs = await page
+    .locator('[data-testid^="lobby-car-"]')
+    .evaluateAll((els) =>
+      els.map((el) => ({
+        slug: (el.getAttribute("data-testid") ?? "").replace("lobby-car-", ""),
+        x: Number(el.getAttribute("data-slot-x")),
+      })),
+    );
+  const mid = xs.reduce((sum, c) => sum + c.x, 0) / xs.length;
+  const middle = xs.reduce((best, c) =>
+    Math.abs(c.x - mid) < Math.abs(best.x - mid) ? c : best,
+  );
+  const middleName = parseCarName(
+    await listButton(page, middle.slug).evaluate((el) => el.textContent ?? ""),
+  );
+
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("canvas has no box");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+    steps: 4,
+  });
+  await expect(label).toBeVisible();
+  await expect(label).toContainText(middleName.brandModel);
+  await expect
+    .poll(() => page.evaluate(() => document.body.style.cursor))
+    .toBe("pointer");
+
+  // Leaving the cars clears the hover.
+  await page.mouse.move(box.x + 4, box.y + box.height - 4);
+  await expect(label).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => document.body.style.cursor))
+    .not.toBe("pointer");
+});

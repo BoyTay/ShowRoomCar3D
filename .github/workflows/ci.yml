@@ -45,6 +45,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Linux hands out ports 32768-60999 for outgoing connections; one of them
+      # (an image download, say) can take a Supabase port before it starts.
+      - name: Keep the Supabase ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - name: Start local Supabase (DB, auth, storage only)
         run: npx supabase start -x realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
       - name: RLS and schema tests (pgTAP)
@@ -62,6 +66,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Linux hands out ports 32768-60999 for outgoing connections; one of them
+      # (an image download, say) can take a Supabase port before it starts.
+      - name: Keep the Supabase ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - name: Start local Supabase (with auth email in Mailpit)
         run: npx supabase start -x realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
       - name: Write .env.local from the local stack

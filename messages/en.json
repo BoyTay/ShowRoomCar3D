@@ -3,10 +3,30 @@
     "title": "3D Supercar Showroom",
     "description": "Walk a 3D supercar showroom, explore every car and reserve it online."
   },
-  "Home": {
+  "Lobby": {
     "title": "3D Supercar Showroom",
-    "subtitle": "The 3D showroom is under construction.",
-    "viewCars": "Browse cars"
+    "subtitle": "Walk the hall and click a car for details.",
+    "mode2d": "2D view",
+    "mode3d": "3D view",
+    "noWebgl": "Your device does not support 3D.",
+    "weakDevice": "Your device looks slow, so the hall is in 2D.",
+    "try3d": "Show 3D anyway",
+    "fpsFallback": "The 3D hall was not smooth on this device, so it switched to 2D.",
+    "contextLost": "The 3D hall hit a problem and switched to 2D.",
+    "retry3d": "Try 3D again",
+    "empty": "No cars in the hall yet.",
+    "gridTitle": "Cars in the hall",
+    "allCars": "See all cars",
+    "loading": "Preparing the hall…",
+    "hall": "3D showroom hall",
+    "prev": "Previous car",
+    "next": "Next car",
+    "search": "Find a car",
+    "keys": "Use ← → to switch cars, Enter to open, Esc to go back, drag to look around.",
+    "list": "Cars in the hall",
+    "modelError": "Model failed to load",
+    "details": "View details",
+    "back": "Back to the hall"
   },
   "LocaleSwitcher": {
     "label": "Language",
@@ -320,7 +340,13 @@
       "label": "3D model",
       "source": "source"
     },
-    "loading": "Loading car details…"
+    "loading": "Loading car details…",
+    "view3d": "View in 3D",
+    "close3d": "Close",
+    "modelError": "Model failed to load",
+    "stageLabel": "3D model of {name}, drag to rotate",
+    "stageLoading": "Loading the model…",
+    "stageProgress": "Loading the model… {percent}%"
   },
   "Favorites": {
     "title": "Favorite cars",
@@ -600,7 +626,8 @@
     "model": {
       "has": "The car has a 3D model.",
       "none": "The car has no 3D model yet.",
-      "open": "Open model file"
+      "open": "Open model file",
+      "preview3d": "Preview"
     }
   }
 }

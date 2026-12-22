@@ -6,5 +6,8 @@ export default defineConfig({
   test: {
     include: ["tests/unit/**/*.test.ts", "tests/unit/**/*.test.tsx"],
     environment: "node",
+    // next-intl imports "next/navigation" without an extension, which Node ESM
+    // cannot resolve from node_modules; let Vite resolve it instead.
+    server: { deps: { inline: ["next-intl"] } },
   },
 });

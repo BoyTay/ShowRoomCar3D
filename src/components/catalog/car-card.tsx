@@ -9,6 +9,19 @@ import type { CarCard as CarCardData } from "@/lib/catalog/queries";
 
 const PLACEHOLDER = "/placeholder-car.svg";
 
+/** The fields a card shows; a full `car_cards` row fits, and so does a lobby car mapped to it. */
+export type CarCardFields = Pick<
+  CarCardData,
+  | "id"
+  | "slug"
+  | "brand_name"
+  | "model_name"
+  | "year"
+  | "price"
+  | "status"
+  | "thumbnail_url"
+>;
+
 /**
  * Listing card, reused by /cars and /account/favorites. The whole card is one
  * link (stretched); the favourite heart sits above it (`relative z-10`).
@@ -17,7 +30,7 @@ export function CarCard({
   car,
   favorited = false,
 }: {
-  car: CarCardData;
+  car: CarCardFields;
   favorited?: boolean;
 }) {
   const name = `${car.brand_name} ${car.model_name}`;

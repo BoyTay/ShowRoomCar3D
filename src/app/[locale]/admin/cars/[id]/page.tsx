@@ -10,6 +10,7 @@ import {
   SlotForm,
   SpecsForm,
 } from "@/components/admin/car-forms";
+import { Car3dButton } from "@/components/catalog/car-3d-button";
 import { MediaList, type MediaItem } from "@/components/admin/media-list";
 import { UploadField } from "@/components/admin/upload-field";
 import { Link } from "@/i18n/navigation";
@@ -87,6 +88,11 @@ async function CarEditor({ params }: { params: Promise<{ id: string }> }) {
     c.model_author &&
     c.model_source_url
   );
+  const carModel = models.data.find((m) => m.id === c.model_id);
+  // The 3D preview's title; the slug when the model is out of reach.
+  const carName = carModel
+    ? `${carModel.brands?.name ?? ""} ${carModel.name}`.trim()
+    : c.slug;
   const specs = c.car_specs;
   const slot = c.showroom_slots;
 
@@ -199,14 +205,21 @@ async function CarEditor({ params }: { params: Promise<{ id: string }> }) {
           {c.glb_url ? t("model.has") : t("model.none")}
         </p>
         {c.glb_url ? (
-          <a
-            href={publicAssetUrl("car-models", c.glb_url)}
-            target="_blank"
-            rel="noreferrer"
-            className="w-fit text-sm underline"
-          >
-            {t("model.open")}
-          </a>
+          <div className="flex flex-wrap items-center gap-4">
+            <Car3dButton
+              glbUrl={publicAssetUrl("car-models", c.glb_url)}
+              name={carName}
+              label={t("model.preview3d")}
+            />
+            <a
+              href={publicAssetUrl("car-models", c.glb_url)}
+              target="_blank"
+              rel="noreferrer"
+              className="w-fit text-sm underline"
+            >
+              {t("model.open")}
+            </a>
+          </div>
         ) : null}
         <UploadField
           carId={c.id}

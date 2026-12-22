@@ -58,8 +58,8 @@ export async function SiteHeader() {
           </nav>
         </div>
         <div className="flex items-center gap-4">
-          {/* usePathname/useParams are request-time on routes with dynamic
-              params such as /cars/[slug], so the switcher must be in Suspense. */}
+          {/* The switcher reads the path only when used (from the address
+              bar); the boundary stays so it never blocks the shell. */}
           <Suspense
             fallback={<span className="inline-block h-8 w-24" aria-hidden />}
           >

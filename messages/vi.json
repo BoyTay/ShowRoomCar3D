@@ -3,10 +3,30 @@
     "title": "Showroom siêu xe 3D",
     "description": "Dạo sảnh trưng bày siêu xe ba chiều, xem chi tiết và đặt cọc trực tuyến."
   },
-  "Home": {
+  "Lobby": {
     "title": "Showroom siêu xe 3D",
-    "subtitle": "Sảnh trưng bày 3D đang được xây dựng.",
-    "viewCars": "Xem danh sách xe"
+    "subtitle": "Dạo quanh sảnh, bấm vào xe để xem chi tiết.",
+    "mode2d": "Chế độ 2D",
+    "mode3d": "Chế độ 3D",
+    "noWebgl": "Thiết bị của bạn không hỗ trợ 3D.",
+    "weakDevice": "Thiết bị có vẻ yếu nên sảnh đang ở chế độ 2D.",
+    "try3d": "Vẫn xem 3D",
+    "fpsFallback": "Máy chạy sảnh 3D chưa mượt nên đã chuyển sang 2D.",
+    "contextLost": "Sảnh 3D gặp sự cố nên đã chuyển sang 2D.",
+    "retry3d": "Thử lại 3D",
+    "empty": "Sảnh chưa có xe.",
+    "gridTitle": "Xe trong sảnh",
+    "allCars": "Xem tất cả xe",
+    "loading": "Đang chuẩn bị sảnh…",
+    "hall": "Sảnh trưng bày 3D",
+    "prev": "Xe trước",
+    "next": "Xe sau",
+    "search": "Tìm xe",
+    "keys": "Dùng ← → để chuyển xe, Enter để mở, Esc để quay lại, kéo chuột để xoay.",
+    "list": "Danh sách xe trong sảnh",
+    "modelError": "Không tải được mô hình",
+    "details": "Xem chi tiết",
+    "back": "Về sảnh"
   },
   "LocaleSwitcher": {
     "label": "Ngôn ngữ",
@@ -320,7 +340,13 @@
       "label": "Mô hình 3D",
       "source": "nguồn"
     },
-    "loading": "Đang tải thông tin xe…"
+    "loading": "Đang tải thông tin xe…",
+    "view3d": "Xem 3D",
+    "close3d": "Đóng",
+    "modelError": "Không tải được mô hình",
+    "stageLabel": "Mô hình 3D của {name}, kéo để xoay",
+    "stageLoading": "Đang tải mô hình…",
+    "stageProgress": "Đang tải mô hình… {percent}%"
   },
   "Favorites": {
     "title": "Xe yêu thích",
@@ -600,7 +626,8 @@
     "model": {
       "has": "Xe đã có mô hình 3D.",
       "none": "Xe chưa có mô hình 3D.",
-      "open": "Mở tệp mô hình"
+      "open": "Mở tệp mô hình",
+      "preview3d": "Xem trước"
     }
   }
 }

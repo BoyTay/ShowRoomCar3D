@@ -20,11 +20,18 @@ export function FavoriteButton({
   carId,
   favorited,
   name,
+  next,
 }: {
   carId: string;
   favorited: boolean;
   /** Car name, so each heart in a grid has a distinct accessible name. */
   name: string;
+  /**
+   * Where a signed-out visitor returns after signing in. Defaults to the
+   * current page; the 3D lobby passes the open car's page, because the
+   * router's URL there stays the hall's.
+   */
+  next?: string;
 }) {
   const t = useTranslations("Favorites");
   const pathname = usePathname();
@@ -43,7 +50,7 @@ export function FavoriteButton({
       <input
         type="hidden"
         name="next"
-        value={search ? `${pathname}?${search}` : pathname}
+        value={next ?? (search ? `${pathname}?${search}` : pathname)}
       />
       {state.ok ? null : (
         <span

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { cache, Suspense } from "react";
+import { Car3dButton } from "@/components/catalog/car-3d-button";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
 import { Gallery, type GalleryItem } from "@/components/catalog/gallery";
 import { ModelCredit } from "@/components/catalog/model-credit";
@@ -207,6 +208,7 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
   const panoramas = media.filter((m) => m.type === "panorama");
   // `media` is already sorted by sort_order; the first image is the hero.
   const hero = images[0];
+  const glbUrl = car.glb_url ? publicAssetUrl("car-models", car.glb_url) : null;
 
   const altFor = (m: CarMedia, i: number) =>
     pickLocale(text(m.alt), locale) ||
@@ -316,6 +318,7 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
                 <Price vnd={car.price} />
               </Suspense>
               <StatusBadge status={car.status} />
+              {glbUrl ? <Car3dButton glbUrl={glbUrl} name={name} /> : null}
             </div>
           </div>
 

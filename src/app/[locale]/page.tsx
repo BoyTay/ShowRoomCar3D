@@ -1,17 +1,29 @@
-import { useTranslations } from "next-intl";
-import { buttonVariants } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { Suspense } from "react";
+import { LobbyGrid } from "@/components/lobby/lobby-grid";
+import { LobbyIslandLoader } from "@/components/lobby/lobby-island-loader";
+import { LobbyShell } from "@/components/lobby/lobby-shell";
+import { tryLobbyCars } from "@/lib/catalog/lobby";
 
-export default function HomePage() {
-  const t = useTranslations("Home");
+// Next 16 + cacheComponents: getLobbyCars is "use cache" (tag "lobby"), so the
+// hero, heading and empty state belong to the prerendered shell. The island and
+// the grid read cookies (currency, favourites) and stream in behind <Suspense>.
+// If the read fails (null: a build without a database, say), the shell is not
+// marked empty and both holes read the cars again at request time.
+export default async function HomePage() {
+  const cars = await tryLobbyCars();
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-start gap-4 px-6 py-16">
-      <h1 className="text-4xl font-semibold tracking-tight">{t("title")}</h1>
-      <p className="text-muted-foreground">{t("subtitle")}</p>
-      {/* Temporary entry point until Phase 3 replaces this page with the lobby. */}
-      <Link href="/cars" className={buttonVariants()}>
-        {t("viewCars")}
-      </Link>
-    </main>
+    <LobbyShell
+      empty={cars?.length === 0}
+      island={
+        <Suspense fallback={null}>
+          <LobbyIslandLoader />
+        </Suspense>
+      }
+      grid={
+        <Suspense fallback={null}>
+          <LobbyGrid cars={cars} />
+        </Suspense>
+      }
+    />
   );
 }

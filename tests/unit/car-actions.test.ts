@@ -100,6 +100,6 @@ describe("updateCar: description", () => {
       { description: { vi: "Xe đẹp", en: "Nice" } },
     ]);
     // The public page shows the description: its cache entry is expired.
-    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses"]);
+    expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses", "lobby"]);
   });
 });

@@ -1,0 +1,178 @@
+"use client";
+
+import { ChevronLeft } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
+import { Suspense, useEffect, useRef } from "react";
+import { FavoriteButton } from "@/components/catalog/favorite-button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { getPathname, Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { statusBadge } from "@/lib/catalog/status";
+import { carTitle } from "@/lib/lobby/label";
+import { lobbyPrice } from "@/lib/lobby/price";
+import type { LobbyCar } from "@/lib/lobby/types";
+import { CAR_PANEL_HEADING_ID } from "./ids";
+import { useLobby } from "./lobby-store";
+import { useHallActions } from "./use-hall-actions";
+
+/** Same footprint as the heart (Button size="icon") while it suspends. */
+function FavoritePlaceholder() {
+  return <span className="inline-block size-8 shrink-0" aria-hidden />;
+}
+
+/** The car's main figures; a figure the car lacks is left out. */
+function useSpecRows(car: LobbyCar): { label: string; value: string }[] {
+  const t = useTranslations("Car.specs");
+  const { horsepower, accel0100, topSpeedKmh } = car.specs;
+  return [
+    horsepower != null && {
+      label: t("horsepower"),
+      value: t("horsepowerValue", { value: horsepower }),
+    },
+    accel0100 != null && {
+      label: t("accel"),
+      value: t("accelValue", { value: accel0100 }),
+    },
+    topSpeedKmh != null && {
+      label: t("topSpeed"),
+      value: t("topSpeedValue", { value: topSpeedKmh }),
+    },
+  ].filter((row): row is { label: string; value: string } => Boolean(row));
+}
+
+/**
+ * Info panel of the open car (`selectedSlug`): a non-modal dialog sliding in
+ * from the right (a bottom sheet under 768 px; no slide with reduced motion).
+ * Opening a car moves focus to its heading; closing it is the hall's job
+ * (focus returns to the car's list button). Nothing here asks the server:
+ * the data is the lobby's own.
+ */
+export function CarPanel() {
+  const car = useLobby((s) =>
+    s.selectedSlug === null
+      ? undefined
+      : s.cars.find((c) => c.slug === s.selectedSlug),
+  );
+  if (!car) return null;
+  return <CarPanelBody car={car} />;
+}
+
+function CarPanelBody({ car }: { car: LobbyCar }) {
+  const t = useTranslations("Lobby");
+  const tCurrency = useTranslations("Currency");
+  const tStatus = useTranslations("Cars.status");
+  const locale = useLocale() as Locale;
+  const currency = useLobby((s) => s.currency);
+  const rates = useLobby((s) => s.rates);
+  const favorited = useLobby((s) => s.favoriteIds.includes(car.id));
+  const failed = useLobby((s) => s.load[car.slug]?.status === "error");
+  const actions = useHallActions();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const specs = useSpecRows(car);
+
+  const name = `${carTitle(car)} ${car.year}`;
+  const { main, approxAmount } = lobbyPrice(
+    car.priceVnd,
+    currency,
+    rates,
+    locale,
+  );
+  const badge = statusBadge(car.status);
+
+  // Each car the panel opens on takes the focus to its heading.
+  useEffect(() => {
+    heading.current?.focus();
+  }, [car.slug]);
+
+  return (
+    <section
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={CAR_PANEL_HEADING_ID}
+      data-testid="lobby-car-panel"
+      className="bg-background text-foreground absolute inset-x-0 bottom-0 z-30 flex h-[55svh] flex-col gap-4 overflow-y-auto rounded-t-2xl border p-5 shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none md:inset-x-auto md:top-16 md:right-4 md:bottom-4 md:h-auto md:w-[380px] md:rounded-2xl max-md:starting:translate-y-full md:starting:translate-x-[calc(100%+1rem)]"
+    >
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="-ml-2 self-start"
+        onClick={() => actions.close()}
+      >
+        <ChevronLeft aria-hidden="true" />
+        {t("back")}
+      </Button>
+
+      {car.thumbnailUrl ? (
+        <Image
+          src={car.thumbnailUrl}
+          alt=""
+          width={340}
+          height={191}
+          unoptimized
+          className="bg-muted aspect-video w-full shrink-0 rounded-lg object-cover"
+        />
+      ) : null}
+
+      <div className="flex items-start justify-between gap-3">
+        <h2
+          ref={heading}
+          id={CAR_PANEL_HEADING_ID}
+          tabIndex={-1}
+          className="text-xl font-semibold tracking-tight outline-none"
+        >
+          {name}
+        </h2>
+        <Suspense fallback={<FavoritePlaceholder />}>
+          <FavoriteButton
+            carId={car.id}
+            favorited={favorited}
+            name={name}
+            next={getPathname({ href: `/cars/${car.slug}`, locale })}
+          />
+        </Suspense>
+      </div>
+
+      <p className="flex flex-col">
+        <span className="text-lg font-semibold">{main}</span>
+        {approxAmount ? (
+          <span className="text-muted-foreground text-sm">
+            {tCurrency("approx", { amount: approxAmount })}
+          </span>
+        ) : null}
+      </p>
+
+      {badge ? (
+        <p
+          role="status"
+          className="bg-muted rounded-lg px-4 py-3 text-sm font-medium"
+        >
+          {tStatus(badge)}
+        </p>
+      ) : null}
+
+      {failed ? (
+        <p className="text-destructive text-sm">{t("modelError")}</p>
+      ) : null}
+
+      {specs.length > 0 ? (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+          {specs.map((row) => (
+            <div key={row.label} className="contents">
+              <dt className="text-muted-foreground">{row.label}</dt>
+              <dd className="text-right font-medium">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+
+      <Link
+        href={`/cars/${car.slug}`}
+        className={buttonVariants({ className: "mt-auto w-full" })}
+      >
+        {t("details")}
+      </Link>
+    </section>
+  );
+}

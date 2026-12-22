@@ -1,0 +1,252 @@
+"use client";
+
+import { ArrowDown } from "lucide-react";
+import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import type { StoreApi } from "zustand/vanilla";
+import { Button } from "@/components/ui/button";
+import { readLobbyState } from "@/lib/lobby/history";
+import { pickInitialMode, type ModeInput } from "@/lib/lobby/mode";
+import type { LobbyCar, Mode } from "@/lib/lobby/types";
+import type { Currency, ForeignCurrency } from "@/lib/money";
+import {
+  createLobbyStore,
+  LobbyStoreProvider,
+  MODE_STORAGE_KEY,
+  useLobby,
+  useLobbyStore,
+  type LobbyState,
+} from "./lobby-store";
+import { CarPanel } from "./car-panel";
+import { FallbackBoundary } from "./fallback-boundary";
+import { LOBBY_GRID_ID, LOBBY_HALL_ID } from "./ids";
+import { LobbyControls, LobbyHall } from "./lobby-controls";
+import { applyContextLost } from "./performance";
+import { useLobbyHistorySync } from "./use-hall-actions";
+
+/**
+ * The only door to three/R3F on `/`: loaded in the browser, after idle, in 3D
+ * mode. Made anew for every attempt, because React.lazy (inside next/dynamic)
+ * remembers a failed import for good, while a new import() asks again.
+ */
+const newLobbyCanvas = () =>
+  dynamic(() => import("./lobby-canvas"), { ssr: false });
+
+type IslandProps = {
+  cars: LobbyCar[];
+  currency: Currency;
+  rates: Partial<Record<ForeignCurrency, number>>;
+  favoriteIds: string[];
+};
+
+function hasWebgl2(): boolean {
+  try {
+    return document.createElement("canvas").getContext("webgl2") !== null;
+  } catch {
+    return false;
+  }
+}
+
+function savedMode(): Mode | null {
+  try {
+    const value = localStorage.getItem(MODE_STORAGE_KEY);
+    return value === "3d" || value === "2d" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** What the browser tells us about the device; read once, after mount. */
+function readDevice(): ModeInput {
+  const nav = navigator as Navigator & {
+    connection?: { saveData?: boolean };
+    deviceMemory?: number;
+  };
+  return {
+    webgl2: hasWebgl2(),
+    saved: savedMode(),
+    saveData: nav.connection?.saveData === true,
+    deviceMemory: nav.deviceMemory,
+    cores: nav.hardwareConcurrency || undefined,
+    coarsePointer: matchMedia("(pointer: coarse)").matches,
+    viewportWidth: innerWidth,
+  };
+}
+
+/** Resolves once the browser is idle (or after 200 ms where idle callbacks are missing). */
+function whenIdle(run: () => void): () => void {
+  if (typeof requestIdleCallback === "function") {
+    const id = requestIdleCallback(run);
+    return () => cancelIdleCallback(id);
+  }
+  const id = setTimeout(run, 200);
+  return () => clearTimeout(id);
+}
+
+/**
+ * Client island of the lobby. Renders nothing on the server and on the first
+ * client render (the device checks need the browser, and this keeps hydration
+ * exact), then picks 3D or 2D. An empty lobby renders nothing at all and never
+ * asks for the 3D bundle.
+ */
+export function LobbyIsland(props: IslandProps) {
+  if (props.cars.length === 0) return null;
+  return <LobbyIslandMounted {...props} />;
+}
+
+function LobbyIslandMounted({
+  cars,
+  currency,
+  rates,
+  favoriteIds,
+}: IslandProps) {
+  const [store, setStore] = useState<StoreApi<LobbyState> | null>(null);
+
+  useEffect(() => {
+    const device = readDevice();
+    const { mode, quality, reason } = pickInitialMode(device);
+    const next = createLobbyStore({
+      cars,
+      mode,
+      modeReason: reason,
+      quality,
+      currency,
+      rates,
+      favoriteIds,
+    });
+    // Back from a car's detail page lands on the lobby's entry for that car:
+    // the hall mounts again, so open the car the entry names.
+    const slug = readLobbyState(history.state)?.slug;
+    const index = cars.findIndex((c) => c.slug === slug);
+    if (slug && index !== -1) {
+      next.getState().focus(index);
+      next.getState().select(slug);
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the store needs browser-only facts, so it can only be made after mount.
+    setStore(next);
+    // The cars do not change while the page is open; pricing and favourites
+    // are synced by the effects below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Changing the header currency refreshes the page's props (the router's URL
+  // stays the hall's even with a car open, see hall-url.ts); the store (and
+  // with it the Canvas) stays, only the prices follow.
+  useEffect(() => {
+    store?.getState().setPricing(currency, rates);
+  }, [store, currency, rates]);
+
+  // A heart toggled anywhere on the page (panel or grid) refreshes these too.
+  useEffect(() => {
+    store?.getState().setFavoriteIds(favoriteIds);
+  }, [store, favoriteIds]);
+
+  if (!store) return null;
+  return (
+    <LobbyStoreProvider store={store}>
+      <LobbyStage />
+    </LobbyStoreProvider>
+  );
+}
+
+function LobbyStage() {
+  const t = useTranslations("Lobby");
+  const store = useLobbyStore();
+  const mode = useLobby((s) => s.mode);
+  const reason = useLobby((s) => s.modeReason);
+  const setMode = useLobby((s) => s.setMode);
+  const retry3d = useLobby((s) => s.retry3d);
+  const [idle, setIdle] = useState(false);
+  const [{ attempt, LobbyCanvas }, setCanvas] = useState(() => ({
+    attempt: 0,
+    LobbyCanvas: newLobbyCanvas(),
+  }));
+  // "Try 3D again" removes the button that had focus: put it on the hall.
+  const focusHall = useRef(false);
+  useLobbyHistorySync();
+
+  useEffect(() => {
+    if (mode !== "3d" || !focusHall.current) return;
+    focusHall.current = false;
+    document.getElementById(LOBBY_HALL_ID)?.focus();
+  }, [mode]);
+
+  // Ask for the 3D bundle only once the page has painted and gone quiet.
+  useEffect(() => {
+    if (mode !== "3d" || idle) return;
+    return whenIdle(() => setIdle(true));
+  }, [mode, idle]);
+
+  // The 3D chunk did not load, or the scene threw (e.g. no WebGL context):
+  // show the 2D notice, and have a fresh canvas ready for "Try 3D again".
+  function onCanvasError(error: unknown) {
+    console.error("lobby: 3D hall failed", error);
+    applyContextLost(store);
+    setCanvas((c) => ({
+      attempt: c.attempt + 1,
+      LobbyCanvas: newLobbyCanvas(),
+    }));
+  }
+
+  return (
+    <>
+      <LobbyHall active={mode === "3d"}>
+        {mode === "3d" && idle ? (
+          <FallbackBoundary
+            key={attempt}
+            fallback={null}
+            onError={onCanvasError}
+          >
+            <LobbyCanvas />
+          </FallbackBoundary>
+        ) : null}
+        <LobbyControls />
+        <CarPanel />
+      </LobbyHall>
+
+      {mode === "2d" ? (
+        <div className="absolute inset-x-0 bottom-6 z-10 mx-auto flex w-full max-w-5xl flex-col items-start gap-3 px-6 text-sm text-white">
+          {reason === "no-webgl2" ? (
+            <p role="status">{t("noWebgl")}</p>
+          ) : reason === "weak-device" ? (
+            <div role="status" className="flex flex-wrap items-center gap-3">
+              <p>{t("weakDevice")}</p>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setMode("3d", "user")}
+              >
+                {t("try3d")}
+              </Button>
+            </div>
+          ) : reason === "fps" || reason === "context-lost" ? (
+            // Runtime fallbacks are not remembered: a reload tries 3D again.
+            <div role="status" className="flex flex-wrap items-center gap-3">
+              <p>{t(reason === "fps" ? "fpsFallback" : "contextLost")}</p>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  focusHall.current = true;
+                  retry3d();
+                }}
+              >
+                {t("retry3d")}
+              </Button>
+            </div>
+          ) : null}
+          <a
+            href={`#${LOBBY_GRID_ID}`}
+            className="inline-flex items-center gap-1 underline underline-offset-4"
+          >
+            {t("gridTitle")}
+            <ArrowDown aria-hidden="true" className="size-4" />
+          </a>
+        </div>
+      ) : null}
+    </>
+  );
+}

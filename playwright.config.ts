@@ -9,6 +9,9 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // CI draws 3D without a GPU: the long hall journeys take 20 to 35 s there.
+  // Each expect() keeps its own short limit, so a real failure still shows early.
+  timeout: process.env.CI ? 90_000 : 30_000,
   workers: 1,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: {

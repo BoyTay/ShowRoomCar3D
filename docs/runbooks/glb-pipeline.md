@@ -11,8 +11,21 @@ Mô hình tải từ Sketchfab hiếm khi đạt ngay quy ước của showroom.
 | Đơn vị và trục | Mét; trục Y hướng lên; đầu xe hướng +Z |
 | Gốc toạ độ | Giữa gầm xe, sát mặt đất |
 | Tên material | `body_paint` (bắt buộc), `wheel_rim`, `interior_main` (nên có, thiếu chỉ cảnh báo) |
+| Tên cho phòng 3D | Không bắt buộc, xem [Tên trong GLB](#tên-trong-glb) |
 | Không chứa | Ánh sáng, camera, nền; sảnh tự cung cấp |
 | Nguồn và giấy phép | Có tác giả, nguồn, giấy phép: xem [content-licensing.md](content-licensing.md) |
+
+## Tên trong GLB
+
+Phòng 3D (`/cars/<slug>/3d`) nhận ra xe có gì qua tên trong tệp. Thiếu tên nào thì nút tương ứng không hiện.
+
+| Tên | Loại | Ý nghĩa |
+| --- | --- | --- |
+| `light_front`, `light_rear` | Material | Phần phát sáng của đèn trước, đèn sau. Tách riêng khỏi viền crôm. Có màu phát sáng sẵn thì web giữ màu đó |
+| `door_*`, ví dụ `door_left` | Node (Empty trong Blender) | Một cánh cửa: gốc đặt ở bản lề, các phần của cửa là con của nó. Custom property `open` là góc mở `[x, y, z]` theo trục của node, tính bằng độ, ví dụ `[0, -60, 0]` |
+| `seat_driver`, `seat_passenger` | Node rỗng | Vị trí mắt người ngồi, nhìn về +Z. Chưa dùng, dành cho phần ngồi vào trong. Cần một custom property bất kỳ, nếu không `prune` sẽ bỏ node rỗng |
+
+Trong Blender, bật **Include → Custom Properties** khi xuất glTF để giữ `open`. Cửa gắn vào bộ xương (skin) không dùng được trực tiếp; phải chuyển thành mesh thường như `shapeTalvik` trong `concept-cars.mjs`.
 
 ## Các bước
 
@@ -65,6 +78,9 @@ Việc script làm thêm, ngoài `optimize.mjs`:
 - **Bỏ logo của bên thứ ba.** Bốn xe Unity Fan có chữ hãng lốp thật trên normal map hông lốp, nên bỏ hết texture của material `rubber___tires.001`. Car Concept có logo Khronos và 3D Commerce ở biển số (node `License Plate`), logo vô lăng (node `InteriorSteeringEmblem`), hông lốp (material `Tireside`) và một texture phát sáng dùng chung; script xoá hai node, bỏ texture hông lốp và tắt phần phát sáng dùng texture logo.
 - **Bỏ biến thể màu** `KHR_materials_variants` của Car Concept (showroom tự đổi màu `body_paint`), và ghi vào `asset.copyright` rằng tệp đã được chỉnh sửa, như CC-BY yêu cầu.
 - **Đặt gốc toạ độ** giữa mặt đáy, bánh chạm y = 0. Cả 5 mô hình đã hướng đầu xe về +Z, đơn vị mét, nên không xoay hay đổi tỉ lệ.
+
+- **Đặt tên cho phòng 3D.** Tách đèn trước của 039 và 040 khỏi viền crôm, gắn cửa của Car Concept và 011 vào bản lề, gán `wheel_rim` cho phần mâm nhìn thấy, đặt vị trí ghế.
+- **Bỏ chữ của người dựng mô hình** ("Unity FAN" ở mũi và đuôi xe 040).
 
 Ba xe 025, 039, 040 không có nội thất nên `interior_main` chỉ báo cảnh báo; tuỳ chọn nội thất của các xe này sẽ không đổi được màu.
 

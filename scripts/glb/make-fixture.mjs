@@ -154,6 +154,23 @@ await writeGlb("missing-paint.glb", {
   texture: png64,
 });
 
+// A car for the 3D room: paint, lamps at both ends, and one door on a hinge.
+await writeGlb(
+  "room.glb",
+  { materials: [...ALL_MATERIALS, "light_front", "light_rear"] },
+  {
+    patch: (json) => {
+      const door = json.nodes.length;
+      json.nodes.push({
+        name: "door_left",
+        translation: [1, 0, 0],
+        extras: { open: [0, -60, 0] },
+      });
+      json.scenes[0].nodes.push(door);
+    },
+  },
+);
+
 // A texture that points at another host instead of living in the file.
 await writeGlb(
   "external-uri.glb",

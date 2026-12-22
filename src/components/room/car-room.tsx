@@ -1,6 +1,14 @@
 "use client";
 
-import { ChevronLeft, Maximize, Minimize, RotateCw } from "lucide-react";
+import {
+  ChevronLeft,
+  DoorClosed,
+  DoorOpen,
+  Lightbulb,
+  Maximize,
+  Minimize,
+  RotateCw,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import {
@@ -31,7 +39,7 @@ import { lobbyPrice } from "@/lib/lobby/price";
 import type { Quality } from "@/lib/lobby/types";
 import { formatMoney, type Currency, type ForeignCurrency } from "@/lib/money";
 import { OptionDock } from "./option-dock";
-import type { RoomLoad } from "./room-canvas";
+import type { RoomLoad, RoomModel } from "./room-canvas";
 
 /**
  * The only door to three/R3F on this page. Made anew for every attempt,
@@ -61,6 +69,10 @@ const SCENE_BUTTON =
   "hover:bg-white/10 dark:hover:bg-white/10 aria-pressed:bg-white/20 dark:aria-pressed:hover:bg-white/25";
 
 const LOADING: RoomLoad = { status: "loading", percent: null };
+const NO_MODEL: RoomModel = { materials: [], doors: false };
+/** The lamps' names in a GLB; the drawing half (three/lights) lights them. */
+const isLamp = (material: string) =>
+  material === "light_front" || material === "light_rear";
 
 /** The "approx." line in the visitor's currency, once that is known. */
 function ApproxPrice({
@@ -105,7 +117,9 @@ export function CarRoom({
     RoomCanvas: newRoomCanvas(),
   }));
   const [load, setLoad] = useState<RoomLoad>(LOADING);
-  const [materials, setMaterials] = useState<string[]>([]);
+  const [model, setModel] = useState<RoomModel>(NO_MODEL);
+  const [lightsOn, setLightsOn] = useState(false);
+  const [doorsOpen, setDoorsOpen] = useState(false);
   const [selection, setSelection] = useState(() => defaultSelection(options));
   const [view, setView] = useState<RoomView | null>("quarter");
   const [turning, setTurning] = useState(false);
@@ -125,8 +139,8 @@ export function CarRoom({
 
   const ready = load.status === "ready";
   const groups = useMemo(
-    () => (ready ? groupOptions(options, materials) : []),
-    [ready, options, materials],
+    () => (ready ? groupOptions(options, model.materials) : []),
+    [ready, options, model],
   );
   // Every option's material, whether the model has it or not: the canvas skips
   // the missing ones, and the first frame already wears the default colours.
@@ -158,6 +172,7 @@ export function CarRoom({
   function retry() {
     setLoad(LOADING);
     setView("quarter");
+    setDoorsOpen(false);
     setCanvas((c) => ({
       attempt: c.attempt + 1,
       RoomCanvas: newRoomCanvas(),
@@ -200,7 +215,9 @@ export function CarRoom({
                 turning={turning}
                 quality={quality}
                 onLoad={setLoad}
-                onMaterials={setMaterials}
+                lightsOn={lightsOn}
+                doorsOpen={doorsOpen}
+                onModel={setModel}
                 onGrab={onGrab}
               />
             </FallbackBoundary>
@@ -273,7 +290,35 @@ export function CarRoom({
                 </Button>
               ))}
             </div>
-            <div className="flex gap-1">
+            <div className="flex flex-wrap gap-1">
+              {model.materials.some(isLamp) ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  aria-pressed={lightsOn}
+                  onClick={() => setLightsOn((on) => !on)}
+                  className={SCENE_BUTTON}
+                >
+                  <Lightbulb aria-hidden="true" />
+                  {t("lights")}
+                </Button>
+              ) : null}
+              {model.doors ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  aria-pressed={doorsOpen}
+                  onClick={() => setDoorsOpen((open) => !open)}
+                  className={SCENE_BUTTON}
+                >
+                  {doorsOpen ? (
+                    <DoorOpen aria-hidden="true" />
+                  ) : (
+                    <DoorClosed aria-hidden="true" />
+                  )}
+                  {t("doors")}
+                </Button>
+              ) : null}
               <Button
                 type="button"
                 variant="ghost"

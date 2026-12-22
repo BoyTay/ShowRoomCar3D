@@ -9,6 +9,8 @@ import type { Quality } from "@/lib/lobby/types";
 
 const FLOOR_SIZE = 80;
 const FLOOR_COLOR = "#1c1e25";
+/** Darker under a single car: matt, it catches more light, and headlights must show on it. */
+const ROOM_FLOOR_COLOR = "#0f1115";
 const BACKGROUND = "#0d0f14";
 
 /**
@@ -22,7 +24,7 @@ const FLOOR_Y = -0.01;
 
 /**
  * The hall's room: background, fog, ceiling light panels and the floor
- * (reflective at `high`). Store-free, so the single-car viewer reuses it.
+ * (reflective at `high`, but matt under a single car). Store-free, so the single-car viewer reuses it.
  */
 export function HallEnvironment({
   quality,
@@ -102,12 +104,12 @@ export function HallEnvironment({
 
       <mesh rotation-x={-Math.PI / 2} position-y={FLOOR_Y}>
         <planeGeometry args={[FLOOR_SIZE, FLOOR_SIZE]} />
-        {quality === "high" ? (
+        {quality === "high" && !allRound ? (
           <MeshReflectorMaterial
             resolution={512}
             blur={[300, 100]}
             mixBlur={1}
-            mixStrength={allRound ? 0.5 : 1.5}
+            mixStrength={1.5}
             mirror={0.5}
             color={FLOOR_COLOR}
             roughness={0.8}
@@ -115,7 +117,7 @@ export function HallEnvironment({
           />
         ) : (
           <meshStandardMaterial
-            color={FLOOR_COLOR}
+            color={allRound ? ROOM_FLOOR_COLOR : FLOOR_COLOR}
             // Matt when lit all round, or the softboxes glare on the floor.
             roughness={allRound ? 0.9 : 0.35}
             metalness={allRound ? 0 : 0.6}

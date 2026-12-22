@@ -2,7 +2,14 @@
 
 import { CameraControls, ContactShadows } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
 import { MathUtils, PerspectiveCamera } from "three";
 import { FallbackBoundary } from "@/components/lobby/fallback-boundary";
 import { HallEnvironment, SHADOW_Y } from "@/components/lobby/hall-environment";
@@ -39,7 +46,9 @@ import {
 import type { LoadStatus, Quality, Vec3 } from "@/lib/lobby/types";
 import { CarLights } from "./car-lights";
 import { LightStudio } from "./light-studio";
+import { Opening } from "./opening";
 import { PhotoSurroundings, useScenery } from "./photo-scene";
+import { PhotoShutter, type Shutter } from "./photo-shutter";
 
 const MIN_POLAR = MathUtils.degToRad(8);
 const MAX_POLAR = MathUtils.degToRad(88);
@@ -92,6 +101,10 @@ type Props = {
   onModel: (model: RoomModel) => void;
   /** The visitor took hold of the camera. */
   onGrab: () => void;
+  /** Play the opening: dark room, the car's lamps, then the room's lights. */
+  opening: boolean;
+  onOpened: () => void;
+  shutter: Ref<Shutter>;
 };
 
 function RoomCamera({
@@ -331,6 +344,9 @@ export default function RoomCanvas({
   onModel,
   onScene,
   onGrab,
+  opening,
+  onOpened,
+  shutter,
 }: Props) {
   const { status, percent, loaded, fail } = useCarModel(glbUrl);
   const { shown, photo } = useScenery(scene, onScene);
@@ -397,10 +413,14 @@ export default function RoomCanvas({
             doors={doors}
             colors={colors}
             scene={shown}
-            lightsOn={lightsOn}
+            lightsOn={lightsOn || opening}
             doorsOpen={doorsOpen}
           />
         ) : null}
+        {opening ? (
+          <Opening car={loaded?.scene ?? null} onEnd={onOpened} />
+        ) : null}
+        <PhotoShutter ref={shutter} />
       </Canvas>
     </FallbackBoundary>
   );

@@ -66,3 +66,9 @@ Mỗi xe có một phòng 3D riêng để đổi màu, bật đèn, mở cửa, 
 - Trong xe dùng góc ống kính rộng hơn (60°, tới 85° trên điện thoại dọc) và tăng sáng 1,6 lần, vì nội thất tối. Ảnh phong cảnh bên ngoài không bị tăng sáng theo.
 - Đèn, cửa, phong cảnh, màu vẫn dùng được khi đang ngồi.
 - Huy hiệu trên vô lăng Talvik là hình trơn, không giống logo hãng thật, nên giữ nguyên.
+
+## Đợt 5
+
+- **Đường dẫn:** thanh địa chỉ luôn chứa cấu hình đang xem (`paint`, `wheel`, `interior`, `scene`, `lights`, `doors`, `view`, `seat`), chỉ ghi phần khác mặc định. Giá trị sai hoặc tùy chọn đã bị gỡ thì về mặc định. Góc máy tự kéo không được lưu, mở ra là góc Nghiêng. Nút Chia sẻ mở bảng chia sẻ trên điện thoại, chép đường dẫn trên máy tính.
+- **Chụp ảnh:** vẽ lại cảnh ở cạnh dài 2560 px, không có nút, có tên xe ở góc, lưu JPEG. Ảnh không gửi lên máy chủ.
+- **Màn mở đầu:** phòng tối, đèn xe sáng, rồi đèn phòng sáng, dài 3,1 giây. Bấm hoặc gõ phím bất kỳ là bỏ qua. Mỗi xe phát một lần cho tới khi tải lại trang. Không phát khi máy đặt giảm chuyển động hoặc khi mở đường dẫn có cấu hình.

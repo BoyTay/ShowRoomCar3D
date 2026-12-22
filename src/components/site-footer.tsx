@@ -16,8 +16,10 @@ async function Visit() {
   const t = await getTranslations("Footer");
   return (
     <div className="mb-9 grid gap-x-14 gap-y-8 group-has-data-[area=admin]/site:hidden lg:mb-12 lg:grid-cols-[minmax(0,1.55fr)_minmax(20rem,1fr)]">
-      {/* A picture, not a live map: no other company's script or cookies. */}
-      <figure className="bg-muted relative min-h-72 overflow-hidden rounded-sm lg:min-h-100">
+      {/* A picture, not a live map: no other company's script or cookies.
+          content-visibility: on a slow line browsers fetch even lazy images from
+          far below the screen, and this one then competes with the car photos. */}
+      <figure className="bg-muted relative min-h-72 overflow-hidden rounded-sm [content-visibility:auto] lg:min-h-100">
         <Image
           src={showroomMap}
           alt={t("mapAlt")}

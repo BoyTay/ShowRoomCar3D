@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: {
     globalNotFound: true,
+    inlineCss: true,
   },
   turbopack: {
     rules: {

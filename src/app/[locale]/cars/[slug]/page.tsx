@@ -164,11 +164,13 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
   const panoramas = media.filter((m) => m.type === "panorama");
   // `media` is already sorted by sort_order; the first image is the hero.
   const hero = images[0];
-  // The cover's 640 px copy sits next to it (see attachUpload): phones get it.
+  // The cover's 640 px copy sits next to it (see attachUpload). Phones get that
+  // one whatever their pixel density, as the cards in the list already do: left
+  // to srcset, a dense screen picks the 1280 px file and waits for it.
   const small = car.thumbnail_url;
-  const heroSrcSet =
+  const coverSmall =
     hero && small === hero.url.replace(/\.\w+$/, "-640.webp")
-      ? `${publicAssetUrl("car-media", small)} 640w, ${publicAssetUrl("car-media", hero.url)} 1280w`
+      ? publicAssetUrl("car-media", small)
       : undefined;
 
   const altFor = (m: CarMedia, i: number) =>
@@ -178,6 +180,7 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
   const galleryItems: GalleryItem[] = images.map((m, i) => ({
     id: m.id,
     src: publicAssetUrl("car-media", m.url),
+    thumb: i === 0 ? coverSmall : undefined,
     alt: altFor(m, i),
     credit: m.credit,
     license: m.license,
@@ -243,20 +246,21 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
       <div className="grid items-start gap-x-14 gap-y-7 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-2.5">
           <figure className="flex flex-col gap-2 max-sm:-mx-5 max-sm:[&>figcaption]:px-5">
-            {/* Not next/image: it cannot offer the small copy with `unoptimized`.
-                React preloads it, as it is eager and of high priority. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={hero ? publicAssetUrl("car-media", hero.url) : PLACEHOLDER}
-              srcSet={heroSrcSet}
-              sizes="(min-width: 64rem) 60vw, 100vw"
-              alt={hero ? altFor(hero, 0) : t("heroPlaceholderAlt")}
-              width={1280}
-              height={720}
-              decoding="async"
-              fetchPriority="high"
-              className="bg-card aspect-video w-full object-cover sm:rounded-sm"
-            />
+            {/* Not next/image: it cannot offer the small copy with `unoptimized`. */}
+            <picture>
+              {coverSmall ? (
+                <source media="(max-width: 47.99rem)" srcSet={coverSmall} />
+              ) : null}
+              <img
+                src={hero ? publicAssetUrl("car-media", hero.url) : PLACEHOLDER}
+                alt={hero ? altFor(hero, 0) : t("heroPlaceholderAlt")}
+                width={1280}
+                height={720}
+                decoding="async"
+                fetchPriority="high"
+                className="bg-card aspect-video w-full object-cover sm:rounded-sm"
+              />
+            </picture>
             {hero?.credit ? (
               <figcaption className="text-muted-foreground text-xs">
                 {hero.license

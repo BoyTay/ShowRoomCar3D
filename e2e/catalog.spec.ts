@@ -26,8 +26,10 @@ test("xe đã công khai: ảnh hero nằm sẵn trong HTML đầu tiên", async
   request,
 }) => {
   const response = await request.get("/cars/solvane-aria-gt-2025");
-  // Served from the prerendered shell, not rendered on request.
-  expect(response.headers()["x-nextjs-prerender"]).toBe("1");
+  // A static shell with the personal parts postponed. Not x-nextjs-prerender:
+  // Next only sets that on the build's own copy, so it is gone once the page has
+  // revalidated (a minute after the build), though the shell is still cached.
+  expect(response.headers()["x-nextjs-postponed"]).toBe("1");
   const html = await response.text();
   const hero = html.search(HERO_IMG);
   expect(hero).toBeGreaterThan(-1);
@@ -36,7 +38,8 @@ test("xe đã công khai: ảnh hero nằm sẵn trong HTML đầu tiên", async
   // The personal parts (favourite heart, currency line) stream in afterwards, as
   // hidden "S:" segments; the hero must come before the first of them.
   const streamed = html.indexOf('id="S:');
-  if (streamed !== -1) expect(hero).toBeLessThan(streamed);
+  expect(streamed).toBeGreaterThan(-1);
+  expect(hero).toBeLessThan(streamed);
 });
 
 test("tham số lọc sai không làm hỏng trang", async ({ page }) => {

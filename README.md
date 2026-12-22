@@ -68,11 +68,11 @@ Còn mở: mô hình 3D có giấy phép thật.
 
 | Tiêu chí | Cách kiểm | Kết quả |
 | --- | --- | --- |
-| Khung hình đầu của sảnh ≤ 5 giây trên 4G giả lập | mốc `lobby-first-frame`, bộ nhớ đệm trống | **Chưa đạt trên 4G chậm:** 6,3 đến 6,6 s. 4G nhanh (8,1 Mbit/s, trễ 165 ms, CPU chậm 4 lần): 2,5 đến 2,6 s. Trang phải tải gói 3D khoảng 300 KB (gzip), và chỉ bắt đầu tải sau khi phần còn lại chạy xong ở giây 3,6. |
+| Khung hình đầu của sảnh ≤ 5 giây trên 4G giả lập | mốc `lobby-first-frame`, bộ nhớ đệm trống | **Sát ngưỡng trên 4G chậm:** đo lại sau [PR 20](https://github.com/BoyTay/ShowRoomCar3D/pull/20), 11 lần được 4,75 đến 5,24 s, trung vị 5,0 s (trước đó 6,3 đến 6,6 s). Một lần khác, lượt đầu sau khi trang không có khách, mất 12,3 s và không tính vào trung vị. 4G nhanh (8,1 Mbit/s, trễ 165 ms, CPU chậm 4 lần), đo trước PR 20: 2,5 đến 2,6 s. |
 | ≥ 30 FPS trên đồ hoạ tích hợp | `/?debug=fps`, ép Chromium dùng Intel UHD, 1366×768 | Đạt: sảnh 43 FPS trở lên khi đứng yên, thấp nhất 32 FPS khi xoay. Phòng xem xe khoảng 60 FPS khi xoay. |
 | Tổng tải trước ≤ 15 MB | byte qua mạng trong 30 giây đầu, không thao tác | Đạt: 12,5 MB ở tốc độ mạng đầy đủ. |
-| LCP mobile ≤ 2,5 giây | Lighthouse 12 mobile, 3 lần, trung vị | Đạt, sát ngưỡng: `/` 2,47 s (1,84 đến 2,60), `/cars/solvane-aria-gt-2025` 2,46 s (1,87 đến 2,47). |
+| LCP mobile ≤ 2,5 giây | Lighthouse 12 mobile, 5 lần sau PR 20, trung vị | Đạt: `/` 2,31 s (1,54 đến 2,43), `/cars/solvane-aria-gt-2025` 2,19 s (1,74 đến 2,48). |
 | Tắt WebGL thì vào lưới 2D | E2E `lobby.spec.ts` | Đạt trong CI. |
 | Chạy trên Chrome, Edge, Firefox, Safari | mở sảnh và phòng xem xe trên demo | Đạt: Chrome 159, Edge 159, Firefox 159 và WebKit 27.2 (bản Playwright, thay Safari) đều mở được sảnh, phòng xem xe, chụp ảnh, không lỗi. Chưa thử Safari trên máy Apple thật. |
 
-Còn mở: khung hình đầu trên 4G chậm.
+Còn mở: khung hình đầu trên 4G chậm mới ở sát ngưỡng, và lượt mở đầu tiên sau khi trang không có khách có lúc rất chậm.

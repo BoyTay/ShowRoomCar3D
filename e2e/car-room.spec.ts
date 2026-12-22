@@ -123,9 +123,7 @@ test("phòng 3D: góc nhìn, tự quay, kéo xe thì dừng", async ({ page }) =
   await expect(page).toHaveURL(new RegExp(`/cars/${slug}$`));
 });
 
-test("phòng 3D: bật đèn, mở cửa; xe không có thì không có nút", async ({
-  page,
-}) => {
+test("phòng 3D: bật đèn, mở cửa", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route("**/*.glb", (r) => r.fulfill({ path: GLB_WITH_PARTS }));
@@ -154,14 +152,17 @@ test("phòng 3D: bật đèn, mở cửa; xe không có thì không có nút", a
     .analyze();
   expect(violations).toEqual([]);
   expect(errors).toEqual([]);
+});
 
-  await page.unroute("**/*.glb");
+test("phòng 3D: xe không có đèn, cửa thì không có nút", async ({ page }) => {
   await page.route("**/*.glb", (r) => r.fulfill({ path: GLB }));
-  await page.reload();
+  await page.goto(url);
   await expectReady(page);
-  await expect(page.getByRole("button", { name: "Tự quay" })).toBeVisible();
-  await expect(lights).toHaveCount(0);
-  await expect(doors).toHaveCount(0);
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await expect(button("Tự quay")).toBeVisible();
+  await expect(button("Đèn")).toHaveCount(0);
+  await expect(button("Cửa")).toHaveCount(0);
 });
 
 test("phòng 3D: mô hình hỏng rồi thử lại được", async ({ page }) => {

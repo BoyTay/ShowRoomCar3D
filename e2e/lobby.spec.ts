@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { blockThreeChunks, initialScriptUrls } from "./helpers/chunks";
 import { adminClient, GUEST_A, signIn } from "./helpers/supabase";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -59,16 +60,9 @@ test("trang chủ render HTML trước", async ({ request }) => {
 
   // A production build minifies module names, so the check above alone would
   // pass even if three.js leaked into the initial JS. Look inside the scripts
-  // the page loads up front for the renderer's class name, which survives
+  // the page loads or preloads up front for the renderer's name, which survives
   // minification (it is a runtime-visible identifier in three.js).
-  const scriptUrls = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map(
-    (match) => {
-      const src = match[1];
-      if (src === undefined)
-        throw new Error("script tag without a src capture");
-      return src.replaceAll("&amp;", "&");
-    },
-  );
+  const scriptUrls = initialScriptUrls(html);
   expect(scriptUrls.length).toBeGreaterThan(0);
   for (const src of scriptUrls) {
     const script = await request.get(src);
@@ -434,6 +428,21 @@ test("chọn xe: bảng thông tin, URL và lịch sử", async ({ page }) => {
   await expect(panel(page)).toHaveCount(0);
   await expect(listButton(page, next)).toBeFocused();
 
+  // The header's logo links to the hall: it closes the panel as well.
+  const logo = page.getByRole("banner").locator('a[href="/"]');
+  await tabToCar(page, SOLVANE);
+  await page.keyboard.press("Enter");
+  await expect(panel(page, SOLVANE_NAME)).toBeVisible();
+  // A Ctrl/Cmd click opens a new tab and leaves this one as it is.
+  const newTab = page.context().waitForEvent("page");
+  await logo.click({ modifiers: ["ControlOrMeta"] });
+  await (await newTab).close();
+  await expect(panel(page, SOLVANE_NAME)).toBeVisible();
+  await expect(page).toHaveURL(/\/cars\/solvane-aria-gt-2025$/);
+  await logo.click();
+  await expect(panel(page)).toHaveCount(0);
+  await expect(page).toHaveURL(/:\d+\/$/);
+
   // The hall never remounted its canvas.
   expect(await canvas.getAttribute("data-canvas-id")).toBe(canvasId);
 
@@ -479,6 +488,14 @@ test("Esc đóng bảng, đổi ngôn ngữ khi bảng đóng và khi bảng m�
   await expect(
     open.getByRole("button", { name: "Back to the hall" }),
   ).toBeVisible();
+
+  // The logo closes the panel under /en too.
+  await page.getByRole("banner").locator('a[href="/en"]').click();
+  await expect(panel(page)).toHaveCount(0);
+  await expect(page).toHaveURL(/:\d+\/en$/);
+  await tabToCar(page, SOLVANE, "3D showroom hall");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/en\/cars\/solvane-aria-gt-2025$/);
 
   // Panel open: the URL is the car's page, so the switch lands on its detail page.
   await page.getByLabel("Language").selectOption("vi");
@@ -648,6 +665,40 @@ test("mất ngữ cảnh WebGL → 2D có thông báo, thử lại 3D", async ({
   await expect(notice).toBeVisible();
   await page.reload();
   await expect(page.getByTestId("lobby-canvas")).toBeVisible();
+});
+
+test("gói 3D không tải được → 2D có thông báo, thử lại 3D", async ({
+  page,
+}) => {
+  const names = await hallCarNames();
+  const chunks = await blockThreeChunks(page);
+  await page.goto("/");
+
+  const notice = page.getByRole("status").filter({
+    hasText: "Sảnh 3D gặp sự cố nên đã chuyển sang 2D.",
+  });
+  await expect(notice).toBeVisible({ timeout: 15_000 });
+  expect(chunks.blocked.length).toBeGreaterThan(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(grid(page)).toHaveCount(names.length);
+  await expect(page.getByTestId("lobby-canvas")).toHaveCount(0);
+
+  // Still unreachable: a retry asks the network again and comes back to 2D.
+  const refused = chunks.blocked.length;
+  await notice.getByRole("button", { name: "Thử lại 3D" }).click();
+  await expect
+    .poll(() => chunks.blocked.length, { timeout: 15_000 })
+    .toBeGreaterThan(refused);
+  await expect(notice).toBeVisible({ timeout: 15_000 });
+
+  // Reachable again: the next retry gets the hall.
+  await chunks.unblock();
+  await notice.getByRole("button", { name: "Thử lại 3D" }).click();
+  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
+    timeout: 15_000,
+  });
+  await expect(page.getByTestId("lobby-canvas")).toBeVisible();
+  await expect(notice).toHaveCount(0);
 });
 
 test("mất ngữ cảnh khi bảng xe đang mở: URL và bảng vẫn khớp", async ({

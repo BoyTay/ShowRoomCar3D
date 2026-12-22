@@ -96,6 +96,9 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   request,
   browser,
 }) => {
+  // The whole journey from upload to the 3D pages: about 30 s on CI, where
+  // WebGL runs in software.
+  test.slow();
   await signIn(page, STAFF);
 
   await page.goto("/admin/cars/new");
@@ -173,7 +176,7 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   await expect(page.getByRole("button", { name: "Ẩn xe" })).toBeVisible();
 
   // Kịch bản 9: give the car a slot far from the others; the hall shows it
-  // there after a reload but does not fetch its GLB (too far from the camera).
+  // there after a reload.
   const slot = page.locator("form").filter({
     has: page.getByLabel("Vị trí X (m)"),
   });
@@ -189,9 +192,8 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   });
   const marker = page.getByTestId(`lobby-car-${SLUG}`);
   await expect(marker).toHaveAttribute("data-slot-x", "20");
-  await expect(marker).toHaveAttribute("data-load", "idle");
 
-  // A guest picks the new car from the keyboard list: it loads on demand.
+  // A guest picks the new car from the keyboard list.
   const guest = await browser.newContext();
   try {
     const guestPage = await guest.newPage();

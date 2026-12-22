@@ -42,3 +42,27 @@ test("/admin/cars không có lỗi truy cập", async ({ page }) => {
   await expect(page.getByRole("table")).toBeVisible();
   await expectNoViolations(page);
 });
+
+test("đầu trang không bị cắt trên điện thoại", async ({ page }) => {
+  const header = page.locator("header").first();
+  const expectInside = async (last: string) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      const item = header.getByText(last, { exact: true });
+      await expect(item).toBeVisible();
+      const over = await header.evaluate((el) =>
+        Math.max(
+          ...[...el.querySelectorAll("a, select, button")].map(
+            (e) => e.getBoundingClientRect().right - innerWidth,
+          ),
+        ),
+      );
+      expect(over, `${last}, ${width} px`).toBeLessThanOrEqual(0);
+    }
+  };
+  await page.goto("/cars");
+  await expectInside("Đăng nhập");
+  await signIn(page, STAFF);
+  await page.goto("/cars");
+  await expectInside("Đăng xuất");
+});

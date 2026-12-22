@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { type FormState, registerAction } from "@/app/[locale]/(auth)/actions";
 import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
@@ -54,8 +55,8 @@ export function RegisterForm() {
             maxLength={72}
           />
         </div>
-        <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" name="acceptTerms" required className="mt-1" />
+        <label className="flex items-start gap-2.5 text-sm">
+          <Checkbox name="acceptTerms" required />
           <span>
             {t.rich("register.acceptTerms", {
               terms: (chunks) => (
@@ -74,7 +75,7 @@ export function RegisterForm() {
         {state.status === "error" ? (
           <FormAlert tone="error">{t(`errors.${state.error}`)}</FormAlert>
         ) : null}
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" loading={pending}>
           {t("register.submit")}
         </Button>
       </form>

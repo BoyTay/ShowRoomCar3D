@@ -92,16 +92,24 @@ test("gói 3D được tải sẵn, trừ khi khách bật tiết kiệm dữ li
   expect(await hintsThree({ "save-data": "on" })).toBe(false);
 });
 
-test("trang tiếng Việt chỉ tải hai tệp phông nhỏ", async ({ page }) => {
-  const fonts: string[] = [];
-  page.on("request", (r) => {
-    if (r.resourceType() === "font") fonts.push(r.url());
+test("trang tiếng Việt chỉ tải phông tiếng Việt, không quá 60 KB", async ({
+  page,
+}) => {
+  const fonts = new Map<string, number>();
+  page.on("requestfinished", async (r) => {
+    if (r.resourceType() !== "font") return;
+    fonts.set(r.url(), (await (await r.response())!.body()).length);
   });
   await page.goto("/cars");
   await expect(page.getByRole("article").first()).toContainText("₫");
   await page.evaluate(() => document.fonts.ready);
-  expect(fonts.filter((u) => /latin-ext|geist/i.test(u))).toEqual([]);
-  expect(new Set(fonts).size).toBe(2);
+  // Text and headings, each with a Latin and a Vietnamese file.
+  await expect.poll(() => fonts.size).toBe(4);
+  expect([...fonts.keys()].filter((u) => /latin-ext|geist/i.test(u))).toEqual(
+    [],
+  );
+  const total = [...fonts.values()].reduce((sum, bytes) => sum + bytes, 0);
+  expect(total).toBeLessThanOrEqual(60 * 1024);
 });
 
 test("WebGL tắt → lưới 2D", async ({ page }) => {

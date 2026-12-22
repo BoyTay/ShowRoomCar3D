@@ -7,6 +7,7 @@ import {
   setUserRoleAction,
 } from "@/app/[locale]/admin/users/actions";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import type { UserRole } from "@/lib/auth/roles";
 
 const ROLES: UserRole[] = ["customer", "staff", "admin"];
@@ -45,29 +46,29 @@ export function RoleForm({
       className="flex flex-wrap items-center gap-2"
     >
       <input type="hidden" name="userId" value={userId} />
-      <select
+      <Select
         // Remount when the saved role comes back from the server.
         key={role}
         name="role"
         defaultValue={role}
         disabled={disabled || pending}
         aria-label={t("users.change")}
-        className="border-input h-8 rounded-md border bg-transparent px-2 text-sm"
+        className="w-auto lg:h-9"
       >
         {ROLES.map((r) => (
           <option key={r} value={r}>
             {t(`roles.${r}`)}
           </option>
         ))}
-      </select>
-      <Button type="submit" size="sm" disabled={disabled || pending}>
+      </Select>
+      <Button type="submit" size="sm" disabled={disabled} loading={pending}>
         {t("users.save")}
       </Button>
       {state ? (
         <span
           role={state.ok ? "status" : "alert"}
           className={
-            state.ok ? "text-xs text-emerald-700" : "text-destructive text-xs"
+            state.ok ? "text-success text-xs" : "text-destructive text-xs"
           }
         >
           {state.ok ? t("users.saved") : t(`errors.${state.error}`)}

@@ -1,6 +1,10 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconSearch,
+} from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import {
   useRef,
@@ -162,14 +166,14 @@ export function LobbyControls() {
       <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
         <Link
           href="/cars"
-          className={buttonVariants({ variant: "secondary", size: "sm" })}
+          className={buttonVariants({ variant: "scene", size: "sm" })}
         >
-          <Search aria-hidden="true" />
+          <IconSearch aria-hidden="true" />
           {t("search")}
         </Link>
         <Button
           type="button"
-          variant="secondary"
+          variant="scene"
           size="sm"
           disabled={!webgl2}
           onClick={() => setMode(other, "user")}
@@ -184,21 +188,21 @@ export function LobbyControls() {
           <div className="pointer-events-auto flex items-center gap-3">
             <Button
               type="button"
-              variant="secondary"
+              variant="scene"
               size="icon-lg"
               aria-label={t("prev")}
               onClick={() => actions.step(-1)}
             >
-              <ChevronLeft aria-hidden="true" />
+              <IconChevronLeft aria-hidden="true" />
             </Button>
             <Button
               type="button"
-              variant="secondary"
+              variant="scene"
               size="icon-lg"
               aria-label={t("next")}
               onClick={() => actions.step(1)}
             >
-              <ChevronRight aria-hidden="true" />
+              <IconChevronRight aria-hidden="true" />
             </Button>
           </div>
           <p id={LOBBY_KEYS_ID} className="text-center text-xs text-white/80">

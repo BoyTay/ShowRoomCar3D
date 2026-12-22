@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft } from "lucide-react";
+import { IconChevronLeft } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Suspense, useEffect, useRef } from "react";
@@ -101,7 +101,7 @@ function CarPanelBody({ car }: { car: LobbyCar }) {
         className="-ml-2 self-start"
         onClick={() => actions.close()}
       >
-        <ChevronLeft aria-hidden="true" />
+        <IconChevronLeft aria-hidden="true" />
         {t("back")}
       </Button>
 

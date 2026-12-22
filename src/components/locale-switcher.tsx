@@ -4,6 +4,7 @@ import { hasLocale, useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { Select } from "@/components/ui/select";
 
 /** The address bar's path without its locale prefix (/en/login → /login). */
 function pathWithoutLocale(): string {
@@ -32,8 +33,8 @@ export function LocaleSwitcher() {
   return (
     <label className="flex items-center gap-2 text-sm">
       <span className="sr-only">{t("label")}</span>
-      <select
-        className="rounded-md border bg-transparent px-2 py-1"
+      <Select
+        className="w-auto text-sm"
         value={locale}
         disabled={isPending}
         onChange={(e) => onChange(e.target.value as Locale)}
@@ -44,7 +45,7 @@ export function LocaleSwitcher() {
             {t(l)}
           </option>
         ))}
-      </select>
+      </Select>
     </label>
   );
 }

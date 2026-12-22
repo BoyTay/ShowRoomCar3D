@@ -4,9 +4,9 @@ import type { CarStatus } from "@/lib/catalog/status";
 import { statusBadge } from "@/lib/catalog/status";
 
 const TONES = {
-  holding: "bg-amber-500/15 text-amber-900 dark:text-amber-200",
-  reserved: "bg-blue-500/15 text-blue-900 dark:text-blue-200",
-  sold: "bg-neutral-500/20 text-neutral-900 dark:text-neutral-200",
+  holding: "border-warning/40 bg-warning/10 text-warning",
+  reserved: "border-info/40 bg-info/10 text-info",
+  sold: "border-border bg-muted text-muted-foreground",
 } as const;
 
 /** Status pill for non-available cars; renders nothing for available ones. */
@@ -23,7 +23,7 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex rounded-full px-2 py-0.5 text-xs font-medium",
+        "inline-flex rounded-sm border px-2 py-0.5 text-xs font-medium",
         TONES[badge],
         className,
       )}

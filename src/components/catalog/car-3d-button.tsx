@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, X } from "lucide-react";
+import { IconCube, IconX } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useCallback, useId, useRef, useState } from "react";
@@ -73,7 +73,7 @@ export function Car3dButton({ glbUrl, name, label }: Props) {
         onClick={show}
         aria-haspopup="dialog"
       >
-        <Box aria-hidden />
+        <IconCube aria-hidden />
         {label}
       </Button>
       <dialog
@@ -96,7 +96,7 @@ export function Car3dButton({ glbUrl, name, label }: Props) {
             variant="ghost"
             onClick={() => dialogRef.current?.close()}
           >
-            <X aria-hidden />
+            <IconX aria-hidden />
             {t("close3d")}
           </Button>
         </div>

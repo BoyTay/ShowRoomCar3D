@@ -8,6 +8,9 @@ import {
   saveOption,
 } from "@/app/[locale]/admin/models/actions";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MATERIAL_KEY_BY_TYPE, OPTION_TYPES } from "@/lib/validation/catalog";
 import type { Enums } from "@/types/database";
@@ -52,19 +55,18 @@ export function OptionForm({
       <input type="hidden" name="modelId" value={modelId} />
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${p}-type`}>{t("options.type")}</Label>
-        <select
+        <Select
           id={`${p}-type`}
           name="type"
           value={type}
           onChange={(e) => setType(e.target.value as Enums<"option_type">)}
-          className="border-input h-8 rounded-lg border bg-transparent px-2 text-sm"
         >
           {OPTION_TYPES.map((v) => (
             <option key={v} value={v}>
               {t(`options.types.${v}`)}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <TextField
         id={`${p}-nameVi`}
@@ -95,12 +97,12 @@ export function OptionForm({
       />
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${p}-materialKey`}>{t("options.materialKey")}</Label>
-        <input
+        <Input
           id={`${p}-materialKey`}
           name="materialKey"
           value={MATERIAL_KEY_BY_TYPE[type]}
           readOnly
-          className="border-input bg-muted h-8 rounded-lg border px-2.5 font-mono text-sm"
+          className="font-mono"
         />
       </div>
       <TextField
@@ -112,12 +114,12 @@ export function OptionForm({
         saved={option?.valueHex ?? ""}
         maxLength={7}
       />
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="isDefault" defaultChecked={isDefault} />
+      <label className="flex min-h-11 items-center gap-2.5 text-sm lg:min-h-8">
+        <Checkbox name="isDefault" defaultChecked={isDefault} />
         {t("options.isDefault")}
       </label>
       <SaveStatus state={state} success={t("common.saved")} />
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button type="submit" loading={pending} className="self-start">
         {option ? t("common.save") : t("common.create")}
       </Button>
     </form>
@@ -144,7 +146,7 @@ export function DeleteOptionForm({ id, name }: { id: string; name: string }) {
         type="submit"
         variant="destructive"
         size="sm"
-        disabled={pending}
+        loading={pending}
         className="self-start"
       >
         {t("common.delete")}

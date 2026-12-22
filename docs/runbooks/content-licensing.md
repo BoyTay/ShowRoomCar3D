@@ -48,7 +48,11 @@ Thêm hoặc đổi cảnh: đặt tệp `.hdr` gốc vào `Models/scenes/` (kh�
 
 ### Phông chữ
 
-Ba tệp trong `src/app/fonts-inter/` là Inter 4.001 do Google Fonts chia sẵn, © 2016 The Inter Project Authors (<https://github.com/rsms/inter>), theo [SIL Open Font License 1.1](https://openfontlicense.org). Ghi chú bản quyền và giấy phép có sẵn trong từng tệp. Không đổi tên hay bán riêng phông.
+Sáu tệp trong `src/app/fonts-archivo/` là phông Archivo do Google Fonts chia sẵn, © 2020 The Archivo Project Authors (<https://github.com/Omnibus-Type/Archivo>), theo [SIL Open Font License 1.1](https://openfontlicense.org). Ghi chú bản quyền có sẵn trong từng tệp. Các tệp đã được cắt gọn bằng `fontTools` để tải nhanh: chữ thường giữ độ đậm 400 đến 700 ở bề rộng thường, tiêu đề (`wide-*`) chỉ giữ độ đậm 600 ở bề rộng 118%, bỏ hinting. Giấy phép cho phép sửa như vậy, tên phông này không bị giữ riêng. Không bán riêng phông.
+
+### Biểu tượng
+
+Biểu tượng lấy từ [Tabler Icons](https://tabler.io/icons), giấy phép MIT, không bắt buộc ghi nguồn trên trang.
 
 ## CC-BY-SA chỉ dùng cho ảnh
 

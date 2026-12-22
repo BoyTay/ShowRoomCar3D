@@ -100,7 +100,7 @@ export function ModelForm({
         maxLength={5000}
       />
       <SaveStatus state={state} success={t("common.saved")} />
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button type="submit" loading={pending} className="self-start">
         {model ? t("common.save") : t("common.create")}
       </Button>
     </form>

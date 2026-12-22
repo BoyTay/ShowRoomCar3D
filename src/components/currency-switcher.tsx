@@ -4,6 +4,8 @@ import { useTranslations } from "next-intl";
 import { startTransition, useState } from "react";
 import { setCurrency } from "@/app/[locale]/currency-actions";
 import { DISPLAY_CURRENCIES, type Currency } from "@/lib/money";
+import { buttonVariants } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 
 /**
  * Display-currency picker. With JavaScript, choosing a value calls the Server
@@ -23,9 +25,9 @@ export function CurrencySwitcher({
     <form action={setCurrency} className="flex items-center gap-2 text-sm">
       <label className="flex items-center gap-2">
         <span className="sr-only">{t("label")}</span>
-        <select
+        <Select
           name="currency"
-          className="rounded-md border bg-transparent px-2 py-1"
+          className="w-auto text-sm"
           value={shown}
           disabled={disabled}
           onChange={(e) => {
@@ -41,10 +43,13 @@ export function CurrencySwitcher({
               {code}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <noscript>
-        <button type="submit" className="rounded-md border px-2 py-1">
+        <button
+          type="submit"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
           {t("apply")}
         </button>
       </noscript>

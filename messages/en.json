@@ -231,7 +231,8 @@
       "users": "Users",
       "brands": "Brands",
       "models": "Models",
-      "cars": "Cars"
+      "cars": "Cars",
+      "components": "Components"
     },
     "home": {
       "welcome": "Welcome to the admin area. Cars, orders and appointments arrive in later phases."
@@ -689,5 +690,41 @@
       "open": "Open model file",
       "preview3d": "Preview"
     }
+  },
+  "AdminComponents": {
+    "title": "Component library",
+    "intro": "Every interface component of the site, on the dark ground of the customer pages and the light ground of the admin area. After changing a component, check this page.",
+    "dark": "Dark ground, customer pages",
+    "light": "Light ground, admin area",
+    "buttons": "Buttons",
+    "primary": "Primary",
+    "outline": "Secondary",
+    "ghost": "Quiet",
+    "destructive": "Destructive",
+    "scene": "On a 3D scene",
+    "disabled": "Disabled",
+    "loading": "Sending",
+    "pressed": "Selected",
+    "small": "Small",
+    "icon": "Icon button",
+    "fields": "Form fields",
+    "input": "Text field",
+    "placeholder": "Hint in the field",
+    "invalid": "Field with an error",
+    "invalidHint": "The format is not right.",
+    "locked": "Disabled field",
+    "select": "Select",
+    "textarea": "Text area",
+    "checkbox": "Checkbox",
+    "status": "Car status",
+    "notices": "Notices",
+    "success": "Changes saved.",
+    "warning": "This content is still a draft.",
+    "error": "Could not send. Try again in a few minutes.",
+    "info": "Converted prices are for reference only.",
+    "skeleton": "Loading placeholder",
+    "type": "Type",
+    "heading": "Wide Archivo heading",
+    "body": "Body text: Nguyễn Huệ street, price 23,900,000,000 ₫, 22 December."
   }
 }

@@ -1,19 +1,19 @@
 "use client";
 
 import {
-  Armchair,
-  Camera,
-  ChevronDown,
-  ChevronLeft,
-  DoorClosed,
-  DoorOpen,
-  Lightbulb,
-  Maximize,
-  Minimize,
-  Mountain,
-  RotateCw,
-  Share2,
-} from "lucide-react";
+  IconArmchair,
+  IconCamera,
+  IconChevronDown,
+  IconChevronLeft,
+  IconDoor,
+  IconDoorEnter,
+  IconBulb,
+  IconMaximize,
+  IconMinimize,
+  IconMountain,
+  IconRotateClockwise,
+  IconShare2,
+} from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import {
@@ -28,7 +28,7 @@ import {
 import { FallbackBoundary } from "@/components/lobby/fallback-boundary";
 import { readDevice } from "@/components/lobby/read-device";
 import { usePrefersReducedMotion } from "@/components/lobby/use-reduced-motion";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import {
@@ -80,8 +80,9 @@ type Props = {
 };
 
 /** Buttons over the scene: the pressed one stays marked while hovered. */
-const SCENE_BUTTON =
-  "hover:bg-foreground/10 dark:hover:bg-foreground/10 aria-pressed:bg-foreground/20 aria-pressed:hover:bg-foreground/25 dark:aria-pressed:hover:bg-foreground/25";
+/** One line of buttons to swipe on a phone, so that they do not hide the car. */
+const SCENE_ROW =
+  "flex gap-1 max-sm:-mx-3 max-sm:w-screen max-sm:[scrollbar-width:none] max-sm:overflow-x-auto max-sm:px-3 max-sm:py-1 sm:flex-wrap";
 
 const LOADING: RoomLoad = { status: "loading", percent: null };
 const NO_MODEL: RoomModel = { materials: [], doors: false, seats: [] };
@@ -390,12 +391,12 @@ export function CarRoom({
       className="flex h-[calc(100svh-3.5rem)] min-h-[36rem] flex-col"
     >
       <div
-        // `dark` and its absence pick the text colour that reads on the scene.
+        // `light` or its absence picks the colours that read on the scene.
         className={cn(
           "text-foreground relative min-h-0 flex-1 overflow-hidden",
           seat || SCENE_TONE[shownScene] === "dark"
-            ? "dark bg-[#0d0f14]"
-            : "bg-[#d5d8dc]",
+            ? "bg-background"
+            : "light bg-[#d5d8dc]",
         )}
       >
         <div
@@ -444,7 +445,7 @@ export function CarRoom({
             href={`/cars/${slug}`}
             className="pointer-events-auto inline-flex w-fit items-center gap-1 text-sm underline-offset-4 hover:underline"
           >
-            <ChevronLeft aria-hidden="true" className="size-4" />
+            <IconChevronLeft aria-hidden="true" className="size-4" />
             {t("back")}
           </Link>
           <div>
@@ -502,12 +503,7 @@ export function CarRoom({
           </p>
         ) : ready && opening ? (
           <div className="absolute right-0 bottom-0 p-3 sm:px-6">
-            <Button
-              type="button"
-              variant="ghost"
-              className={SCENE_BUTTON}
-              onClick={onOpened}
-            >
+            <Button type="button" variant="scene" onClick={onOpened}>
               {t("skip")}
             </Button>
           </div>
@@ -522,17 +518,16 @@ export function CarRoom({
             <div
               role="group"
               aria-label={t(seat ? "seats.label" : "views.label")}
-              className="flex flex-wrap gap-1"
+              className={SCENE_ROW}
             >
               {seat
                 ? model.seats.map((s) => (
                     <Button
                       key={s}
                       type="button"
-                      variant="ghost"
+                      variant="scene"
                       aria-pressed={seat === s}
                       onClick={() => sit(s)}
-                      className={SCENE_BUTTON}
                     >
                       {t(`seats.${s}`)}
                     </Button>
@@ -541,26 +536,25 @@ export function CarRoom({
                     <Button
                       key={v}
                       type="button"
-                      variant="ghost"
+                      variant="scene"
                       aria-pressed={view === v}
                       onClick={() => {
                         setTurning(false);
                         setView(v);
                       }}
-                      className={SCENE_BUTTON}
                     >
                       {t(`views.${v}`)}
                     </Button>
                   ))}
             </div>
-            <div className="flex flex-wrap gap-1">
+            <div className={SCENE_ROW}>
               <label
                 className={cn(
-                  SCENE_BUTTON,
-                  "has-focus-visible:ring-ring/50 inline-flex h-8 items-center gap-1.5 rounded-lg pl-2.5 text-sm font-medium has-focus-visible:ring-3",
+                  buttonVariants({ variant: "scene" }),
+                  "pl-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
                 )}
               >
-                <Mountain aria-hidden="true" className="size-4" />
+                <IconMountain aria-hidden="true" className="size-4" />
                 <span className="sr-only">{t("scenes.label")}</span>
                 <select
                   value={scene}
@@ -581,7 +575,7 @@ export function CarRoom({
                     </option>
                   ))}
                 </select>
-                <ChevronDown
+                <IconChevronDown
                   aria-hidden="true"
                   className="pointer-events-none size-4"
                 />
@@ -589,27 +583,25 @@ export function CarRoom({
               {model.materials.some(isLamp) ? (
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="scene"
                   aria-pressed={lightsOn}
                   onClick={() => setLightsOn((on) => !on)}
-                  className={SCENE_BUTTON}
                 >
-                  <Lightbulb aria-hidden="true" />
+                  <IconBulb aria-hidden="true" />
                   {t("lights")}
                 </Button>
               ) : null}
               {model.doors ? (
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="scene"
                   aria-pressed={doorsOpen}
                   onClick={() => setDoorsOpen((open) => !open)}
-                  className={SCENE_BUTTON}
                 >
                   {doorsOpen ? (
-                    <DoorOpen aria-hidden="true" />
+                    <IconDoorEnter aria-hidden="true" />
                   ) : (
-                    <DoorClosed aria-hidden="true" />
+                    <IconDoor aria-hidden="true" />
                   )}
                   {t("doors")}
                 </Button>
@@ -617,15 +609,14 @@ export function CarRoom({
               {seat ? null : (
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="scene"
                   aria-pressed={turning}
                   onClick={() => {
                     setView(null);
                     setTurning((on) => !on);
                   }}
-                  className={SCENE_BUTTON}
                 >
-                  <RotateCw aria-hidden="true" />
+                  <IconRotateClockwise aria-hidden="true" />
                   {t("turn")}
                 </Button>
               )}
@@ -633,51 +624,47 @@ export function CarRoom({
               {model.seats.length > 0 ? (
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="scene"
                   aria-pressed={seat !== null}
                   onClick={() => sit(seat ? null : (model.seats[0] ?? null))}
-                  className={SCENE_BUTTON}
                 >
-                  <Armchair aria-hidden="true" />
+                  <IconArmchair aria-hidden="true" />
                   {t("seats.sit")}
                 </Button>
               ) : null}
               <Button
                 type="button"
-                variant="ghost"
+                variant="scene"
                 size="icon"
-                className={SCENE_BUTTON}
                 aria-label={t("photo")}
                 title={t("photo")}
                 onClick={takePhoto}
               >
-                <Camera aria-hidden="true" />
+                <IconCamera aria-hidden="true" />
               </Button>
               <Button
                 type="button"
-                variant="ghost"
+                variant="scene"
                 size="icon"
-                className={SCENE_BUTTON}
                 aria-label={t("share")}
                 title={t("share")}
                 onClick={share}
               >
-                <Share2 aria-hidden="true" />
+                <IconShare2 aria-hidden="true" />
               </Button>
               {canFullscreen ? (
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="scene"
                   size="icon"
-                  className={SCENE_BUTTON}
                   aria-label={t(fullscreen ? "exitFullscreen" : "fullscreen")}
                   title={t(fullscreen ? "exitFullscreen" : "fullscreen")}
                   onClick={toggleFullscreen}
                 >
                   {fullscreen ? (
-                    <Minimize aria-hidden="true" />
+                    <IconMinimize aria-hidden="true" />
                   ) : (
-                    <Maximize aria-hidden="true" />
+                    <IconMaximize aria-hidden="true" />
                   )}
                 </Button>
               ) : null}
@@ -691,7 +678,7 @@ export function CarRoom({
             {load.status === "error" ? (
               <>
                 <p>{t("error")}</p>
-                <Button type="button" variant="secondary" onClick={retry}>
+                <Button type="button" variant="scene" onClick={retry}>
                   {t("retry")}
                 </Button>
               </>
@@ -707,7 +694,7 @@ export function CarRoom({
       </div>
 
       {groups.length > 0 ? (
-        <div className="dark bg-background text-foreground">
+        <div className="bg-background text-foreground">
           <OptionDock
             groups={groups}
             selection={selection}

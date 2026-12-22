@@ -1,5 +1,7 @@
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 import { CAR_SORTS, type CarFilters } from "@/lib/catalog/filters";
@@ -14,9 +16,6 @@ const BODY_TYPES = [
 ] as const;
 const FUEL_TYPES = ["petrol", "diesel", "hybrid", "electric"] as const;
 const CONDITIONS = ["new", "used"] as const;
-
-const SELECT_CLASS =
-  "border-input focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 h-8 w-full rounded-lg border bg-transparent px-2 text-sm outline-none focus-visible:ring-3";
 
 /**
  * Plain GET form (no client JS): submitting reloads /cars with the new query
@@ -48,16 +47,17 @@ export function CarFilterForm({
         />
       </label>
 
-      <fieldset className="flex flex-col gap-1.5">
+      <fieldset className="flex flex-col">
         <legend className="mb-1 text-sm">{t("brands")}</legend>
         {brands.map((b) => (
-          <label key={b.slug} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+          <label
+            key={b.slug}
+            className="flex min-h-11 items-center gap-2.5 text-sm lg:min-h-8"
+          >
+            <Checkbox
               name="brand"
               value={b.slug}
               defaultChecked={filters.brands.includes(b.slug)}
-              className="size-4"
             />
             {b.name}
           </label>
@@ -113,70 +113,54 @@ export function CarFilterForm({
 
       <label className="flex flex-col gap-1 text-sm">
         {t("body")}
-        <select
-          name="body"
-          defaultValue={filters.body ?? ""}
-          className={SELECT_CLASS}
-        >
+        <Select name="body" defaultValue={filters.body ?? ""}>
           <option value="">{t("any")}</option>
           {BODY_TYPES.map((v) => (
             <option key={v} value={v}>
               {t(`bodyTypes.${v}`)}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       <label className="flex flex-col gap-1 text-sm">
         {t("fuel")}
-        <select
-          name="fuel"
-          defaultValue={filters.fuel ?? ""}
-          className={SELECT_CLASS}
-        >
+        <Select name="fuel" defaultValue={filters.fuel ?? ""}>
           <option value="">{t("any")}</option>
           {FUEL_TYPES.map((v) => (
             <option key={v} value={v}>
               {t(`fuels.${v}`)}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       <label className="flex flex-col gap-1 text-sm">
         {t("condition")}
-        <select
-          name="condition"
-          defaultValue={filters.condition ?? ""}
-          className={SELECT_CLASS}
-        >
+        <Select name="condition" defaultValue={filters.condition ?? ""}>
           <option value="">{t("any")}</option>
           {CONDITIONS.map((v) => (
             <option key={v} value={v}>
               {t(`conditions.${v}`)}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
       <label className="flex flex-col gap-1 text-sm">
         {t("sort")}
-        <select
-          name="sort"
-          defaultValue={filters.sort}
-          className={SELECT_CLASS}
-        >
+        <Select name="sort" defaultValue={filters.sort}>
           {CAR_SORTS.map((v) => (
             <option key={v} value={v}>
               {t(`sorts.${v}`)}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2">
         <Button type="submit">{t("apply")}</Button>
-        <Link href="/cars" className="text-sm underline">
+        <Link href="/cars" className={buttonVariants({ variant: "ghost" })}>
           {t("clear")}
         </Link>
       </div>

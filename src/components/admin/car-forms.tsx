@@ -211,7 +211,7 @@ export function CarForm({
         <DescriptionFields p={p} state={state} description={null} />
       )}
       <SaveStatus state={state} success={t("saved")} />
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button type="submit" loading={pending} className="self-start">
         {car ? t("save") : t("create")}
       </Button>
     </form>
@@ -235,7 +235,7 @@ export function CarDescriptionForm({ car }: { car: CarValues }) {
         description={car.description}
       />
       <SaveStatus state={state} success={t("saved")} />
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button type="submit" loading={pending} className="self-start">
         {t("save")}
       </Button>
     </form>
@@ -310,7 +310,7 @@ export function SpecsForm({
         maxLength={100}
       />
       <SaveStatus state={state} success={tc("saved")} />
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button type="submit" loading={pending} className="self-start">
         {t("save")}
       </Button>
     </form>
@@ -377,7 +377,7 @@ export function LicenseForm({
         type="date"
       />
       <SaveStatus state={state} success={tc("saved")} />
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button type="submit" loading={pending} className="self-start">
         {t("save")}
       </Button>
     </form>
@@ -449,7 +449,7 @@ export function SlotForm({
         {...number}
       />
       <SaveStatus state={state} success={tc("saved")} />
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button type="submit" loading={pending} className="self-start">
         {t("save")}
       </Button>
     </form>

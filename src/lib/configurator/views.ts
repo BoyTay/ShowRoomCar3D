@@ -71,3 +71,13 @@ export function roomViewPose(view: RoomView, size: Vec3, aspect: number): Pose {
     ],
   };
 }
+
+/**
+ * The same azimuth as `current`, written so that it is at most half a turn from
+ * `target`. The camera keeps counting turns: without this, picking a view after
+ * a few laps of auto-rotation would wind all of them back.
+ */
+export function nearestTurn(current: number, target: number): number {
+  const turn = 2 * Math.PI;
+  return current - turn * Math.round((current - target) / turn);
+}

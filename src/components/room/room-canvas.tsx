@@ -10,6 +10,7 @@ import { usePrefersReducedMotion } from "@/components/lobby/use-reduced-motion";
 import { applyColors, materialNames } from "@/components/three/materials";
 import { useCarModel, type LoadedCar } from "@/components/three/use-car-model";
 import {
+  nearestTurn,
   ROOM_FOV,
   ROOM_MAX_DISTANCE,
   ROOM_MIN_DISTANCE,
@@ -70,6 +71,11 @@ function RoomCamera({
     // Fly only when the visitor picks a view; a resize or the first framing jumps.
     const fly = size !== null && before !== view && framed.current && !reduced;
     if (size) framed.current = true;
+    if (fly) {
+      const [x, , z] = pose.position;
+      const start = nearestTurn(controls.azimuthAngle, Math.atan2(x, z));
+      void controls.rotateTo(start, controls.polarAngle, false);
+    }
     void controls.setLookAt(...pose.position, ...pose.target, fly);
     invalidate();
   }, [size, view, aspect, reduced, invalidate]);

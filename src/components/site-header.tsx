@@ -14,13 +14,13 @@ async function UserMenu() {
   ]);
   if (!user) {
     return (
-      <Link href="/login" className="text-sm underline">
+      <Link href="/login" className="text-sm whitespace-nowrap underline">
         {t("login")}
       </Link>
     );
   }
   return (
-    <div className="flex items-center gap-3 text-sm">
+    <div className="flex items-center gap-3 text-sm whitespace-nowrap">
       {user.role !== "customer" ? (
         <Link href="/admin" className="underline">
           {t("admin")}
@@ -46,9 +46,9 @@ export async function SiteHeader() {
   const t = await getTranslations("Header");
   return (
     <header className="border-b">
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-3">
+      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-3">
         <div className="flex items-center gap-6">
-          <Link href="/" className="font-semibold">
+          <Link href="/" className="font-semibold whitespace-nowrap">
             {t("brand")}
           </Link>
           <nav aria-label={t("brand")}>
@@ -57,7 +57,7 @@ export async function SiteHeader() {
             </Link>
           </nav>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {/* The switcher reads the path only when used (from the address
               bar); the boundary stays so it never blocks the shell. */}
           <Suspense

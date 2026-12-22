@@ -91,6 +91,8 @@ test("phòng 3D: đổi màu cập nhật giá tổng, đổi tiền tệ vẫn 
   await page.locator("header").getByRole("combobox").last().selectOption("USD");
   await expect(room(page).getByText(/\$/)).toBeVisible();
   await expect(total).toHaveText(/12\.900\.000\.000/);
+  // The refresh streams the metadata again: the title can be gone for a moment.
+  await expect(page).toHaveTitle(/Solvane Aria GT/);
 
   const { violations } = await new AxeBuilder({ page })
     .withTags(WCAG_TAGS)

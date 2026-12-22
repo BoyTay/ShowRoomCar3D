@@ -4,13 +4,17 @@ import { Box, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useCallback, useId, useRef, useState } from "react";
+import { FallbackBoundary } from "@/components/lobby/fallback-boundary";
 import { Button } from "@/components/ui/button";
 import type { LoadStatus } from "@/lib/lobby/types";
 
-// The only door to three/R3F on this page: requested when the dialog opens.
-const CarStage = dynamic(() => import("@/components/three/car-stage"), {
-  ssr: false,
-});
+/**
+ * The only door to three/R3F on this page: requested when the dialog opens.
+ * Made anew after a failure, because React.lazy (inside next/dynamic)
+ * remembers a failed import for good, while a new import() asks again.
+ */
+const newCarStage = () =>
+  dynamic(() => import("@/components/three/car-stage"), { ssr: false });
 
 type Props = {
   /** Absolute URL of the car's GLB (built with publicAssetUrl). */
@@ -34,6 +38,7 @@ export function Car3dButton({ glbUrl, name, label }: Props) {
   const openerRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<LoadStatus>("idle");
+  const [CarStage, setCarStage] = useState(newCarStage);
 
   function show() {
     setStatus("loading");
@@ -46,6 +51,14 @@ export function Car3dButton({ glbUrl, name, label }: Props) {
     setOpen(false);
     setStatus("idle");
     openerRef.current?.focus();
+  }
+
+  // The viewer's chunk did not load, or the viewer threw: say so in the dialog
+  // and have a fresh viewer ready for the next time it opens.
+  function onStageError(error: unknown) {
+    console.error("car stage: viewer failed", error);
+    setStatus("error");
+    setCarStage(newCarStage);
   }
 
   const onStatusChange = useCallback((s: LoadStatus) => setStatus(s), []);
@@ -89,11 +102,24 @@ export function Car3dButton({ glbUrl, name, label }: Props) {
         </div>
         <div className="relative h-[min(70vh,40rem)] bg-black">
           {open ? (
-            <CarStage
-              glbUrl={glbUrl}
-              name={name}
-              onStatusChange={onStatusChange}
-            />
+            // Closing the dialog unmounts the boundary: opening it tries again.
+            <FallbackBoundary
+              fallback={
+                <p
+                  role="status"
+                  className="absolute inset-x-0 bottom-3 text-center text-sm text-white"
+                >
+                  {t("modelError")}
+                </p>
+              }
+              onError={onStageError}
+            >
+              <CarStage
+                glbUrl={glbUrl}
+                name={name}
+                onStatusChange={onStatusChange}
+              />
+            </FallbackBoundary>
           ) : null}
         </div>
       </dialog>

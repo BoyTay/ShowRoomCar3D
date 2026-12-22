@@ -1,6 +1,8 @@
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
 import {
   blockThreeChunks,
   initialScriptUrls,
@@ -50,10 +52,13 @@ test.afterAll(async () => {
 
 const room = (page: Page) => page.getByTestId("car-room");
 
+/** The model is in, and the opening is over (any key ends it). */
 async function expectReady(page: Page) {
   await expect(room(page)).toHaveAttribute("data-room-load", "ready", {
     timeout: 20_000,
   });
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Bỏ qua" })).toHaveCount(0);
 }
 
 test("phòng 3D: đổi màu cập nhật giá tổng, đổi tiền tệ vẫn giữ lựa chọn", async ({
@@ -281,6 +286,95 @@ test("phòng 3D: phong cảnh ảnh thật chỉ tải khi chọn, hỏng thì g
     .poll(async () => (await canvas.screenshot()).equals(before))
     .toBe(false);
   expect(asked.some((p) => p.includes("sunset"))).toBe(false);
+});
+
+test("phòng 3D: đường dẫn mở lại đúng cấu hình, giữ khi tải lại", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await context.route("**/*.glb", (r) => r.fulfill({ path: GLB_WITH_PARTS }));
+  await page.goto(url);
+  await expectReady(page);
+  await expect(page).toHaveURL(new RegExp(`${url}$`));
+  await page.getByRole("radio", { name: /Đen bóng/ }).check();
+  await page.getByLabel("Phong cảnh").selectOption("light");
+  await page.getByRole("button", { name: "Đèn", exact: true }).click();
+  await page.getByRole("button", { name: "Bên", exact: true }).click();
+  await page.getByRole("button", { name: "Chia sẻ cấu hình" }).click();
+  await expect(page.getByText("Đã chép đường dẫn")).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+
+  const other = await context.newPage();
+  await other.goto(link);
+  for (let visit = 0; visit < 2; visit++) {
+    await expect(room(other)).toHaveAttribute("data-room-load", "ready", {
+      timeout: 20_000,
+    });
+    // Shown at once, without the opening.
+    await expect(other.getByRole("button", { name: "Bỏ qua" })).toHaveCount(0);
+    await expect(other.getByRole("radio", { name: /Đen bóng/ })).toBeChecked();
+    await expect(other.getByTestId("room-total")).toHaveText(
+      /12\.150\.000\.000/,
+    );
+    await expect(other.getByLabel("Phong cảnh")).toHaveValue("light");
+    for (const [name, pressed] of [
+      ["Đèn", "true"],
+      ["Cửa", "false"],
+      ["Bên", "true"],
+    ] as const)
+      await expect(
+        other.getByRole("button", { name, exact: true }),
+      ).toHaveAttribute("aria-pressed", pressed);
+    expect(other.url()).toBe(link);
+    if (visit === 0) await other.reload();
+  }
+
+  await other.goto(`${url}?paint=khong-co&seat=driver`);
+  await expect(
+    other.getByRole("button", { name: "Ghế lái", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
+  await expect(other.getByRole("radio", { name: /Đỏ ruby/ })).toBeChecked();
+});
+
+test("phòng 3D: chụp ảnh xe", async ({ page }) => {
+  await page.route("**/*.glb", (r) => r.fulfill({ path: GLB_WITH_PARTS }));
+  await page.goto(url);
+  await expectReady(page);
+  const saved = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Chụp ảnh xe" }).click();
+  const photo = await saved;
+  expect(photo.suggestedFilename()).toBe(`${slug}.jpg`);
+  const image = sharp(await readFile(await photo.path()));
+  const { format, width = 0, height = 0 } = await image.metadata();
+  expect(format).toBe("jpeg");
+  expect(Math.max(width, height)).toBeGreaterThanOrEqual(2500);
+  // Not a blank canvas.
+  const { channels } = await image.stats();
+  expect(Math.max(...channels.map((c) => c.stdev))).toBeGreaterThan(5);
+  await expect(page.getByText("Đã lưu ảnh")).toBeVisible();
+});
+
+test("phòng 3D: màn mở đầu tự hết, bỏ qua được, tắt khi giảm chuyển động", async ({
+  page,
+}) => {
+  await page.route("**/*.glb", (r) => r.fulfill({ path: GLB_WITH_PARTS }));
+  const skip = page.getByRole("button", { name: "Bỏ qua" });
+  const lights = page.getByRole("button", { name: "Đèn", exact: true });
+  await page.goto(url);
+  await expect(skip).toBeVisible({ timeout: 20_000 });
+  await expect(skip).toHaveCount(0, { timeout: 20_000 });
+  await expect(lights).toHaveAttribute("aria-pressed", "false");
+
+  await page.reload();
+  await skip.click({ timeout: 20_000 });
+  await expect(skip).toHaveCount(0);
+  await expect(lights).toBeVisible();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(lights).toBeVisible({ timeout: 20_000 });
+  await expect(skip).toHaveCount(0);
 });
 
 test("phòng 3D: mô hình hỏng rồi thử lại được", async ({ page }) => {

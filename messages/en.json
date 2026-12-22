@@ -77,6 +77,15 @@
       "side": "Side",
       "rear": "Rear",
       "top": "Top"
+    },
+    "photo": "Take a photo",
+    "share": "Share this configuration",
+    "skip": "Skip",
+    "notices": {
+      "copied": "Link to this configuration copied.",
+      "copyFailed": "The link was not copied. Copy it from the browser's address bar.",
+      "saved": "Photo saved to your downloads.",
+      "photoFailed": "The photo was not taken. Try again."
     }
   },
   "LocaleSwitcher": {

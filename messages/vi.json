@@ -77,6 +77,15 @@
       "side": "Bên",
       "rear": "Sau",
       "top": "Trên"
+    },
+    "photo": "Chụp ảnh xe",
+    "share": "Chia sẻ cấu hình",
+    "skip": "Bỏ qua",
+    "notices": {
+      "copied": "Đã chép đường dẫn tới cấu hình này.",
+      "copyFailed": "Chưa chép được đường dẫn. Hãy chép từ thanh địa chỉ của trình duyệt.",
+      "saved": "Đã lưu ảnh vào mục tải xuống.",
+      "photoFailed": "Chưa chụp được ảnh. Hãy thử lại."
     }
   },
   "LocaleSwitcher": {

@@ -2,6 +2,7 @@
 
 import {
   Armchair,
+  Camera,
   ChevronLeft,
   DoorClosed,
   DoorOpen,
@@ -10,6 +11,7 @@ import {
   Minimize,
   Mountain,
   RotateCw,
+  Share2,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
@@ -42,6 +44,7 @@ import {
   type RoomScene,
 } from "@/lib/configurator/scenes";
 import type { SeatName } from "@/lib/configurator/seats";
+import { readConfig, writeConfig } from "@/lib/configurator/share";
 import { ROOM_VIEWS, type RoomView } from "@/lib/configurator/views";
 import { pickInitialMode } from "@/lib/lobby/mode";
 import { lobbyPrice } from "@/lib/lobby/price";
@@ -49,6 +52,7 @@ import type { Quality } from "@/lib/lobby/types";
 import { formatMoney, type Currency, type ForeignCurrency } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { OptionDock } from "./option-dock";
+import type { Shutter } from "./photo-shutter";
 import type { RoomLoad, RoomModel } from "./room-canvas";
 
 /**
@@ -82,6 +86,10 @@ const LOADING: RoomLoad = { status: "loading", percent: null };
 const NO_MODEL: RoomModel = { materials: [], doors: false, seats: [] };
 /** Getting in and out is a cut through black; one way takes this long (ms). */
 const BLINK = 200;
+/** How long a message about a photo or a link stays (ms). */
+const NOTICE = 5000;
+/** Cars whose opening was seen; a reload plays it again. */
+const opened = new Set<string>();
 /** The lamps' names in a GLB; the drawing half (three/lights) lights them. */
 const isLamp = (material: string) =>
   material === "light_front" || material === "light_rear";
@@ -139,25 +147,113 @@ export function CarRoom({
   const [selection, setSelection] = useState(() => defaultSelection(options));
   const [view, setView] = useState<RoomView | null>("quarter");
   /** Where the visitor sits, or null outside the car. */
-  const [seat, setSeat] = useState<SeatName | null>(null);
+  const [wantedSeat, setSeat] = useState<SeatName | null>(null);
+  // A link may ask for a seat this car does not have.
+  const seat =
+    wantedSeat && model.seats.includes(wantedSeat) ? wantedSeat : null;
   const [looked, setLooked] = useState(false);
   const [blinking, setBlinking] = useState(false);
   const blink = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const reduced = usePrefersReducedMotion();
   const [turning, setTurning] = useState(false);
+  /** The link's configuration has been read; from then on the link follows. */
+  const [restored, setRestored] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const [notice, setNotice] = useState<
+    "copied" | "copyFailed" | "saved" | "photoFailed" | null
+  >(null);
+  const shutter = useRef<Shutter>(null);
   const [canFullscreen, setCanFullscreen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
 
   useEffect(() => {
     const device = readDevice();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only facts, known after mount.
+    /* eslint-disable react-hooks/set-state-in-effect -- browser-only facts, known after mount. */
     setQuality(device.webgl2 ? pickInitialMode(device).quality : "none");
     setCanFullscreen(document.fullscreenEnabled === true);
+    /* eslint-enable react-hooks/set-state-in-effect */
     const onChange = () =>
       setFullscreen(document.fullscreenElement === room.current);
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
+
+  // Once: the page may be hidden and shown again with the visitor's choices.
+  useEffect(() => {
+    if (restored) return;
+    const config = readConfig(new URLSearchParams(location.search), options);
+    /* eslint-disable react-hooks/set-state-in-effect -- the page is prerendered without its query. */
+    setSelection(config.selection);
+    setScene(config.scene);
+    setLightsOn(config.lights);
+    setDoorsOpen(config.doors);
+    setView(config.view);
+    setSeat(config.seat);
+    // A link to a configuration shows it at once.
+    setOpening(
+      !opened.has(slug) &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        writeConfig(new URLSearchParams(), config, options).size === 0,
+    );
+    setRestored(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [restored, options, slug]);
+
+  // Until the model is in, a link's seat may still turn out to exist.
+  const linkSeat = load.status === "ready" ? seat : wantedSeat;
+  // The address always leads back here, for sharing and for a reload.
+  useEffect(() => {
+    if (!restored) return;
+    const query = writeConfig(
+      new URLSearchParams(location.search),
+      {
+        selection,
+        scene,
+        lights: lightsOn,
+        doors: doorsOpen,
+        view,
+        seat: linkSeat,
+      },
+      options,
+    ).toString();
+    if (query === new URLSearchParams(location.search).toString()) return;
+    history.replaceState(
+      null,
+      "",
+      `${location.pathname}${query ? `?${query}` : ""}${location.hash}`,
+    );
+  }, [
+    restored,
+    selection,
+    scene,
+    lightsOn,
+    doorsOpen,
+    view,
+    linkSeat,
+    options,
+  ]);
+
+  const onOpened = useCallback(() => {
+    opened.add(slug);
+    setOpening(false);
+  }, [slug]);
+
+  // Any key or press ends the opening.
+  useEffect(() => {
+    if (!opening) return;
+    window.addEventListener("keydown", onOpened);
+    window.addEventListener("pointerdown", onOpened);
+    return () => {
+      window.removeEventListener("keydown", onOpened);
+      window.removeEventListener("pointerdown", onOpened);
+    };
+  }, [opening, onOpened]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), NOTICE);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   const ready = load.status === "ready";
   const groups = useMemo(
@@ -233,6 +329,48 @@ export function CarRoom({
     }));
   }
 
+  async function takePhoto() {
+    try {
+      if (!shutter.current) throw new Error("no canvas");
+      const photo = await shutter.current({
+        title: `${name} ${year}`,
+        note: "Showroom 3D",
+      });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(photo);
+      link.download = `${slug}.jpg`;
+      link.click();
+      // Not at once: Safari still reads it after the click.
+      setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+      setNotice("saved");
+    } catch (error) {
+      console.error("car room: photo failed", error);
+      setNotice("photoFailed");
+    }
+  }
+
+  async function share() {
+    const url = location.href;
+    // Phones have a share sheet; on a computer a copied link is quicker.
+    if (matchMedia("(pointer: coarse)").matches && navigator.share) {
+      try {
+        await navigator.share({ title: `${name} ${year}`, url });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError")
+          return;
+        console.error("car room: share sheet refused", error);
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setNotice("copied");
+    } catch (error) {
+      console.error("car room: copying refused", error);
+      setNotice("copyFailed");
+    }
+  }
+
   function toggleFullscreen() {
     const change = fullscreen
       ? document.exitFullscreen()
@@ -264,7 +402,7 @@ export function CarRoom({
           aria-label={t(seat ? "inside" : "stage", { name })}
           className="absolute inset-0"
         >
-          {quality === "high" || quality === "low" ? (
+          {restored && (quality === "high" || quality === "low") ? (
             <FallbackBoundary
               key={attempt}
               fallback={null}
@@ -284,6 +422,9 @@ export function CarRoom({
                 onModel={setModel}
                 onScene={onScene}
                 onGrab={onGrab}
+                opening={opening}
+                onOpened={onOpened}
+                shutter={shutter}
               />
             </FallbackBoundary>
           ) : null}
@@ -336,17 +477,19 @@ export function CarRoom({
 
         <p
           role="status"
-          className="pointer-events-none absolute inset-x-0 bottom-36 z-10 px-6 text-center text-sm [text-shadow:0_0_10px_var(--background)] sm:bottom-20"
+          className="pointer-events-none absolute inset-x-0 bottom-36 z-10 px-6 text-center text-sm [text-shadow:0_0_10px_var(--background)] sm:bottom-28 xl:bottom-20"
         >
           {!ready
             ? ""
-            : sceneFailed
-              ? t("scenes.failed")
-              : scene !== shownScene
-                ? t("scenes.loading")
-                : seat && !looked
-                  ? t("seats.hint")
-                  : ""}
+            : notice
+              ? t(`notices.${notice}`)
+              : sceneFailed
+                ? t("scenes.failed")
+                : scene !== shownScene
+                  ? t("scenes.loading")
+                  : seat && !looked
+                    ? t("seats.hint")
+                    : ""}
         </p>
 
         {quality === "none" ? (
@@ -356,6 +499,17 @@ export function CarRoom({
           >
             {t("noWebgl")}
           </p>
+        ) : ready && opening ? (
+          <div className="absolute right-0 bottom-0 p-3 sm:px-6">
+            <Button
+              type="button"
+              variant="ghost"
+              className={SCENE_BUTTON}
+              onClick={onOpened}
+            >
+              {t("skip")}
+            </Button>
+          </div>
         ) : ready ? (
           <div
             className={cn(
@@ -482,6 +636,28 @@ export function CarRoom({
                   {t("seats.sit")}
                 </Button>
               ) : null}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className={SCENE_BUTTON}
+                aria-label={t("photo")}
+                title={t("photo")}
+                onClick={takePhoto}
+              >
+                <Camera aria-hidden="true" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className={SCENE_BUTTON}
+                aria-label={t("share")}
+                title={t("share")}
+                onClick={share}
+              >
+                <Share2 aria-hidden="true" />
+              </Button>
               {canFullscreen ? (
                 <Button
                   type="button"

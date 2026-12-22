@@ -232,7 +232,10 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
 
   await page.goto(`/cars?q=${MODEL_NAME}`);
   await expect(page.getByRole("article")).toHaveCount(1);
-  await page.getByRole("link", { name: new RegExp(MODEL_NAME) }).click();
+  await page
+    .getByRole("article")
+    .getByRole("link", { name: new RegExp(MODEL_NAME) })
+    .click();
   await expect(page).toHaveURL(new RegExp(`/cars/${SLUG}$`));
   await expect(page.getByText(/Mô hình 3D/)).toBeVisible();
   await expect(page.getByText(/CC-BY-4\.0/)).toBeVisible();

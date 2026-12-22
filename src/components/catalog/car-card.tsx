@@ -33,10 +33,13 @@ export function CarCard({
   car,
   specs,
   favorited = false,
+  first = false,
 }: {
   car: CarCardFields;
   specs?: CardSpecs;
   favorited?: boolean;
+  /** At the top of its page: load the photo at once, ahead of the others. */
+  first?: boolean;
 }) {
   const t = useTranslations("Cars.facts");
   const name = `${car.brand_name} ${car.model_name}`;
@@ -60,6 +63,8 @@ export function CarCard({
         width={640}
         height={360}
         unoptimized
+        loading={first ? "eager" : "lazy"}
+        fetchPriority={first ? "high" : undefined}
         className="bg-card col-span-2 mb-3.5 aspect-video w-full rounded-sm object-cover"
       />
       <div className="flex min-w-0 flex-col items-start gap-1">

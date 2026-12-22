@@ -193,7 +193,7 @@
     }
   },
   "Legal": {
-    "draft": "Bản nháp – chưa có hiệu lực pháp lý. Nội dung chính thức sẽ được hoàn thiện trước khi website nhận thanh toán thật.",
+    "draft": "Bản nháp, chưa có hiệu lực pháp lý. Nội dung chính thức sẽ được hoàn thiện trước khi website nhận thanh toán thật.",
     "terms": {
       "title": "Điều khoản sử dụng",
       "body": "Website trưng bày xe và nhận đặt cọc trực tuyến. Thông tin xe, giá và tình trạng chỉ có giá trị theo dữ liệu trên hệ thống tại thời điểm xem. Chính sách đặt cọc và hoàn cọc sẽ được công bố trước khi mở thanh toán thật."
@@ -210,7 +210,7 @@
       "email": "Email",
       "fullName": "Họ và tên",
       "phone": "Số điện thoại",
-      "phoneHint": "9–15 chữ số, có thể bắt đầu bằng +. Để trống nếu không muốn cung cấp.",
+      "phoneHint": "9 đến 15 chữ số, có thể bắt đầu bằng +. Để trống nếu không muốn cung cấp.",
       "locale": "Ngôn ngữ ưu tiên",
       "save": "Lưu thay đổi",
       "saved": "Đã lưu thông tin."
@@ -414,7 +414,7 @@
       "torqueValue": "{value, number} Nm",
       "topSpeed": "Tốc độ tối đa",
       "topSpeedValue": "{value, number} km/h",
-      "accel": "Tăng tốc 0–100 km/h",
+      "accel": "Tăng tốc từ 0 lên 100 km/h",
       "accelValue": "{value, number, ::.0} giây",
       "transmission": "Hộp số",
       "lead": "Thông số chính"
@@ -611,7 +611,7 @@
       "horsepower": "Công suất (hp)",
       "torqueNm": "Mô-men xoắn (Nm)",
       "topSpeedKmh": "Tốc độ tối đa (km/h)",
-      "accel0100": "Tăng tốc 0–100 km/h (giây)",
+      "accel0100": "Tăng tốc từ 0 lên 100 km/h (giây)",
       "accelHint": "Từ 0,1 đến 99,99. Có thể để trống.",
       "transmission": "Hộp số",
       "blankHint": "Các trường để trống sẽ không hiển thị trên trang xe."

@@ -2,7 +2,6 @@ import { IconChevronLeft, IconCube } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -165,6 +164,12 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
   const panoramas = media.filter((m) => m.type === "panorama");
   // `media` is already sorted by sort_order; the first image is the hero.
   const hero = images[0];
+  // The cover's 640 px copy sits next to it (see attachUpload): phones get it.
+  const small = car.thumbnail_url;
+  const heroSrcSet =
+    hero && small === hero.url.replace(/\.\w+$/, "-640.webp")
+      ? `${publicAssetUrl("car-media", small)} 640w, ${publicAssetUrl("car-media", hero.url)} 1280w`
+      : undefined;
 
   const altFor = (m: CarMedia, i: number) =>
     pickLocale(text(m.alt), locale) ||
@@ -238,13 +243,17 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
       <div className="grid items-start gap-x-14 gap-y-7 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="flex min-w-0 flex-col gap-2.5">
           <figure className="flex flex-col gap-2 max-sm:-mx-5 max-sm:[&>figcaption]:px-5">
-            <Image
+            {/* Not next/image: it cannot offer the small copy with `unoptimized`.
+                React preloads it, as it is eager and of high priority. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               src={hero ? publicAssetUrl("car-media", hero.url) : PLACEHOLDER}
+              srcSet={heroSrcSet}
+              sizes="(min-width: 64rem) 60vw, 100vw"
               alt={hero ? altFor(hero, 0) : t("heroPlaceholderAlt")}
               width={1280}
               height={720}
-              unoptimized
-              preload
+              decoding="async"
               fetchPriority="high"
               className="bg-card aspect-video w-full object-cover sm:rounded-sm"
             />

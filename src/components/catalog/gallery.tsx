@@ -77,6 +77,8 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
                 width={320}
                 height={180}
                 unoptimized
+                // The large photo above comes first.
+                fetchPriority="low"
                 className="aspect-video min-h-11 w-full object-cover"
               />
             </button>

@@ -120,12 +120,13 @@ async function CarsResults({
           </div>
         ) : (
           <ul className="grid gap-x-7 gap-y-10 sm:grid-cols-2">
-            {items.map((car) => (
+            {items.map((car, i) => (
               <li key={car.id}>
                 <CarCard
                   car={car}
                   specs={specs.get(car.id)}
                   favorited={favoriteIds.has(car.id)}
+                  first={i === 0}
                 />
               </li>
             ))}

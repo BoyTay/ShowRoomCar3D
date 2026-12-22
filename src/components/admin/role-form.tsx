@@ -43,7 +43,7 @@ export function RoleForm({
         )
           e.preventDefault();
       }}
-      className="flex flex-wrap items-center gap-2"
+      className="flex w-max items-center gap-2"
     >
       <input type="hidden" name="userId" value={userId} />
       <Select

@@ -46,7 +46,12 @@ vi.mock("@/lib/supabase/public", () => ({
   })),
 }));
 
-import { getLobbyCars, toLobbyCar, type LobbyRow } from "@/lib/catalog/lobby";
+import {
+  getLobbyCars,
+  toLobbyCar,
+  tryLobbyCars,
+  type LobbyRow,
+} from "@/lib/catalog/lobby";
 
 function row(over: Record<string, unknown> = {}): LobbyRow {
   return {
@@ -149,5 +154,20 @@ describe("getLobbyCars", () => {
   it("throws on a database error so a broken read is never cached as empty", async () => {
     mocks.error = { message: "boom" };
     await expect(getLobbyCars()).rejects.toThrow(/boom/);
+  });
+});
+
+describe("tryLobbyCars", () => {
+  it("returns the cars when the read works", async () => {
+    mocks.rows = [row({ id: "a" })];
+    expect((await tryLobbyCars())?.map((c) => c.id)).toEqual(["a"]);
+  });
+
+  it("returns null, not an empty lobby, when the database fails", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.error = { message: "boom" };
+    expect(await tryLobbyCars()).toBeNull();
+    expect(log).toHaveBeenCalledOnce();
+    log.mockRestore();
   });
 });

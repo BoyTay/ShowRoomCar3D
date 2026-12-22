@@ -1,5 +1,5 @@
 import { io } from "next/cache";
-import { getLobbyCars } from "@/lib/catalog/lobby";
+import { tryLobbyCars } from "@/lib/catalog/lobby";
 import { getFavoriteIds } from "@/lib/catalog/favorites";
 import { getCurrency } from "@/lib/currency";
 import { getRequestRates } from "@/lib/rates/display";
@@ -14,11 +14,12 @@ export async function LobbyIslandLoader() {
   // including the runtime prefetch that already has the cookies.
   await io();
   const [cars, currency, { rates }, favoriteIds] = await Promise.all([
-    getLobbyCars(),
+    tryLobbyCars(),
     getCurrency(),
     getRequestRates(),
     getFavoriteIds(),
   ]);
+  if (!cars) return null;
   return (
     <LobbyIsland
       cars={cars}

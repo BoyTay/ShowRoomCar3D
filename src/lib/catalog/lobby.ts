@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { publicAssetUrl } from "@/lib/assets";
 import { LOBBY_TAG } from "@/lib/catalog/cache";
 import type { LobbyCar } from "@/lib/lobby/types";
@@ -82,4 +83,20 @@ export async function getLobbyCars(): Promise<LobbyCar[]> {
     .map(toLobbyCar)
     .filter((car): car is LobbyCar => car !== null)
     .sort((a, b) => a.slot.x - b.slot.x);
+}
+
+/**
+ * getLobbyCars for rendering: a failed read is logged and returned as null, so
+ * a database that cannot be reached neither breaks the build nor takes the home
+ * page down. Null is not an empty lobby: the caller may ask again later.
+ */
+export async function tryLobbyCars(): Promise<LobbyCar[] | null> {
+  try {
+    return await getLobbyCars();
+  } catch (error) {
+    // Not Next's own prerender/dynamic signals: those must reach the framework.
+    unstable_rethrow(error);
+    console.error("getLobbyCars failed", error);
+    return null;
+  }
 }

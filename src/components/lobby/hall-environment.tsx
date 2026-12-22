@@ -12,10 +12,26 @@ const FLOOR_COLOR = "#1c1e25";
 const BACKGROUND = "#0d0f14";
 
 /**
+ * Height for a car's <ContactShadows>, between the cars (y = 0) and the floor.
+ * Not above 0: drei blurs the shadow on a plane at the world origin, which its
+ * camera, looking up from the shadow's height, must have in front of it. Any
+ * higher and the shadow comes out empty.
+ */
+export const SHADOW_Y = -0.004;
+const FLOOR_Y = -0.01;
+
+/**
  * The hall's room: background, fog, ceiling light panels and the floor
  * (reflective at `high`). Store-free, so the single-car viewer reuses it.
  */
-export function HallEnvironment({ quality }: { quality: Quality }) {
+export function HallEnvironment({
+  quality,
+  allRound = false,
+}: {
+  quality: Quality;
+  /** Also light the sides and the back, for a car seen from every angle. */
+  allRound?: boolean;
+}) {
   return (
     <>
       <color attach="background" args={[BACKGROUND]} />
@@ -23,6 +39,9 @@ export function HallEnvironment({ quality }: { quality: Quality }) {
       <ambientLight intensity={0.5} />
       {/* Key light from the front, where the visitor stands. No shadows. */}
       <directionalLight position={[4, 9, 10]} intensity={2} />
+      {allRound ? (
+        <directionalLight position={[-5, 7, -10]} intensity={1.5} />
+      ) : null}
       <Environment resolution={256} frames={1}>
         {/* One long panel along the hall, two dimmer side panels, and a
             softbox in front so noses and flanks are not black. */}
@@ -54,16 +73,41 @@ export function HallEnvironment({ quality }: { quality: Quality }) {
           target={[0, 0, 0]}
           scale={[30, 4, 1]}
         />
+        {allRound ? (
+          <>
+            <Lightformer
+              form="rect"
+              intensity={2}
+              position={[0, 4, -12]}
+              target={[0, 0, 0]}
+              scale={[24, 4, 1]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={2}
+              position={[13, 4, 0]}
+              target={[0, 0, 0]}
+              scale={[20, 3, 1]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={2}
+              position={[-13, 4, 0]}
+              target={[0, 0, 0]}
+              scale={[20, 3, 1]}
+            />
+          </>
+        ) : null}
       </Environment>
 
-      <mesh rotation-x={-Math.PI / 2}>
+      <mesh rotation-x={-Math.PI / 2} position-y={FLOOR_Y}>
         <planeGeometry args={[FLOOR_SIZE, FLOOR_SIZE]} />
         {quality === "high" ? (
           <MeshReflectorMaterial
             resolution={512}
             blur={[300, 100]}
             mixBlur={1}
-            mixStrength={1.5}
+            mixStrength={allRound ? 0.5 : 1.5}
             mirror={0.5}
             color={FLOOR_COLOR}
             roughness={0.8}
@@ -72,8 +116,9 @@ export function HallEnvironment({ quality }: { quality: Quality }) {
         ) : (
           <meshStandardMaterial
             color={FLOOR_COLOR}
-            roughness={0.35}
-            metalness={0.6}
+            // Matt when lit all round, or the softboxes glare on the floor.
+            roughness={allRound ? 0.9 : 0.35}
+            metalness={allRound ? 0 : 0.6}
           />
         )}
       </mesh>

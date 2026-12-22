@@ -60,6 +60,7 @@ export function CarPanel() {
 
 function CarPanelBody({ car }: { car: LobbyCar }) {
   const t = useTranslations("Lobby");
+  const tCar = useTranslations("Car");
   const tCurrency = useTranslations("Currency");
   const tStatus = useTranslations("Cars.status");
   const locale = useLocale() as Locale;
@@ -167,12 +168,25 @@ function CarPanelBody({ car }: { car: LobbyCar }) {
         </dl>
       ) : null}
 
-      <Link
-        href={`/cars/${car.slug}`}
-        className={buttonVariants({ className: "mt-auto w-full" })}
-      >
-        {t("details")}
-      </Link>
+      <div className="mt-auto flex flex-col gap-2">
+        {car.glbUrl ? (
+          <Link
+            href={`/cars/${car.slug}/3d`}
+            className={buttonVariants({ className: "w-full" })}
+          >
+            {tCar("view3d")}
+          </Link>
+        ) : null}
+        <Link
+          href={`/cars/${car.slug}`}
+          className={buttonVariants({
+            variant: car.glbUrl ? "outline" : "default",
+            className: "w-full",
+          })}
+        >
+          {t("details")}
+        </Link>
+      </div>
     </section>
   );
 }

@@ -1,10 +1,6 @@
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import {
-  blockThreeChunks,
-  initialScriptUrls,
-  THREE_MARKER,
-} from "./helpers/chunks";
+import { initialScriptUrls, THREE_MARKER } from "./helpers/chunks";
 import { adminClient, randomToken, signIn, STAFF } from "./helpers/supabase";
 
 const FIXTURES = path.join(__dirname, "..", "tests", "fixtures");
@@ -158,8 +154,20 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   await expect(model.getByText("Đã tải lên.")).toBeVisible();
   await expect(page.getByText("Xe đã có mô hình 3D.")).toBeVisible();
 
-  // Staff preview the uploaded model in the same viewer guests get.
+  // Staff preview the uploaded model in the single-car viewer.
   await expectViewerOpensAndCloses(page, "Xem trước");
+
+  // A GLB that fails shows the error in the viewer, which still closes.
+  await page.route("**/*.glb", (r) => r.fulfill({ status: 404 }));
+  await page.getByRole("button", { name: "Xem trước", exact: true }).click();
+  const viewer = page.getByRole("dialog", { name: new RegExp(MODEL_NAME) });
+  await expect(viewer).toHaveAttribute("data-stage-load", "error", {
+    timeout: 20_000,
+  });
+  await expect(viewer.getByText("Không tải được mô hình")).toBeVisible();
+  await viewer.getByRole("button", { name: "Đóng", exact: true }).click();
+  await expect(viewer).toBeHidden();
+  await page.unroute("**/*.glb");
 
   await page.getByRole("button", { name: "Hiện xe" }).click();
   await expect(page.getByRole("button", { name: "Ẩn xe" })).toBeVisible();
@@ -226,26 +234,20 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   await expect(page).toHaveURL(new RegExp(`/cars/${SLUG}$`));
   await expect(page.getByText(/Mô hình 3D/)).toBeVisible();
   await expect(page.getByText(/CC-BY-4\.0/)).toBeVisible();
-  await expectViewerOpensAndCloses(page, "Xem 3D");
-
-  // A GLB that fails shows the error in the viewer, which still closes.
-  await page.route("**/*.glb", (r) => r.fulfill({ status: 404 }));
-  await page.getByRole("button", { name: "Xem 3D", exact: true }).click();
-  const viewer = page.getByRole("dialog", { name: new RegExp(MODEL_NAME) });
-  await expect(viewer).toHaveAttribute("data-stage-load", "error", {
-    timeout: 20_000,
-  });
-  await expect(viewer.getByText("Không tải được mô hình")).toBeVisible();
-  await viewer.getByRole("button", { name: "Đóng", exact: true }).click();
-  await expect(viewer).toBeHidden();
-  await page.unroute("**/*.glb");
+  await page.getByRole("link", { name: "Trải nghiệm 3D" }).click();
+  await expect(page).toHaveURL(new RegExp(`/cars/${SLUG}/3d$`));
+  await expect(page.getByTestId("car-room")).toHaveAttribute(
+    "data-room-load",
+    "ready",
+    { timeout: 20_000 },
+  );
 
   // Guests (the `request` context has no session) get the cached public page.
   const shown = await (await request.get(`/cars/${SLUG}`)).text();
   expect(shown).toContain(MODEL_NAME);
-  // The viewer stays out of the page's first load: no three.js in the scripts
+  // The 3D room stays out of the page's first load: no three.js in the scripts
   // it loads or preloads.
-  expect(shown).toContain("Xem 3D");
+  expect(shown).toContain("Trải nghiệm 3D");
   expect(shown).not.toContain("@react-three");
   const scripts = initialScriptUrls(shown);
   expect(scripts.length).toBeGreaterThan(0);
@@ -272,57 +274,4 @@ test("trang quản lý xe: ?page quá lớn hiện trang trống kèm liên kế
   await page.getByRole("link", { name: "Về trang 1" }).click();
   await expect(page).toHaveURL(/page=1/);
   await expect(page.getByRole("table")).toBeVisible();
-});
-
-test("gói 3D không tải được: hộp thoại báo lỗi, đóng được, mở lại thì tải", async ({
-  page,
-}) => {
-  // A published car of its own, so its page is not one the build prerendered.
-  const admin = adminClient();
-  const slug = `e2e-chunk-${token}`;
-  const { data: car, error } = await admin
-    .from("cars")
-    .insert({
-      model_id: modelId,
-      slug,
-      year: 2025,
-      price: 12_000_000_000,
-      condition: "new",
-      fuel_type: "petrol",
-      is_published: true,
-      glb_url: "cars/e2e/model/chunk.glb",
-      model_license: "CC0-1.0",
-      model_author: "E2E",
-      model_source_url: "https://example.com/models/e2e",
-      model_downloaded_at: "2026-12-01",
-    })
-    .select("id")
-    .single();
-  expect(error).toBeNull();
-
-  try {
-    const chunks = await blockThreeChunks(page);
-    await page.route("**/*.glb", (r) =>
-      r.fulfill({ path: path.join(FIXTURES, "glb", "ok.glb") }),
-    );
-    await page.goto(`/cars/${slug}`);
-    const opener = page.getByRole("button", { name: "Xem 3D", exact: true });
-    await opener.click();
-    const dialog = page.getByRole("dialog", { name: new RegExp(MODEL_NAME) });
-    await expect(dialog).toHaveAttribute("data-stage-load", "error", {
-      timeout: 15_000,
-    });
-    expect(chunks.blocked.length).toBeGreaterThan(0);
-    await expect(dialog.getByText("Không tải được mô hình")).toBeVisible();
-    await dialog.getByRole("button", { name: "Đóng", exact: true }).click();
-    await expect(dialog).toBeHidden();
-    await expect(opener).toBeFocused();
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-
-    // The chunk can be reached again: opening the viewer asks for it anew.
-    await chunks.unblock();
-    await expectViewerOpensAndCloses(page, "Xem 3D");
-  } finally {
-    await admin.from("cars").delete().eq("id", car!.id);
-  }
 });

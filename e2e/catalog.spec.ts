@@ -14,7 +14,9 @@ test("khách lọc và xem chi tiết", async ({ page }) => {
   await expect(page).toHaveURL(/\/cars\/kestralis-k9-2024$/);
   await expect(page.getByRole("cell", { name: "510 hp" })).toBeVisible();
   // The seed has no GLB, so there is no 3D viewer to open.
-  await expect(page.getByRole("button", { name: "Xem 3D" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Trải nghiệm 3D" })).toHaveCount(
+    0,
+  );
 });
 
 // Matches the hero <img>: the only one with fetchpriority="high" on the page.

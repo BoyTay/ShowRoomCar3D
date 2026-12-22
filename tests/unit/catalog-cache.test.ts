@@ -31,10 +31,12 @@ vi.mock("@/lib/supabase/admin", () => ({
 }));
 vi.mock("@/lib/supabase/server", () => ({
   createServerSupabase: vi.fn(async () => ({
+    rpc: async () => ({ data: BRAND, error: null }),
     from: () => {
       const builder = {
         insert: () => builder,
         update: () => builder,
+        delete: () => builder,
         eq: () => builder,
         select: () => builder,
         single: async () => ({ data: { id: BRAND }, error: null }),
@@ -47,7 +49,11 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 import { saveBrand } from "@/app/[locale]/admin/brands/actions";
-import { saveModel } from "@/app/[locale]/admin/models/actions";
+import {
+  deleteOption,
+  saveModel,
+  saveOption,
+} from "@/app/[locale]/admin/models/actions";
 import { invalidateCar, invalidateCatalog } from "@/lib/catalog/cache";
 
 function form(fields: Record<string, string>) {
@@ -104,5 +110,31 @@ describe("brand and model edits", () => {
     mocks.tags.length = 0;
     await saveModel(null, model(""));
     expect(mocks.tags).toEqual([]);
+  });
+});
+
+describe("configuration option edits", () => {
+  it("saving an option expires the cached 3D rooms", async () => {
+    const result = await saveOption(
+      null,
+      form({
+        modelId: BRAND,
+        type: "paint",
+        nameVi: "Xanh",
+        nameEn: "Blue",
+        priceDelta: "0",
+        materialKey: "body_paint",
+        valueHex: "#0000FF",
+      }),
+    );
+    expect(result).toMatchObject({ ok: true });
+    expect(mocks.tags).toContain("cars");
+  });
+
+  it("deleting an option does too", async () => {
+    expect(await deleteOption(null, form({ id: BRAND }))).toMatchObject({
+      ok: true,
+    });
+    expect(mocks.tags).toContain("cars");
   });
 });

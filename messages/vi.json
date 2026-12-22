@@ -28,6 +28,38 @@
     "details": "Xem chi tiết",
     "back": "Về sảnh"
   },
+  "Room": {
+    "title": "Trải nghiệm 3D: {name}",
+    "fallbackTitle": "Trải nghiệm 3D",
+    "back": "Thông tin xe",
+    "stage": "Mô hình 3D của {name}, kéo để xoay",
+    "loading": "Đang tải xe…",
+    "progress": "Đang tải xe… {percent}%",
+    "error": "Chưa tải được mô hình 3D. Kiểm tra kết nối rồi thử lại.",
+    "retry": "Thử lại",
+    "noWebgl": "Thiết bị này không hiển thị được 3D. Ảnh và thông số vẫn có ở trang thông tin xe.",
+    "noModel": "Xe này chưa có mô hình 3D.",
+    "total": "Tổng giá {amount}",
+    "breakdown": "Giá xe {base}, tùy chọn {extras}",
+    "extra": "+{amount}",
+    "included": "Đã gồm trong giá xe",
+    "turn": "Tự quay",
+    "fullscreen": "Toàn màn hình",
+    "exitFullscreen": "Thoát toàn màn hình",
+    "groups": {
+      "paint": "Màu sơn",
+      "wheel": "Mâm xe",
+      "interior": "Nội thất"
+    },
+    "views": {
+      "label": "Góc nhìn",
+      "quarter": "Nghiêng",
+      "front": "Trước",
+      "side": "Bên",
+      "rear": "Sau",
+      "top": "Trên"
+    }
+  },
   "LocaleSwitcher": {
     "label": "Ngôn ngữ",
     "vi": "Tiếng Việt",
@@ -341,7 +373,7 @@
       "source": "nguồn"
     },
     "loading": "Đang tải thông tin xe…",
-    "view3d": "Xem 3D",
+    "view3d": "Trải nghiệm 3D",
     "close3d": "Đóng",
     "modelError": "Không tải được mô hình",
     "stageLabel": "Mô hình 3D của {name}, kéo để xoay",

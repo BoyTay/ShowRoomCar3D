@@ -7,13 +7,12 @@ import { useEffect, useRef, useState } from "react";
 import type { StoreApi } from "zustand/vanilla";
 import { Button } from "@/components/ui/button";
 import { readLobbyState } from "@/lib/lobby/history";
-import { pickInitialMode, type ModeInput } from "@/lib/lobby/mode";
-import type { LobbyCar, Mode } from "@/lib/lobby/types";
+import { pickInitialMode } from "@/lib/lobby/mode";
+import type { LobbyCar } from "@/lib/lobby/types";
 import type { Currency, ForeignCurrency } from "@/lib/money";
 import {
   createLobbyStore,
   LobbyStoreProvider,
-  MODE_STORAGE_KEY,
   useLobby,
   useLobbyStore,
   type LobbyState,
@@ -23,6 +22,7 @@ import { FallbackBoundary } from "./fallback-boundary";
 import { LOBBY_GRID_ID, LOBBY_HALL_ID } from "./ids";
 import { LobbyControls, LobbyHall } from "./lobby-controls";
 import { applyContextLost } from "./performance";
+import { readDevice } from "./read-device";
 import { useLobbyHistorySync } from "./use-hall-actions";
 
 /**
@@ -39,40 +39,6 @@ type IslandProps = {
   rates: Partial<Record<ForeignCurrency, number>>;
   favoriteIds: string[];
 };
-
-function hasWebgl2(): boolean {
-  try {
-    return document.createElement("canvas").getContext("webgl2") !== null;
-  } catch {
-    return false;
-  }
-}
-
-function savedMode(): Mode | null {
-  try {
-    const value = localStorage.getItem(MODE_STORAGE_KEY);
-    return value === "3d" || value === "2d" ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-/** What the browser tells us about the device; read once, after mount. */
-function readDevice(): ModeInput {
-  const nav = navigator as Navigator & {
-    connection?: { saveData?: boolean };
-    deviceMemory?: number;
-  };
-  return {
-    webgl2: hasWebgl2(),
-    saved: savedMode(),
-    saveData: nav.connection?.saveData === true,
-    deviceMemory: nav.deviceMemory,
-    cores: nav.hardwareConcurrency || undefined,
-    coarsePointer: matchMedia("(pointer: coarse)").matches,
-    viewportWidth: innerWidth,
-  };
-}
 
 /** Resolves once the browser is idle (or after 200 ms where idle callbacks are missing). */
 function whenIdle(run: () => void): () => void {

@@ -3,21 +3,17 @@
 import { CameraControls, ContactShadows } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
-import { Box3, MathUtils, Vector3, type Object3D } from "three";
+import { useEffect, useRef } from "react";
+import { MathUtils } from "three";
 import { FallbackBoundary } from "@/components/lobby/fallback-boundary";
-import {
-  disposeObject,
-  loadGlb,
-  progressRatio,
-} from "@/components/lobby/glb-loader";
-import { HallEnvironment } from "@/components/lobby/hall-environment";
+import { HallEnvironment, SHADOW_Y } from "@/components/lobby/hall-environment";
 import {
   STAGE_MAX_DISTANCE,
   STAGE_MIN_DISTANCE,
   stageCameraPose,
 } from "@/lib/lobby/stage-view";
 import type { LoadStatus, Vec3 } from "@/lib/lobby/types";
+import { useCarModel } from "./use-car-model";
 
 const MIN_POLAR = MathUtils.degToRad(15);
 const MAX_POLAR = MathUtils.degToRad(88);
@@ -30,18 +26,6 @@ type Props = {
   /** Reports the load, for the dialog's data-stage-load. */
   onStatusChange?: (status: LoadStatus) => void;
 };
-
-type Loaded = { scene: Object3D; size: Vec3 };
-
-/** Stands the model centred on the floor; returns its size (w, h, l). */
-function placeOnFloor(scene: Object3D): Vec3 {
-  const box = new Box3().setFromObject(scene);
-  if (box.isEmpty()) return [0, 0, 0];
-  const center = box.getCenter(new Vector3());
-  scene.position.set(-center.x, -box.min.y, -center.z);
-  const size = box.getSize(new Vector3());
-  return [size.x, size.y, size.z];
-}
 
 /** Orbit camera around the car, framed once its size is known. */
 function StageCamera({ size }: { size: Vec3 | null }) {
@@ -79,43 +63,11 @@ function StageCamera({ size }: { size: Vec3 | null }) {
  */
 export default function CarStage({ glbUrl, name, onStatusChange }: Props) {
   const t = useTranslations("Car");
-  const [status, setStatus] = useState<LoadStatus>("loading");
-  const [ratio, setRatio] = useState<number | null>(null);
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    let scene: Object3D | null = null;
-    loadGlb(glbUrl, {
-      signal: controller.signal,
-      onProgress: (bytes, total) => setRatio(progressRatio(bytes, total)),
-    }).then(
-      (result) => {
-        if (controller.signal.aborted) {
-          disposeObject(result.scene);
-          return;
-        }
-        scene = result.scene;
-        setLoaded({ scene, size: placeOnFloor(scene) });
-        setStatus("ready");
-      },
-      (error: unknown) => {
-        if (controller.signal.aborted) return;
-        console.error("car stage: GLB failed to load", error);
-        setStatus("error");
-      },
-    );
-    return () => {
-      controller.abort();
-      if (scene) disposeObject(scene);
-    };
-  }, [glbUrl]);
+  const { status, percent, loaded, fail } = useCarModel(glbUrl);
 
   useEffect(() => {
     onStatusChange?.(status);
   }, [status, onStatusChange]);
-
-  const percent = ratio === null ? null : Math.round(ratio * 100);
 
   return (
     <div className="relative h-full w-full" data-stage-load={status}>
@@ -128,7 +80,7 @@ export default function CarStage({ glbUrl, name, onStatusChange }: Props) {
           fallback={null}
           onError={(error) => {
             console.error("car stage: WebGL failed", error);
-            setStatus("error");
+            fail();
           }}
         >
           <Canvas
@@ -146,7 +98,7 @@ export default function CarStage({ glbUrl, name, onStatusChange }: Props) {
                 <primitive object={loaded.scene} />
                 <ContactShadows
                   frames={1}
-                  position-y={0.005}
+                  position-y={SHADOW_Y}
                   opacity={0.6}
                   scale={Math.max(6, ...loaded.size) * 1.5}
                   blur={2.4}

@@ -1,0 +1,44 @@
+# Phòng trải nghiệm xe 3D: thiết kế
+
+Duyệt ngày 2026-12-22. Bản đầy đủ cho người đọc: https://claude.ai/artifact/FKvb8RoRmKyp9bVEGmBdgU
+
+## Mục tiêu
+
+Mỗi xe có một phòng 3D riêng để đổi màu, bật đèn, mở cửa, đổi phong cảnh và ngồi vào trong. Sảnh nhiều xe giữ nguyên và là lối vào.
+
+## Cách làm đã chọn
+
+- **Phòng riêng cho từng xe (chọn):** chỉ một xe trên màn hình nên đủ sức cho phong cảnh, đèn, nội thất.
+- Đặt mọi nút trong sảnh: dễ giật vì năm xe cùng lúc.
+- Làm lại sảnh theo kiểu mỗi lần một xe: bỏ mất sảnh vừa làm.
+
+## Năm đợt, mỗi đợt một PR
+
+1. Phòng riêng, màu sơn, mâm, nội thất, giá tổng, góc nhìn sẵn, tự quay.
+2. Đèn và cửa.
+3. Phong cảnh (HDRI CC0 tự lưu, tối đa 1,5 MB mỗi cảnh, tải khi chọn).
+4. Ngồi vào trong (Solvane, Talvik).
+5. Màn mở đầu, chụp ảnh, chia sẻ cấu hình qua đường dẫn.
+
+## Quy tắc chung
+
+- Web tự nhận ra xe có gì qua tên trong GLB (đợt 1: vật liệu `body_paint`, `wheel_rim`, `interior_main`). Thiếu phần nào thì ẩn nút phần đó.
+- Kestralis, Orvenne, Merovic không có nội thất: giữ xe, ẩn nút Cửa và Nội thất.
+- three.js không nằm trong gói tải đầu của trang nào. Không gọi CDN lúc chạy.
+- Từ 30 FPS trên đồ hoạ tích hợp; mọi nút dùng được bằng bàn phím; tôn trọng giảm chuyển động.
+- Âm thanh, cắt đôi xe, khối đất sét, màu kính, màu kẹp phanh: chưa làm.
+- Lưu cấu hình vào tài khoản (FR-32) vẫn ở giai đoạn 5.
+
+## Đợt 1
+
+- Đường dẫn `/cars/<slug>/3d`. Nút "Trải nghiệm 3D" ở trang chi tiết (thay hộp thoại "Xem 3D") và ở bảng thông tin trong sảnh. Hộp thoại cũ chỉ còn dùng để xem trước ở trang quản trị.
+- Tùy chọn lấy từ `config_options` của mẫu xe. Mở phòng thì chọn sẵn tùy chọn mặc định. Tùy chọn không có `value_hex` giữ màu gốc của GLB.
+- Giá tổng = `cars.price` + tổng `price_delta` của các tùy chọn đang chọn, chỉ tính nhóm có trên mô hình (FR-31).
+- Năm góc nhìn: nghiêng, trước, bên, sau, trên. Khoảng cách tính theo kích thước xe và tỉ lệ khung, để xe luôn lọt khung trên điện thoại dọc.
+- Tự quay mặc định tắt, dừng khi khách kéo xe. Giảm chuyển động thì đổi góc nhìn ngay, không bay.
+- Mô hình hoặc gói 3D tải hỏng: báo lỗi và có nút thử lại. Máy không có WebGL 2: báo và dẫn về trang chi tiết.
+
+## Phát hiện khi làm đợt 1, chuyển sang đợt 2
+
+- Mâm của Solvane và Talvik gần như không đổi màu: `wheel_rim` đang gán cho phần khuất bên trong. Phần nhìn thấy là `Rim1` (Solvane) và `metal_dark_2` trên các nút `wheel_cover` (Talvik; vật liệu này còn dùng ở chỗ khác nên phải tách riêng). Sửa trong `scripts/glb/concept-cars.mjs` cùng lúc với đèn và cửa, để chỉ phải tải GLB lên demo một lần.
+- `ContactShadows` của drei chỉ có bóng khi đặt ở y ≤ 0 (xem `SHADOW_Y`). Bóng trên bục trong sảnh nằm cao hơn mức đó nên hiện không thấy.

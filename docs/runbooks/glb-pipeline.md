@@ -23,7 +23,7 @@ Phòng 3D (`/cars/<slug>/3d`) nhận ra xe có gì qua tên trong tệp. Thiếu
 | --- | --- | --- |
 | `light_front`, `light_rear` | Material | Phần phát sáng của đèn trước, đèn sau. Tách riêng khỏi viền crôm. Có màu phát sáng sẵn thì web giữ màu đó |
 | `door_*`, ví dụ `door_left` | Node (Empty trong Blender) | Một cánh cửa: gốc đặt ở bản lề, các phần của cửa là con của nó. Custom property `open` là góc mở `[x, y, z]` theo trục của node, tính bằng độ, ví dụ `[0, -60, 0]` |
-| `seat_driver`, `seat_passenger` | Node rỗng | Vị trí mắt người ngồi, nhìn về +Z. Chưa dùng, dành cho phần ngồi vào trong. Cần một custom property bất kỳ, nếu không `prune` sẽ bỏ node rỗng |
+| `seat_driver`, `seat_passenger` | Node rỗng | Vị trí mắt người ngồi, nhìn về +Z của node. Có ít nhất một ghế thì hiện nút "Ngồi trong xe". Cần một custom property bất kỳ, nếu không `prune` sẽ bỏ node rỗng |
 
 Trong Blender, bật **Include → Custom Properties** khi xuất glTF để giữ `open`. Cửa gắn vào bộ xương (skin) không dùng được trực tiếp; phải chuyển thành mesh thường như `shapeTalvik` trong `concept-cars.mjs`.
 

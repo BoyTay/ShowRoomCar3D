@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Armchair,
   ChevronLeft,
   DoorClosed,
   DoorOpen,
@@ -23,6 +24,7 @@ import {
 } from "react";
 import { FallbackBoundary } from "@/components/lobby/fallback-boundary";
 import { readDevice } from "@/components/lobby/read-device";
+import { usePrefersReducedMotion } from "@/components/lobby/use-reduced-motion";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -39,6 +41,7 @@ import {
   SCENE_TONE,
   type RoomScene,
 } from "@/lib/configurator/scenes";
+import type { SeatName } from "@/lib/configurator/seats";
 import { ROOM_VIEWS, type RoomView } from "@/lib/configurator/views";
 import { pickInitialMode } from "@/lib/lobby/mode";
 import { lobbyPrice } from "@/lib/lobby/price";
@@ -76,7 +79,9 @@ const SCENE_BUTTON =
   "hover:bg-foreground/10 dark:hover:bg-foreground/10 aria-pressed:bg-foreground/20 aria-pressed:hover:bg-foreground/25 dark:aria-pressed:hover:bg-foreground/25";
 
 const LOADING: RoomLoad = { status: "loading", percent: null };
-const NO_MODEL: RoomModel = { materials: [], doors: false };
+const NO_MODEL: RoomModel = { materials: [], doors: false, seats: [] };
+/** Getting in and out is a cut through black; one way takes this long (ms). */
+const BLINK = 200;
 /** The lamps' names in a GLB; the drawing half (three/lights) lights them. */
 const isLamp = (material: string) =>
   material === "light_front" || material === "light_rear";
@@ -133,6 +138,12 @@ export function CarRoom({
   const [doorsOpen, setDoorsOpen] = useState(false);
   const [selection, setSelection] = useState(() => defaultSelection(options));
   const [view, setView] = useState<RoomView | null>("quarter");
+  /** Where the visitor sits, or null outside the car. */
+  const [seat, setSeat] = useState<SeatName | null>(null);
+  const [looked, setLooked] = useState(false);
+  const [blinking, setBlinking] = useState(false);
+  const blink = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const reduced = usePrefersReducedMotion();
   const [turning, setTurning] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -173,7 +184,25 @@ export function CarRoom({
   const onGrab = useCallback(() => {
     setView(null);
     setTurning(false);
+    setLooked(true);
   }, []);
+
+  useEffect(() => () => clearTimeout(blink.current), []);
+
+  /** Takes a seat, or gets out of the car. */
+  function sit(next: SeatName | null) {
+    clearTimeout(blink.current);
+    const move = () => {
+      setSeat(next);
+      setView(next ? null : "quarter");
+      setTurning(false);
+      setLooked(false);
+      setBlinking(false);
+    };
+    if (reduced) return move();
+    setBlinking(true);
+    blink.current = setTimeout(move, BLINK);
+  }
 
   // Told once per choice: the wanted scenery, or the old one if it failed.
   const onScene = useCallback(
@@ -193,6 +222,9 @@ export function CarRoom({
 
   function retry() {
     setLoad(LOADING);
+    clearTimeout(blink.current);
+    setBlinking(false);
+    setSeat(null);
     setView("quarter");
     setDoorsOpen(false);
     setCanvas((c) => ({
@@ -222,14 +254,14 @@ export function CarRoom({
         // `dark` and its absence pick the text colour that reads on the scene.
         className={cn(
           "text-foreground relative min-h-0 flex-1 overflow-hidden",
-          SCENE_TONE[shownScene] === "dark"
+          seat || SCENE_TONE[shownScene] === "dark"
             ? "dark bg-[#0d0f14]"
             : "bg-[#d5d8dc]",
         )}
       >
         <div
           role="img"
-          aria-label={t("stage", { name })}
+          aria-label={t(seat ? "inside" : "stage", { name })}
           className="absolute inset-0"
         >
           {quality === "high" || quality === "low" ? (
@@ -242,6 +274,7 @@ export function CarRoom({
                 glbUrl={glbUrl}
                 colors={colors}
                 view={view}
+                seat={seat}
                 turning={turning}
                 quality={quality}
                 onLoad={setLoad}
@@ -255,6 +288,14 @@ export function CarRoom({
             </FallbackBoundary>
           ) : null}
         </div>
+
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-0 bg-black transition-opacity duration-200 motion-reduce:hidden",
+            blinking ? "opacity-100" : "opacity-0",
+          )}
+        />
 
         <div className="from-background/70 via-background/40 pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-3 bg-linear-to-b to-transparent p-4 pb-14 [text-shadow:0_0_10px_var(--background)] sm:p-6 sm:pb-16">
           <Link
@@ -295,7 +336,7 @@ export function CarRoom({
 
         <p
           role="status"
-          className="pointer-events-none absolute inset-x-0 bottom-36 px-6 text-center text-sm [text-shadow:0_0_10px_var(--background)] sm:bottom-20"
+          className="pointer-events-none absolute inset-x-0 bottom-36 z-10 px-6 text-center text-sm [text-shadow:0_0_10px_var(--background)] sm:bottom-20"
         >
           {!ready
             ? ""
@@ -303,7 +344,9 @@ export function CarRoom({
               ? t("scenes.failed")
               : scene !== shownScene
                 ? t("scenes.loading")
-                : ""}
+                : seat && !looked
+                  ? t("seats.hint")
+                  : ""}
         </p>
 
         {quality === "none" ? (
@@ -314,27 +357,46 @@ export function CarRoom({
             {t("noWebgl")}
           </p>
         ) : ready ? (
-          <div className="from-background/70 absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-linear-to-t to-transparent p-3 pt-10 sm:px-6">
+          <div
+            className={cn(
+              "from-background/70 absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-linear-to-t to-transparent p-3 pt-10 sm:px-6",
+              // Light leather may lie right behind the buttons.
+              seat && "from-background/85 via-background/60 pt-16",
+            )}
+          >
             <div
               role="group"
-              aria-label={t("views.label")}
+              aria-label={t(seat ? "seats.label" : "views.label")}
               className="flex flex-wrap gap-1"
             >
-              {ROOM_VIEWS.map((v) => (
-                <Button
-                  key={v}
-                  type="button"
-                  variant="ghost"
-                  aria-pressed={view === v}
-                  onClick={() => {
-                    setTurning(false);
-                    setView(v);
-                  }}
-                  className={SCENE_BUTTON}
-                >
-                  {t(`views.${v}`)}
-                </Button>
-              ))}
+              {seat
+                ? model.seats.map((s) => (
+                    <Button
+                      key={s}
+                      type="button"
+                      variant="ghost"
+                      aria-pressed={seat === s}
+                      onClick={() => sit(s)}
+                      className={SCENE_BUTTON}
+                    >
+                      {t(`seats.${s}`)}
+                    </Button>
+                  ))
+                : ROOM_VIEWS.map((v) => (
+                    <Button
+                      key={v}
+                      type="button"
+                      variant="ghost"
+                      aria-pressed={view === v}
+                      onClick={() => {
+                        setTurning(false);
+                        setView(v);
+                      }}
+                      className={SCENE_BUTTON}
+                    >
+                      {t(`views.${v}`)}
+                    </Button>
+                  ))}
             </div>
             <div className="flex flex-wrap gap-1">
               <label
@@ -392,19 +454,34 @@ export function CarRoom({
                   {t("doors")}
                 </Button>
               ) : null}
-              <Button
-                type="button"
-                variant="ghost"
-                aria-pressed={turning}
-                onClick={() => {
-                  setView(null);
-                  setTurning((on) => !on);
-                }}
-                className={SCENE_BUTTON}
-              >
-                <RotateCw aria-hidden="true" />
-                {t("turn")}
-              </Button>
+              {seat ? null : (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  aria-pressed={turning}
+                  onClick={() => {
+                    setView(null);
+                    setTurning((on) => !on);
+                  }}
+                  className={SCENE_BUTTON}
+                >
+                  <RotateCw aria-hidden="true" />
+                  {t("turn")}
+                </Button>
+              )}
+              {/* Last, so that it stays under the pointer as the others change. */}
+              {model.seats.length > 0 ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  aria-pressed={seat !== null}
+                  onClick={() => sit(seat ? null : (model.seats[0] ?? null))}
+                  className={SCENE_BUTTON}
+                >
+                  <Armchair aria-hidden="true" />
+                  {t("seats.sit")}
+                </Button>
+              ) : null}
               {canFullscreen ? (
                 <Button
                   type="button"

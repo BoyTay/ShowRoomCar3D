@@ -57,3 +57,12 @@ Mỗi xe có một phòng 3D riêng để đổi màu, bật đèn, mở cửa, 
 - Trong lúc tải vẫn hiện cảnh cũ. Tải hỏng thì báo và giữ cảnh cũ.
 - Chữ trên cảnh đổi trắng hoặc đen theo cảnh, có lớp nền mờ để đọc được khi đè lên xe.
 - Góc Nghiêng hạ từ 12° xuống 8° để thấy đường chân trời.
+
+## Đợt 4
+
+- Nút "Ngồi trong xe" đưa khách vào ghế lái; ở trong xe thì các nút góc nhìn đổi thành Ghế lái, Ghế khách, và nút Tự quay ẩn đi. Bấm lại nút đó để ra ngoài, về góc Nghiêng.
+- Nhìn quanh 360° bằng cách kéo, hoặc phím mũi tên trái, phải (mỗi lần 15°).
+- Vào, ra và đổi ghế bằng một nhịp tối 0,2 giây, không bay xuyên thân xe. Giảm chuyển động thì chuyển ngay.
+- Trong xe dùng góc ống kính rộng hơn (60°, tới 85° trên điện thoại dọc) và tăng sáng 1,6 lần, vì nội thất tối. Ảnh phong cảnh bên ngoài không bị tăng sáng theo.
+- Đèn, cửa, phong cảnh, màu vẫn dùng được khi đang ngồi.
+- Huy hiệu trên vô lăng Talvik là hình trơn, không giống logo hãng thật, nên giữ nguyên.

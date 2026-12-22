@@ -33,6 +33,7 @@
     "fallbackTitle": "Trải nghiệm 3D",
     "back": "Thông tin xe",
     "stage": "Mô hình 3D của {name}, kéo để xoay",
+    "inside": "Bên trong {name}, kéo để nhìn quanh",
     "loading": "Đang tải xe…",
     "progress": "Đang tải xe… {percent}%",
     "error": "Chưa tải được mô hình 3D. Kiểm tra kết nối rồi thử lại.",
@@ -52,6 +53,13 @@
       "paint": "Màu sơn",
       "wheel": "Mâm xe",
       "interior": "Nội thất"
+    },
+    "seats": {
+      "label": "Chỗ ngồi",
+      "sit": "Ngồi trong xe",
+      "driver": "Ghế lái",
+      "passenger": "Ghế khách",
+      "hint": "Kéo hoặc bấm phím mũi tên để nhìn quanh."
     },
     "scenes": {
       "label": "Phong cảnh",

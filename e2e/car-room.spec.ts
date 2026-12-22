@@ -11,7 +11,7 @@ import { adminClient, randomToken, SOLVANE_MODEL_ID } from "./helpers/supabase";
 const FIXTURES = path.join(__dirname, "..", "tests", "fixtures", "glb");
 /** A plain car: no lamps, no doors. */
 const GLB = path.join(FIXTURES, "ok.glb");
-/** The same with lamps and one door. */
+/** The same with lamps, one door and two seats. */
 const GLB_WITH_PARTS = path.join(FIXTURES, "room.glb");
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -154,7 +154,62 @@ test("phòng 3D: bật đèn, mở cửa", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("phòng 3D: xe không có đèn, cửa thì không có nút", async ({ page }) => {
+test("phòng 3D: ngồi vào xe, nhìn quanh, đổi ghế, ra ngoài", async ({
+  page,
+}) => {
+  await page.route("**/*.glb", (r) => r.fulfill({ path: GLB_WITH_PARTS }));
+  await page.goto(url);
+  await expectReady(page);
+  const canvas = room(page).locator("canvas");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const sit = button("Ngồi trong xe");
+  const hint = page.getByText("để nhìn quanh.");
+  const changes = async (act: () => Promise<void>) => {
+    const before = await canvas.screenshot();
+    await act();
+    await expect
+      .poll(async () => (await canvas.screenshot()).equals(before))
+      .toBe(false);
+  };
+
+  // From the keyboard: the button stays, so the focus does too.
+  await sit.focus();
+  await page.keyboard.press("Enter");
+  await expect(sit).toHaveAttribute("aria-pressed", "true");
+  await expect(sit).toBeFocused();
+  await expect(button("Ghế lái")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Nghiêng")).toHaveCount(0);
+  await expect(button("Tự quay")).toHaveCount(0);
+  await expect(hint).toBeVisible();
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(WCAG_TAGS)
+    .analyze();
+  expect(violations).toEqual([]);
+
+  await changes(() => page.keyboard.press("ArrowRight"));
+  await expect(hint).toHaveCount(0);
+  await button("Ghế khách").click();
+  await expect(button("Ghế khách")).toHaveAttribute("aria-pressed", "true");
+  await expect(button("Ghế lái")).toHaveAttribute("aria-pressed", "false");
+  await changes(async () => {
+    const box = (await canvas.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 120, y, { steps: 4 });
+    await page.mouse.up();
+  });
+  await expect(button("Ghế khách")).toHaveAttribute("aria-pressed", "true");
+
+  await sit.click();
+  await expect(sit).toHaveAttribute("aria-pressed", "false");
+  await expect(button("Nghiêng")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("phòng 3D: xe không có đèn, cửa, ghế thì không có nút", async ({
+  page,
+}) => {
   await page.route("**/*.glb", (r) => r.fulfill({ path: GLB }));
   await page.goto(url);
   await expectReady(page);
@@ -163,6 +218,7 @@ test("phòng 3D: xe không có đèn, cửa thì không có nút", async ({ page
   await expect(button("Tự quay")).toBeVisible();
   await expect(button("Đèn")).toHaveCount(0);
   await expect(button("Cửa")).toHaveCount(0);
+  await expect(button("Ngồi trong xe")).toHaveCount(0);
 });
 
 test("phòng 3D: đổi phong cảnh giữ nguyên lựa chọn", async ({ page }) => {

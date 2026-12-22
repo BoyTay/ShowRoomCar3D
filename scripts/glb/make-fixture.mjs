@@ -154,7 +154,7 @@ await writeGlb("missing-paint.glb", {
   texture: png64,
 });
 
-// A car for the 3D room: paint, lamps at both ends, and one door on a hinge.
+// A car for the 3D room: paint, lamps at both ends, a door on a hinge and two seats.
 await writeGlb(
   "room.glb",
   { materials: [...ALL_MATERIALS, "light_front", "light_rear"] },
@@ -166,7 +166,11 @@ await writeGlb(
         translation: [1, 0, 0],
         extras: { open: [0, -60, 0] },
       });
-      json.scenes[0].nodes.push(door);
+      json.nodes.push(
+        { name: "seat_driver", translation: [0.4, 0.2, 0] },
+        { name: "seat_passenger", translation: [-0.4, 0.2, 0] },
+      );
+      json.scenes[0].nodes.push(door, door + 1, door + 2);
     },
   },
 );

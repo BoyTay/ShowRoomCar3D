@@ -3,7 +3,7 @@
 import { CameraControls, ContactShadows } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { MathUtils } from "three";
+import { MathUtils, PerspectiveCamera } from "three";
 import { FallbackBoundary } from "@/components/lobby/fallback-boundary";
 import { HallEnvironment, SHADOW_Y } from "@/components/lobby/hall-environment";
 import { usePrefersReducedMotion } from "@/components/lobby/use-reduced-motion";
@@ -13,6 +13,7 @@ import {
   setDoors,
   type Door,
 } from "@/components/three/doors";
+import { findSeats } from "@/components/three/seats";
 import { applyColors, materialNames } from "@/components/three/materials";
 import { useCarModel, type LoadedCar } from "@/components/three/use-car-model";
 import {
@@ -28,6 +29,13 @@ import {
   SCENE_TONE,
   type RoomScene,
 } from "@/lib/configurator/scenes";
+import {
+  LOOK_DISTANCE,
+  seatFov,
+  seatPose,
+  type Seat,
+  type SeatName,
+} from "@/lib/configurator/seats";
 import type { LoadStatus, Quality, Vec3 } from "@/lib/lobby/types";
 import { CarLights } from "./car-lights";
 import { LightStudio } from "./light-studio";
@@ -35,6 +43,18 @@ import { PhotoSurroundings, useScenery } from "./photo-scene";
 
 const MIN_POLAR = MathUtils.degToRad(8);
 const MAX_POLAR = MathUtils.degToRad(88);
+/** From a seat: from nearly straight down to nearly straight up. */
+const SEAT_MIN_POLAR = MathUtils.degToRad(25);
+const SEAT_MAX_POLAR = MathUtils.degToRad(155);
+/** Negative: the car's inside follows the finger, as the outside does. */
+const LOOK_SPEED = -0.3;
+/** One press of an arrow key turns the head this far. */
+const LOOK_STEP = MathUtils.degToRad(15);
+/** Closest thing drawn (metres): the seats and pillars are near the eyes. */
+const NEAR = 0.1;
+const SEAT_NEAR = 0.03;
+/** Eyes adapt to the shade in the car. Photo sceneries are not affected. */
+const SEAT_EXPOSURE = 1.6;
 const SMOOTH_TIME = 0.35;
 /** Auto-rotation, radians per second: a full turn in about 25 s. */
 const TURN_SPEED = 0.25;
@@ -46,7 +66,11 @@ const DOOR_TIME = 1.3;
 export type RoomLoad = { status: LoadStatus; percent: number | null };
 
 /** What the loaded model can do. */
-export type RoomModel = { materials: string[]; doors: boolean };
+export type RoomModel = {
+  materials: string[];
+  doors: boolean;
+  seats: SeatName[];
+};
 
 type Props = {
   glbUrl: string;
@@ -54,6 +78,8 @@ type Props = {
   colors: Record<string, string | null>;
   /** The view to hold, or null once the visitor moved the camera. */
   view: RoomView | null;
+  /** The seat to look around from, or null to stay outside. */
+  seat: SeatName | null;
   turning: boolean;
   quality: Quality;
   onLoad: (load: RoomLoad) => void;
@@ -62,7 +88,7 @@ type Props = {
   doorsOpen: boolean;
   /** The scenery now on screen; not the wanted one if that failed to load. */
   onScene: (shown: RoomScene) => void;
-  /** The model is ready: its materials, and whether it has doors. */
+  /** The model is ready, and what it has. */
   onModel: (model: RoomModel) => void;
   /** The visitor took hold of the camera. */
   onGrab: () => void;
@@ -71,34 +97,85 @@ type Props = {
 function RoomCamera({
   size,
   view,
+  seat,
   turning,
   onGrab,
 }: {
   size: Vec3 | null;
   view: RoomView | null;
+  seat: Seat | null;
   turning: boolean;
   onGrab: () => void;
 }) {
   const ref = useRef<CameraControls>(null);
   const invalidate = useThree((s) => s.invalidate);
+  const gl = useThree((s) => s.gl);
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
   const reduced = usePrefersReducedMotion();
-  const held = useRef<{ view: RoomView | null; size: Vec3 | null }>({
-    view: null,
-    size: null,
-  });
+  const held = useRef<{
+    view: RoomView | null;
+    size: Vec3 | null;
+    seat: Seat | null;
+  }>({ view: null, size: null, seat: null });
   const framed = useRef(false);
+
+  // Before the camera is placed: a wide lens inside the car, a long one outside.
+  useLayoutEffect(() => {
+    const camera = ref.current?.camera;
+    if (!(camera instanceof PerspectiveCamera)) return;
+    camera.fov = seat ? seatFov(aspect) : ROOM_FOV;
+    camera.near = seat ? SEAT_NEAR : NEAR;
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [seat, aspect, invalidate]);
+
+  useLayoutEffect(() => {
+    if (!seat) return;
+    const before = gl.toneMappingExposure;
+    // eslint-disable-next-line react-hooks/immutability -- the renderer is three's, not React's.
+    gl.toneMappingExposure = SEAT_EXPOSURE;
+    return () => {
+      gl.toneMappingExposure = before;
+    };
+  }, [seat, gl]);
+
+  useEffect(() => {
+    if (!seat || !ref.current) return;
+    const { position, target } = seatPose(seat);
+    void ref.current.setLookAt(...position, ...target, false);
+    invalidate();
+  }, [seat, invalidate]);
+
+  // The arrow keys look around, except where they already do something else.
+  useEffect(() => {
+    if (!seat) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+      if (e.target instanceof Element && e.target.closest("input, select"))
+        return;
+      const turn = { ArrowLeft: 1, ArrowRight: -1 }[e.key];
+      if (!turn || !ref.current) return;
+      e.preventDefault();
+      void ref.current.rotate(turn * LOOK_STEP, 0, !reduced);
+      onGrab();
+      invalidate();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [seat, reduced, onGrab, invalidate]);
 
   useEffect(() => {
     const controls = ref.current;
     const before = held.current;
-    if (size) held.current = { view, size };
-    if (!controls || view === null) return;
+    if (size) held.current = { view, size, seat };
+    if (!controls || seat || view === null) return;
     const pose = roomViewPose(view, size ?? [0, 0, 0], aspect);
     // Fly when the visitor picks a view or the doors change the car's size; a
     // window resize or the first framing jumps.
     const fly =
       size !== null &&
+      // Not through the roof: getting out is a cut.
+      !before.seat &&
       (before.view !== view || before.size !== size) &&
       framed.current &&
       !reduced;
@@ -110,7 +187,7 @@ function RoomCamera({
     }
     void controls.setLookAt(...pose.position, ...pose.target, fly);
     invalidate();
-  }, [size, view, aspect, reduced, invalidate]);
+  }, [size, view, seat, aspect, reduced, invalidate]);
 
   // The canvas draws on demand: ask for the first turning frame.
   useEffect(() => {
@@ -127,10 +204,12 @@ function RoomCamera({
     <CameraControls
       ref={ref}
       makeDefault
-      minDistance={ROOM_MIN_DISTANCE}
-      maxDistance={ROOM_MAX_DISTANCE}
-      minPolarAngle={MIN_POLAR}
-      maxPolarAngle={MAX_POLAR}
+      minDistance={seat ? LOOK_DISTANCE : ROOM_MIN_DISTANCE}
+      maxDistance={seat ? LOOK_DISTANCE : ROOM_MAX_DISTANCE}
+      minPolarAngle={seat ? SEAT_MIN_POLAR : MIN_POLAR}
+      maxPolarAngle={seat ? SEAT_MAX_POLAR : MAX_POLAR}
+      azimuthRotateSpeed={seat ? LOOK_SPEED : 1}
+      polarRotateSpeed={seat ? LOOK_SPEED : 1}
       smoothTime={SMOOTH_TIME}
       // The car stays in the middle: no panning.
       truckSpeed={0}
@@ -242,6 +321,7 @@ export default function RoomCanvas({
   glbUrl,
   colors,
   view,
+  seat,
   turning,
   quality,
   scene,
@@ -262,6 +342,10 @@ export default function RoomCanvas({
         loaded && found.length > 0 ? doorsOpenSize(loaded.scene, found) : null,
     };
   }, [loaded]);
+  const seats = useMemo(
+    () => (loaded ? findSeats(loaded.scene) : []),
+    [loaded],
+  );
   const size = (doorsOpen && openSize) || (loaded?.size ?? null);
 
   useEffect(() => {
@@ -273,8 +357,9 @@ export default function RoomCanvas({
       onModel({
         materials: materialNames(loaded.scene),
         doors: doors.length > 0,
+        seats: seats.map((s) => s.name),
       });
-  }, [loaded, doors, onModel]);
+  }, [loaded, doors, seats, onModel]);
 
   return (
     <FallbackBoundary
@@ -292,7 +377,13 @@ export default function RoomCanvas({
         camera={{ fov: ROOM_FOV, position: [6, 2.5, 6] }}
         style={{ position: "absolute", inset: 0 }}
       >
-        <RoomCamera size={size} view={view} turning={turning} onGrab={onGrab} />
+        <RoomCamera
+          size={size}
+          view={view}
+          seat={seats.find((s) => s.name === seat) ?? null}
+          turning={turning}
+          onGrab={onGrab}
+        />
         {photo ? (
           <PhotoSurroundings photo={photo} sharp={quality === "high"} />
         ) : shown === "light" ? (

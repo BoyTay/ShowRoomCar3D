@@ -33,6 +33,7 @@
     "fallbackTitle": "3D experience",
     "back": "Car details",
     "stage": "3D model of {name}, drag to turn",
+    "inside": "Inside {name}, drag to look around",
     "loading": "Loading the car…",
     "progress": "Loading the car… {percent}%",
     "error": "The 3D model did not load. Check your connection and try again.",
@@ -52,6 +53,13 @@
       "paint": "Paint",
       "wheel": "Wheels",
       "interior": "Interior"
+    },
+    "seats": {
+      "label": "Seat",
+      "sit": "Sit inside",
+      "driver": "Driver’s seat",
+      "passenger": "Passenger seat",
+      "hint": "Drag or press the arrow keys to look around."
     },
     "scenes": {
       "label": "Scenery",

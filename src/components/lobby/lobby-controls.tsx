@@ -163,18 +163,26 @@ export function LobbyControls() {
 
   return (
     <>
-      <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+      <div className="absolute top-4 right-5 z-10 flex items-center gap-2 lg:right-[max(2.5rem,calc(50%-40rem))]">
         <Link
           href="/cars"
-          className={buttonVariants({ variant: "scene", size: "sm" })}
+          className={buttonVariants({
+            variant: "scene",
+            // Phones have it in the header.
+            className: "max-lg:hidden",
+          })}
         >
           <IconSearch aria-hidden="true" />
           {t("search")}
         </Link>
+        {mode === "3d" ? (
+          <Button type="button" variant="scene" onClick={() => actions.close()}>
+            {t("overview")}
+          </Button>
+        ) : null}
         <Button
           type="button"
           variant="scene"
-          size="sm"
           disabled={!webgl2}
           onClick={() => setMode(other, "user")}
         >
@@ -184,12 +192,13 @@ export function LobbyControls() {
 
       {mode === "3d" ? (
         // Click-through strip, so the canvas behind it can still be dragged.
-        <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10 mx-auto flex w-full max-w-5xl flex-col items-center gap-2 px-6 text-white">
-          <div className="pointer-events-auto flex items-center gap-3">
+        <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10 mx-auto w-full max-w-[85rem] px-5 text-white lg:px-10">
+          <div className="mb-28 flex justify-between lg:mb-5 pointer-coarse:lg:mb-0">
             <Button
               type="button"
               variant="scene"
               size="icon-lg"
+              className="pointer-events-auto"
               aria-label={t("prev")}
               onClick={() => actions.step(-1)}
             >
@@ -199,13 +208,17 @@ export function LobbyControls() {
               type="button"
               variant="scene"
               size="icon-lg"
+              className="pointer-events-auto"
               aria-label={t("next")}
               onClick={() => actions.step(1)}
             >
               <IconChevronRight aria-hidden="true" />
             </Button>
           </div>
-          <p id={LOBBY_KEYS_ID} className="text-center text-xs text-white/80">
+          <p
+            id={LOBBY_KEYS_ID}
+            className="text-center text-xs text-white/80 pointer-coarse:sr-only"
+          >
             {t("keys")}
           </p>
         </div>

@@ -6,6 +6,7 @@
   "Lobby": {
     "title": "3D Supercar Showroom",
     "subtitle": "Walk the hall and click a car for details.",
+    "overview": "Whole hall",
     "mode2d": "2D view",
     "mode3d": "3D view",
     "noWebgl": "Your device does not support 3D.",

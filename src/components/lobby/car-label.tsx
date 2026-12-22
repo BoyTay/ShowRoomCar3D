@@ -161,7 +161,7 @@ export function LobbyLabelDock() {
   );
   if (!car) return null;
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-36 z-10 flex justify-center px-6">
+    <div className="pointer-events-none absolute inset-x-0 bottom-52 z-10 flex justify-center px-6">
       <DockedCard car={car} />
     </div>
   );

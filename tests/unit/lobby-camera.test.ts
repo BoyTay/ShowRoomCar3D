@@ -48,6 +48,37 @@ describe("carViewPose", () => {
   });
 });
 
+describe("carViewPose in a frame", () => {
+  const away = (p: { position: number[]; target: number[] }) =>
+    Math.hypot(p.position[0]!, p.position[2]!);
+
+  it("steps back on an upright screen so the whole car fits", () => {
+    const wide = { aspect: 1.8, sheet: false, covered: 0 };
+    const phone = { aspect: 0.5, sheet: false, covered: 0 };
+    expect(away(carViewPose(slot(), wide))).toBeCloseTo(6.8, 3);
+    expect(away(carViewPose(slot(), phone))).toBeCloseTo(12.4, 3);
+  });
+
+  it("aims lower with a sheet open, which lifts the car above it", () => {
+    const frame = { aspect: 0.5, sheet: false, covered: 0 };
+    const closed = carViewPose(slot(), frame).target[1];
+    const open = carViewPose(slot(), { ...frame, sheet: true }).target[1];
+    expect(open).toBeLessThan(closed);
+  });
+
+  it("aims to the right of the car when a panel covers the right side", () => {
+    const { position, target } = carViewPose(slot(), {
+      aspect: 1.8,
+      sheet: false,
+      covered: 0.3,
+    });
+    // Right of the line from the camera to the car, seen from above.
+    expect(target[0] * position[2] - target[2] * position[0]).toBeGreaterThan(
+      0,
+    );
+  });
+});
+
 describe("lobbyOverviewPose", () => {
   it("uses a default pose for an empty lobby", () => {
     expect(lobbyOverviewPose([])).toEqual({

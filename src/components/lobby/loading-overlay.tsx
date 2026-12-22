@@ -28,12 +28,12 @@ export function LoadingOverlay() {
   return (
     <div
       role="status"
-      className="pointer-events-none absolute inset-x-0 bottom-10 z-[2] mx-auto flex w-64 flex-col items-center gap-2 text-sm text-white/80"
+      className="pointer-events-none absolute inset-x-0 bottom-44 z-[2] mx-auto flex w-64 flex-col items-center gap-2 text-sm text-white/80"
     >
       <p>{t("loading")}</p>
       <div className="h-1 w-full overflow-hidden rounded-full bg-white/15">
         <div
-          className="h-full bg-[#d8c7a0] transition-[width] duration-150"
+          className="bg-selected h-full transition-[width] duration-150"
           style={{ width: `${Math.round((ratio ?? 0) * 100)}%` }}
         />
       </div>

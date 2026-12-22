@@ -8,8 +8,8 @@ import {
 import type { Quality } from "@/lib/lobby/types";
 
 const FLOOR_SIZE = 80;
-const FLOOR_COLOR = "#0b0b0e";
-const BACKGROUND = "#050507";
+const FLOOR_COLOR = "#1c1e25";
+const BACKGROUND = "#0d0f14";
 
 /**
  * The hall's room: background, fog, ceiling light panels and the floor
@@ -20,29 +20,39 @@ export function HallEnvironment({ quality }: { quality: Quality }) {
     <>
       <color attach="background" args={[BACKGROUND]} />
       <fog attach="fog" args={[BACKGROUND, 18, 55]} />
-      <ambientLight intensity={0.15} />
+      <ambientLight intensity={0.5} />
+      {/* Key light from the front, where the visitor stands. No shadows. */}
+      <directionalLight position={[4, 9, 10]} intensity={2} />
       <Environment resolution={256} frames={1}>
-        {/* One long panel along the hall, two dimmer side panels. */}
+        {/* One long panel along the hall, two dimmer side panels, and a
+            softbox in front so noses and flanks are not black. */}
         <Lightformer
           form="rect"
-          intensity={3}
+          intensity={6}
           position={[0, 8, 0]}
           rotation-x={Math.PI / 2}
           scale={[40, 2, 1]}
         />
         <Lightformer
           form="rect"
-          intensity={1.2}
+          intensity={3}
           position={[0, 7, -6]}
           rotation-x={Math.PI / 2}
           scale={[40, 1, 1]}
         />
         <Lightformer
           form="rect"
-          intensity={1.2}
+          intensity={3}
           position={[0, 7, 6]}
           rotation-x={Math.PI / 2}
           scale={[40, 1, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.5}
+          position={[0, 5, 12]}
+          target={[0, 0, 0]}
+          scale={[30, 4, 1]}
         />
       </Environment>
 

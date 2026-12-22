@@ -90,6 +90,17 @@ describe("planLoads: start", () => {
     ]);
   });
 
+  it("fills the hall with the far cars after the neighbours (high)", () => {
+    const load = { b: state("ready"), c: state("ready"), d: state("ready") };
+    const plan = planLoads(input({ neighboursAllowed: true, load }));
+    expect(slugs(plan).sort()).toEqual(["a", "e"]);
+    // Not before the first car is up, and not on a weak machine.
+    expect(planLoads(input({ load })).start).toEqual([]);
+    expect(
+      planLoads(input({ neighboursAllowed: true, load, quality: "low" })).start,
+    ).toEqual([]);
+  });
+
   it("finds neighbours by slot.x even when the array is not sorted", () => {
     const plan = planLoads(
       input({

@@ -3,7 +3,7 @@
 import { ContactShadows, useTexture } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
 import { createContext, Suspense, useContext, useEffect, useRef } from "react";
-import { DoubleSide, SRGBColorSpace } from "three";
+import { Shape, SRGBColorSpace } from "three";
 import type { LobbyCar } from "@/lib/lobby/types";
 import { CarLabel } from "./car-label";
 import { FallbackBoundary } from "./fallback-boundary";
@@ -22,35 +22,67 @@ const RIM_INTENSITY = 0.4;
 const RIM_ACTIVE_INTENSITY = 1.6;
 const BILLBOARD_W = 4;
 const BILLBOARD_H = 2.5;
-const BILLBOARD_GREY = "#3a3d44";
+const COVER_COLOR = "#343841";
+const COVER_WIDTH = 1.8;
+const COVER_BEVEL = 0.22;
 /** A click whose pointer moved further (px) was a drag of the camera. */
 const CLICK_MAX_DELTA = 6;
 
-function BillboardImage({ url }: { url: string }) {
+/** Side view of a car under a cover, nose at +x, in metres. */
+const COVER_ARGS = (() => {
+  const s = new Shape();
+  s.moveTo(-1.95, 0);
+  s.quadraticCurveTo(-2.05, 0.5, -1.7, 0.6);
+  s.bezierCurveTo(-1.1, 0.66, -0.9, 0.9, -0.35, 0.9);
+  s.bezierCurveTo(0.2, 0.9, 0.45, 0.52, 0.9, 0.48);
+  s.quadraticCurveTo(1.8, 0.42, 1.95, 0);
+  s.closePath();
+  const options = {
+    depth: COVER_WIDTH - 2 * COVER_BEVEL,
+    bevelSize: COVER_BEVEL,
+    bevelThickness: COVER_BEVEL,
+    bevelSegments: 4,
+    curveSegments: 16,
+  };
+  return [s, options] as [Shape, typeof options];
+})();
+
+/** Stands in for a car that is not loaded: a plain shape under a cover. */
+function CoveredCar() {
+  return (
+    <mesh
+      position={[COVER_WIDTH / 2 - COVER_BEVEL, PODIUM_HEIGHT + COVER_BEVEL, 0]}
+      rotation-y={-Math.PI / 2}
+    >
+      <extrudeGeometry args={COVER_ARGS} />
+      <meshStandardMaterial color={COVER_COLOR} roughness={0.75} />
+    </mesh>
+  );
+}
+
+/** A photo of the car standing behind the podium. */
+function Billboard({ url }: { url: string }) {
   const texture = useTexture(url, (t) => {
     t.colorSpace = SRGBColorSpace;
   });
-  return <meshBasicMaterial map={texture} toneMapped={false} />;
-}
-
-/** A photo of the car (grey plate without one) standing behind the podium. */
-function Billboard({ url }: { url: string | null }) {
-  const grey = <meshBasicMaterial color={BILLBOARD_GREY} side={DoubleSide} />;
   return (
     <mesh position={[0, PODIUM_HEIGHT + BILLBOARD_H / 2 + 0.05, -1.4]}>
       <planeGeometry args={[BILLBOARD_W, BILLBOARD_H]} />
-      {url ? (
-        // A stale or broken thumbnail must not take the hall down: the grey
-        // plate stands in for this one billboard only.
-        <FallbackBoundary key={url} fallback={grey}>
-          <Suspense fallback={grey}>
-            <BillboardImage url={url} />
-          </Suspense>
-        </FallbackBoundary>
-      ) : (
-        grey
-      )}
+      <meshBasicMaterial map={texture} toneMapped={false} />
     </mesh>
+  );
+}
+
+/** What the podium shows before the model: the photo, else a covered car. */
+function Placeholder({ url }: { url: string | null }) {
+  if (!url) return <CoveredCar />;
+  // A stale or broken thumbnail must not take the hall down.
+  return (
+    <FallbackBoundary key={url} fallback={<CoveredCar />}>
+      <Suspense fallback={<CoveredCar />}>
+        <Billboard url={url} />
+      </Suspense>
+    </FallbackBoundary>
   );
 }
 
@@ -75,7 +107,7 @@ function ProgressRing({ ratio }: { ratio: number }) {
 }
 
 /**
- * One car's place in the hall: podium, the model or its billboard, and the
+ * One car's place in the hall: podium, the model or its placeholder, and the
  * hover label. Pointing at any of it hovers the car; a click (not a drag)
  * selects it.
  */
@@ -141,9 +173,9 @@ export function CarSlot({ car, index }: { car: LobbyCar; index: number }) {
             args={[PODIUM_RADIUS, PODIUM_RADIUS, PODIUM_HEIGHT, 64]}
           />
           <meshStandardMaterial
-            color="#121216"
-            roughness={0.4}
-            metalness={0.7}
+            color="#3a3d46"
+            roughness={0.45}
+            metalness={0.4}
           />
         </mesh>
         <mesh position={[0, PODIUM_HEIGHT / 2, 0]} rotation-x={Math.PI / 2}>
@@ -170,7 +202,7 @@ export function CarSlot({ car, index }: { car: LobbyCar; index: number }) {
           </>
         ) : (
           <>
-            <Billboard url={car.thumbnailUrl} />
+            <Placeholder url={car.thumbnailUrl} />
             <ProgressRing ratio={ratio} />
           </>
         )}

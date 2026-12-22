@@ -30,7 +30,9 @@ export function LobbyCarList() {
 
   return (
     <div className="absolute bottom-24 left-4 z-20">
+      {/* The explicit role keeps the list in Safari, which drops it for list-style: none. */}
       <ul
+        role="list"
         aria-label={t("list")}
         className="sr-only flex max-h-[50vh] flex-col gap-1 overflow-y-auto rounded-lg bg-black/85 p-2 text-sm text-white shadow-lg focus-within:not-sr-only"
       >

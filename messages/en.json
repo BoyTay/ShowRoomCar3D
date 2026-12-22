@@ -53,6 +53,11 @@
       "wheel": "Wheels",
       "interior": "Interior"
     },
+    "scenes": {
+      "label": "Scenery",
+      "dark": "Dark studio",
+      "light": "Light studio"
+    },
     "views": {
       "label": "Camera view",
       "quarter": "Angle",

@@ -64,7 +64,16 @@ function softDisc(): DataTexture {
 }
 
 /** The car's lamps: lit or dark, with a glow and a pool of light on the floor. */
-export function CarLights({ scene, on }: { scene: Object3D; on: boolean }) {
+export function CarLights({
+  scene,
+  on,
+  strength = 1,
+}: {
+  scene: Object3D;
+  on: boolean;
+  /** Below 1 in bright surroundings, where lamps light up little around them. */
+  strength?: number;
+}) {
   const invalidate = useThree((s) => s.invalidate);
   const camera = useThree((s) => s.camera);
   const disc = useMemo(() => softDisc(), []);
@@ -108,7 +117,7 @@ export function CarLights({ scene, on }: { scene: Object3D; on: boolean }) {
             map={disc}
             color={LIGHT_COLORS[name]}
             size={glow}
-            opacity={glowOpacity}
+            opacity={glowOpacity * strength}
             transparent
             depthWrite={false}
             blending={AdditiveBlending}
@@ -126,7 +135,7 @@ export function CarLights({ scene, on }: { scene: Object3D; on: boolean }) {
             <meshBasicMaterial
               map={disc}
               color={LIGHT_COLORS[name]}
-              opacity={poolOpacity}
+              opacity={poolOpacity * strength}
               transparent
               depthWrite={false}
               blending={AdditiveBlending}

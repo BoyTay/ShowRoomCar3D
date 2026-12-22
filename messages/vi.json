@@ -53,6 +53,11 @@
       "wheel": "Mâm xe",
       "interior": "Nội thất"
     },
+    "scenes": {
+      "label": "Phong cảnh",
+      "dark": "Studio tối",
+      "light": "Studio sáng"
+    },
     "views": {
       "label": "Góc nhìn",
       "quarter": "Nghiêng",

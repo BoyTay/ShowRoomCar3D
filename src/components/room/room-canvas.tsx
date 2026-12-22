@@ -23,8 +23,10 @@ import {
   roomViewPose,
   type RoomView,
 } from "@/lib/configurator/views";
+import { SCENE_TONE, type RoomScene } from "@/lib/configurator/scenes";
 import type { LoadStatus, Quality, Vec3 } from "@/lib/lobby/types";
 import { CarLights } from "./car-lights";
+import { LightStudio } from "./light-studio";
 
 const MIN_POLAR = MathUtils.degToRad(8);
 const MAX_POLAR = MathUtils.degToRad(88);
@@ -50,6 +52,7 @@ type Props = {
   turning: boolean;
   quality: Quality;
   onLoad: (load: RoomLoad) => void;
+  scene: RoomScene;
   lightsOn: boolean;
   doorsOpen: boolean;
   /** The model is ready: its materials, and whether it has doors. */
@@ -182,12 +185,14 @@ function RoomCar({
   car,
   doors,
   colors,
+  scene,
   lightsOn,
   doorsOpen,
 }: {
   car: LoadedCar;
   doors: Door[];
   colors: Record<string, string | null>;
+  scene: RoomScene;
   lightsOn: boolean;
   doorsOpen: boolean;
 }) {
@@ -202,7 +207,11 @@ function RoomCar({
   return (
     <>
       <primitive object={car.scene} />
-      <CarLights scene={car.scene} on={lightsOn} />
+      <CarLights
+        scene={car.scene}
+        on={lightsOn}
+        strength={SCENE_TONE[scene] === "light" ? 0.4 : 1}
+      />
       <CarDoors doors={doors} open={doorsOpen} onMoving={setMoving} />
       <ContactShadows
         // Drawn once, and again on every frame while a door moves over it.
@@ -227,6 +236,7 @@ export default function RoomCanvas({
   view,
   turning,
   quality,
+  scene,
   lightsOn,
   doorsOpen,
   onLoad,
@@ -273,12 +283,17 @@ export default function RoomCanvas({
         style={{ position: "absolute", inset: 0 }}
       >
         <RoomCamera size={size} view={view} turning={turning} onGrab={onGrab} />
-        <HallEnvironment quality={quality} allRound />
+        {scene === "light" ? (
+          <LightStudio />
+        ) : (
+          <HallEnvironment quality={quality} allRound />
+        )}
         {loaded ? (
           <RoomCar
             car={loaded}
             doors={doors}
             colors={colors}
+            scene={scene}
             lightsOn={lightsOn}
             doorsOpen={doorsOpen}
           />

@@ -165,6 +165,33 @@ test("phòng 3D: xe không có đèn, cửa thì không có nút", async ({ page
   await expect(button("Cửa")).toHaveCount(0);
 });
 
+test("phòng 3D: đổi phong cảnh giữ nguyên lựa chọn", async ({ page }) => {
+  await page.route("**/*.glb", (r) => r.fulfill({ path: GLB_WITH_PARTS }));
+  await page.goto(url);
+  await expectReady(page);
+  const canvas = room(page).locator("canvas");
+  const scenery = page.getByLabel("Phong cảnh");
+  const paint = page
+    .getByRole("group", { name: /^Màu sơn/ })
+    .getByRole("radio");
+  await paint.nth(1).check();
+  await canvas.evaluate((el) => el.setAttribute("data-same", ""));
+
+  await expect(scenery).toHaveValue("dark");
+  const before = await canvas.screenshot();
+  await scenery.selectOption("light");
+  await expect
+    .poll(async () => (await canvas.screenshot()).equals(before))
+    .toBe(false);
+  // Same canvas and choices: nothing was loaded again.
+  await expect(canvas).toHaveAttribute("data-same", "");
+  await expect(paint.nth(1)).toBeChecked();
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(WCAG_TAGS)
+    .analyze();
+  expect(violations).toEqual([]);
+});
+
 test("phòng 3D: mô hình hỏng rồi thử lại được", async ({ page }) => {
   await page.route("**/*.glb", (r) => r.fulfill({ status: 404 }));
   await page.goto(url);

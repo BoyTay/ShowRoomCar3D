@@ -4,6 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { listCardSpecs } from "@/lib/catalog/queries";
 import { CarCard } from "@/components/catalog/car-card";
+import { CarGridSkeleton } from "@/components/catalog/car-grid-skeleton";
+import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -35,9 +37,9 @@ async function FavoriteCars() {
 
   if (cars.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-2 rounded-xl border border-dashed p-8">
+      <div className="flex flex-col items-start gap-4 rounded-lg border p-6 sm:p-8">
         <p className="font-medium">{t("empty")}</p>
-        <Link href="/cars" className="text-sm underline">
+        <Link href="/cars" className={buttonVariants()}>
           {t("browse")}
         </Link>
       </div>
@@ -63,11 +65,9 @@ async function FavoriteCars() {
 export default async function FavoritesPage() {
   const t = await getTranslations("Favorites");
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-10">
+    <main className="mx-auto flex w-full max-w-[85rem] flex-col gap-6 px-5 py-8 lg:px-10 lg:py-10">
       <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
-      <Suspense
-        fallback={<p className="text-muted-foreground">{t("loading")}</p>}
-      >
+      <Suspense fallback={<CarGridSkeleton label={t("loading")} />}>
         <FavoriteCars />
       </Suspense>
     </main>

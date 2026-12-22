@@ -1,6 +1,7 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AdminTable, Pager, Pill } from "@/components/admin/parts";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
@@ -107,81 +108,82 @@ async function Cars({ searchParams }: { searchParams: Promise<Search> }) {
           )}
         </p>
       ) : (
-        <div className="relative overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="text-muted-foreground border-b">
-              <tr>
-                <th className="py-2 pr-4 font-medium">{t("list.car")}</th>
-                <th className="py-2 pr-4 font-medium">{t("list.price")}</th>
-                <th className="py-2 pr-4 font-medium">{t("list.published")}</th>
-                <th className="py-2 pr-4 font-medium">{t("list.sale")}</th>
-                <th className="py-2 pr-4 font-medium">{t("list.deposit")}</th>
-                <th className="py-2 pr-4 font-medium">{t("list.glb")}</th>
-                <th className="py-2 pr-4 font-medium">{t("list.license")}</th>
-                <th className="py-2 font-medium">
-                  <span className="sr-only">{t("list.manage")}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {cards.map((car) => {
-                const extra = extraById.get(car.id);
-                const name = `${car.brand_name} ${car.model_name} ${car.year}`;
-                return (
-                  <tr key={car.id} className="border-b last:border-0">
-                    <td className="py-2 pr-4 font-medium">{name}</td>
-                    <td className="py-2 pr-4 whitespace-nowrap">
-                      {format.number(car.price, VND)}
-                    </td>
-                    <td className="py-2 pr-4">
+        <AdminTable>
+          <thead>
+            <tr>
+              <th>{t("list.car")}</th>
+              <th>{t("list.price")}</th>
+              <th>{t("list.published")}</th>
+              <th>{t("list.sale")}</th>
+              <th>{t("list.deposit")}</th>
+              <th>{t("list.glb")}</th>
+              <th>{t("list.license")}</th>
+              <th>
+                <span className="sr-only">{t("list.manage")}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {cards.map((car) => {
+              const extra = extraById.get(car.id);
+              const name = `${car.brand_name} ${car.model_name} ${car.year}`;
+              return (
+                <tr key={car.id}>
+                  <td className="font-medium">{name}</td>
+                  <td className="whitespace-nowrap">
+                    {format.number(car.price, VND)}
+                  </td>
+                  <td>
+                    <Pill tone={car.is_published ? "good" : "plain"}>
                       {car.is_published
                         ? t("published.yes")
                         : t("published.no")}
-                    </td>
-                    <td className="py-2 pr-4">
-                      {t(`sale.${statusBadge(car.status) ?? "available"}`)}
-                    </td>
-                    <td className="py-2 pr-4">
-                      {canDeposit(car) ? t("list.yes") : t("list.no")}
-                    </td>
-                    <td className="py-2 pr-4">
-                      {extra?.glb_url ? t("list.glbYes") : t("list.glbNo")}
-                    </td>
-                    <td className="py-2 pr-4">
-                      {extra?.model_license ?? t("list.noLicense")}
-                    </td>
-                    <td className="py-2">
-                      <Link
-                        href={`/admin/cars/${car.id}`}
-                        className="underline"
-                      >
-                        {t("list.manage")}
-                        <span className="sr-only"> {name}</span>
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                    </Pill>
+                  </td>
+                  <td>{t(`sale.${statusBadge(car.status) ?? "available"}`)}</td>
+                  <td>{canDeposit(car) ? t("list.yes") : t("list.no")}</td>
+                  <td>
+                    {extra?.glb_url ? (
+                      t("list.glbYes")
+                    ) : (
+                      <Pill tone="missing">{t("list.glbNo")}</Pill>
+                    )}
+                  </td>
+                  <td>
+                    {extra?.model_license ?? (
+                      <Pill tone="missing">{t("list.noLicense")}</Pill>
+                    )}
+                  </td>
+                  <td>
+                    <Link
+                      href={`/admin/cars/${car.id}`}
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                      })}
+                    >
+                      {t("list.manage")}
+                      <span className="sr-only"> {name}</span>
+                    </Link>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </AdminTable>
       )}
 
-      <nav className="flex items-center gap-4 text-sm">
-        {page > 1 ? (
-          <Link href={pageHref(page - 1)} className="underline">
-            {t("list.prev")}
-          </Link>
-        ) : null}
-        <span className="text-muted-foreground">
-          {t("list.pageOf", { page, pages, total })}
-        </span>
-        {page < pages ? (
-          <Link href={pageHref(page + 1)} className="underline">
-            {t("list.next")}
-          </Link>
-        ) : null}
-      </nav>
+      <Pager
+        label={t("list.pageOf", { page, pages, total })}
+        prev={
+          page > 1 ? { href: pageHref(page - 1), label: t("list.prev") } : null
+        }
+        next={
+          page < pages
+            ? { href: pageHref(page + 1), label: t("list.next") }
+            : null
+        }
+      />
     </>
   );
 }

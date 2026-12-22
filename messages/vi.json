@@ -255,7 +255,16 @@
       "components": "Thành phần"
     },
     "home": {
-      "welcome": "Chào mừng đến khu quản trị. Các mục quản lý xe, đơn hàng và lịch hẹn sẽ có ở các giai đoạn sau."
+      "total": "Tổng số xe",
+      "published": "Đang hiện trên web",
+      "hidden": "Đang ẩn",
+      "unfinished": "Xe chưa hoàn thiện",
+      "missing": "Còn thiếu",
+      "noCover": "Chưa có ảnh bìa",
+      "noModel": "Chưa có mô hình 3D",
+      "allDone": "Mọi xe đã hiện trên web, có ảnh bìa và mô hình 3D.",
+      "noCars": "Chưa có xe nào. Thêm xe ở mục Xe.",
+      "more": "Còn {count} xe nữa, xem ở mục Xe."
     },
     "users": {
       "title": "Người dùng",

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BackLink } from "@/components/admin/parts";
 import { z } from "zod";
 import {
   CarDescriptionForm,
@@ -13,7 +14,6 @@ import {
 import { Car3dButton } from "@/components/catalog/car-3d-button";
 import { MediaList, type MediaItem } from "@/components/admin/media-list";
 import { UploadField } from "@/components/admin/upload-field";
-import { Link } from "@/i18n/navigation";
 import { publicAssetUrl } from "@/lib/assets";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
@@ -30,11 +30,14 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2 id={id} className="text-lg font-medium">
+    <section
+      aria-labelledby={id}
+      className="grid gap-4 border-t pt-6 xl:grid-cols-[12rem_minmax(0,1fr)] xl:gap-8"
+    >
+      <h2 id={id} className="text-lg font-semibold">
         {title}
       </h2>
-      {children}
+      <div className="flex min-w-0 flex-col gap-4">{children}</div>
     </section>
   );
 }
@@ -98,9 +101,7 @@ async function CarEditor({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <Link href="/admin/cars" className="text-sm underline">
-        {t("edit.back")}
-      </Link>
+      <BackLink href="/admin/cars">{t("edit.back")}</BackLink>
       <h1 className="text-2xl font-semibold">{c.slug}</h1>
 
       <Section id="car-publication" title={t("edit.publication")}>

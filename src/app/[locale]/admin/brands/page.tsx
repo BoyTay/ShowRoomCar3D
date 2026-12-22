@@ -1,3 +1,4 @@
+import { IconPlus } from "@tabler/icons-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -26,12 +27,15 @@ async function Brands() {
 
   return (
     <>
-      <section aria-labelledby="brand-add" className="flex flex-col gap-3">
-        <h2 id="brand-add" className="text-lg font-medium">
+      <details open={brands.length === 0} className="rounded-lg border">
+        <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 font-medium">
+          <IconPlus aria-hidden="true" className="size-4.5" />
           {t("brands.add")}
-        </h2>
-        <BrandForm />
-      </section>
+        </summary>
+        <div className="border-t p-4">
+          <BrandForm />
+        </div>
+      </details>
 
       {brands.length === 0 ? (
         <p className="text-muted-foreground">{t("common.empty")}</p>

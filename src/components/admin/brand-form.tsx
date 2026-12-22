@@ -8,7 +8,12 @@ import {
 } from "@/app/[locale]/admin/brands/actions";
 import { Button } from "@/components/ui/button";
 import type { I18nText } from "@/lib/i18n-text";
-import { SaveStatus, TextAreaField, TextField } from "./catalog-fields";
+import {
+  FORM_GRID,
+  SaveStatus,
+  TextAreaField,
+  TextField,
+} from "./catalog-fields";
 
 export type BrandValues = {
   id: string;
@@ -28,7 +33,7 @@ export function BrandForm({ brand }: { brand?: BrandValues }) {
   const p = `brand-${brand?.id ?? "new"}`;
 
   return (
-    <form action={action} className="flex max-w-xl flex-col gap-3">
+    <form action={action} className={FORM_GRID}>
       {brand ? <input type="hidden" name="id" value={brand.id} /> : null}
       <TextField
         id={`${p}-name`}

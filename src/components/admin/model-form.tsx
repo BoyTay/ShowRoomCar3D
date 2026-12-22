@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import type { I18nText } from "@/lib/i18n-text";
 import { Constants, type Enums } from "@/types/database";
 import {
+  FORM_GRID,
   SaveStatus,
   SelectField,
   TextAreaField,
@@ -42,7 +43,7 @@ export function ModelForm({
   const p = `model-${model?.id ?? "new"}`;
 
   return (
-    <form action={action} className="flex max-w-xl flex-col gap-3">
+    <form action={action} className={FORM_GRID}>
       {model ? <input type="hidden" name="id" value={model.id} /> : null}
       <SelectField
         id={`${p}-brandId`}

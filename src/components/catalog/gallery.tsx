@@ -10,6 +10,8 @@ export type GalleryItem = {
   id: string;
   /** Final public URL (already built with publicAssetUrl). */
   src: string;
+  /** A smaller copy for the thumbnail, where there is one. */
+  thumb?: string;
   alt: string;
   credit?: string | null;
   license?: string | null;
@@ -72,7 +74,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
               className="block w-full cursor-pointer overflow-hidden rounded-sm opacity-75 transition-opacity hover:opacity-100 focus-visible:opacity-100"
             >
               <Image
-                src={item.src}
+                src={item.thumb ?? item.src}
                 alt={item.alt}
                 width={320}
                 height={180}

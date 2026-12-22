@@ -23,8 +23,15 @@ import {
   roomViewPose,
   type RoomView,
 } from "@/lib/configurator/views";
+import {
+  isPhotoScene,
+  SCENE_TONE,
+  type RoomScene,
+} from "@/lib/configurator/scenes";
 import type { LoadStatus, Quality, Vec3 } from "@/lib/lobby/types";
 import { CarLights } from "./car-lights";
+import { LightStudio } from "./light-studio";
+import { PhotoSurroundings, useScenery } from "./photo-scene";
 
 const MIN_POLAR = MathUtils.degToRad(8);
 const MAX_POLAR = MathUtils.degToRad(88);
@@ -50,8 +57,11 @@ type Props = {
   turning: boolean;
   quality: Quality;
   onLoad: (load: RoomLoad) => void;
+  scene: RoomScene;
   lightsOn: boolean;
   doorsOpen: boolean;
+  /** The scenery now on screen; not the wanted one if that failed to load. */
+  onScene: (shown: RoomScene) => void;
   /** The model is ready: its materials, and whether it has doors. */
   onModel: (model: RoomModel) => void;
   /** The visitor took hold of the camera. */
@@ -182,12 +192,14 @@ function RoomCar({
   car,
   doors,
   colors,
+  scene,
   lightsOn,
   doorsOpen,
 }: {
   car: LoadedCar;
   doors: Door[];
   colors: Record<string, string | null>;
+  scene: RoomScene;
   lightsOn: boolean;
   doorsOpen: boolean;
 }) {
@@ -202,13 +214,18 @@ function RoomCar({
   return (
     <>
       <primitive object={car.scene} />
-      <CarLights scene={car.scene} on={lightsOn} />
+      <CarLights
+        scene={car.scene}
+        on={lightsOn}
+        strength={SCENE_TONE[scene] === "light" ? 0.4 : 1}
+      />
       <CarDoors doors={doors} open={doorsOpen} onMoving={setMoving} />
       <ContactShadows
         // Drawn once, and again on every frame while a door moves over it.
         frames={moving ? Infinity : 1}
         position-y={SHADOW_Y}
-        opacity={0.9}
+        // Above 1 only the soft edge gets darker: a photo's ground is dark already.
+        opacity={isPhotoScene(scene) ? 2 : 0.9}
         scale={Math.max(6, ...car.size) * 1.5}
         blur={2.4}
         far={2}
@@ -227,13 +244,16 @@ export default function RoomCanvas({
   view,
   turning,
   quality,
+  scene,
   lightsOn,
   doorsOpen,
   onLoad,
   onModel,
+  onScene,
   onGrab,
 }: Props) {
   const { status, percent, loaded, fail } = useCarModel(glbUrl);
+  const { shown, photo } = useScenery(scene, onScene);
   const { doors, openSize } = useMemo(() => {
     const found = loaded ? findDoors(loaded.scene) : [];
     return {
@@ -273,12 +293,19 @@ export default function RoomCanvas({
         style={{ position: "absolute", inset: 0 }}
       >
         <RoomCamera size={size} view={view} turning={turning} onGrab={onGrab} />
-        <HallEnvironment quality={quality} allRound />
+        {photo ? (
+          <PhotoSurroundings photo={photo} sharp={quality === "high"} />
+        ) : shown === "light" ? (
+          <LightStudio />
+        ) : (
+          <HallEnvironment quality={quality} allRound />
+        )}
         {loaded ? (
           <RoomCar
             car={loaded}
             doors={doors}
             colors={colors}
+            scene={shown}
             lightsOn={lightsOn}
             doorsOpen={doorsOpen}
           />

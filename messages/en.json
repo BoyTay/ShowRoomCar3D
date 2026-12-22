@@ -53,6 +53,15 @@
       "wheel": "Wheels",
       "interior": "Interior"
     },
+    "scenes": {
+      "label": "Scenery",
+      "dark": "Dark studio",
+      "light": "Light studio",
+      "parking": "Night car park",
+      "sunset": "Sunset road",
+      "loading": "Loading scenery…",
+      "failed": "The scenery did not load. Check your connection, then choose it again."
+    },
     "views": {
       "label": "Camera view",
       "quarter": "Angle",

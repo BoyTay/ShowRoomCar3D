@@ -35,6 +35,17 @@ Trang chi tiết xe tự hiện dòng "Mô hình 3D: {tác giả} · {giấy ph�
 
 Mỗi ảnh trong `car_media` có `credit` (tác giả), `license` (ghi đúng mã trên trang nguồn, ví dụ `CC-BY-4.0`, `CC0-1.0`, `CC-BY-SA-4.0`), `source_url` (trang ảnh, ví dụ trang Wikimedia Commons). Ảnh có `credit` thì hiện dòng "Ảnh: {tác giả} · {giấy phép}" dưới ảnh. Các cột này không bị CSDL ràng buộc, nên người nhập phải tự kiểm giấy phép trước khi lưu.
 
+### Phong cảnh của phòng 3D
+
+Hai ảnh trong `public/scenes/` lấy từ Poly Haven, [giấy phép CC0](https://polyhaven.com/license), không bắt buộc ghi tác giả. Tải ngày 2026-12-22, bản 4K HDR:
+
+| Cảnh | Nguồn |
+| --- | --- |
+| `parking` (bãi đỗ đêm) | <https://polyhaven.com/a/rooftop_night> |
+| `sunset` (đường hoàng hôn) | <https://polyhaven.com/a/pink_sunrise> |
+
+Thêm hoặc đổi cảnh: đặt tệp `.hdr` gốc vào `Models/scenes/` (không commit), sửa danh sách trong `scripts/scenes/build.mjs` rồi chạy `npm run scenes:build`.
+
 ## CC-BY-SA chỉ dùng cho ảnh
 
 CC-BY-SA có điều khoản chia sẻ tương tự: bản chỉnh sửa phải phát hành cùng giấy phép. Ta nén, đổi tên material và đổi định dạng mô hình nên bản của ta là bản phái sinh. Vì vậy:

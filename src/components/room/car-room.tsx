@@ -7,6 +7,7 @@ import {
   Lightbulb,
   Maximize,
   Minimize,
+  Mountain,
   RotateCw,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -33,11 +34,17 @@ import {
   type OptionType,
   type RoomOption,
 } from "@/lib/configurator/options";
+import {
+  ROOM_SCENES,
+  SCENE_TONE,
+  type RoomScene,
+} from "@/lib/configurator/scenes";
 import { ROOM_VIEWS, type RoomView } from "@/lib/configurator/views";
 import { pickInitialMode } from "@/lib/lobby/mode";
 import { lobbyPrice } from "@/lib/lobby/price";
 import type { Quality } from "@/lib/lobby/types";
 import { formatMoney, type Currency, type ForeignCurrency } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { OptionDock } from "./option-dock";
 import type { RoomLoad, RoomModel } from "./room-canvas";
 
@@ -66,7 +73,7 @@ type Props = {
 
 /** Buttons over the scene: the pressed one stays marked while hovered. */
 const SCENE_BUTTON =
-  "hover:bg-white/10 dark:hover:bg-white/10 aria-pressed:bg-white/20 dark:aria-pressed:hover:bg-white/25";
+  "hover:bg-foreground/10 dark:hover:bg-foreground/10 aria-pressed:bg-foreground/20 aria-pressed:hover:bg-foreground/25 dark:aria-pressed:hover:bg-foreground/25";
 
 const LOADING: RoomLoad = { status: "loading", percent: null };
 const NO_MODEL: RoomModel = { materials: [], doors: false };
@@ -88,7 +95,7 @@ function ApproxPrice({
   const { approxAmount } = lobbyPrice(vnd, currency, rates, locale);
   if (!approxAmount) return null;
   return (
-    <span className="block text-sm text-white/75">
+    <span className="text-foreground/75 block text-sm">
       {t("approx", { amount: approxAmount })}
     </span>
   );
@@ -118,6 +125,10 @@ export function CarRoom({
   }));
   const [load, setLoad] = useState<RoomLoad>(LOADING);
   const [model, setModel] = useState<RoomModel>(NO_MODEL);
+  const [scene, setScene] = useState<RoomScene>("dark");
+  /** On screen now; behind `scene` while a photo downloads. */
+  const [shownScene, setShownScene] = useState<RoomScene>("dark");
+  const [sceneFailed, setSceneFailed] = useState(false);
   const [lightsOn, setLightsOn] = useState(false);
   const [doorsOpen, setDoorsOpen] = useState(false);
   const [selection, setSelection] = useState(() => defaultSelection(options));
@@ -164,6 +175,17 @@ export function CarRoom({
     setTurning(false);
   }, []);
 
+  // Told once per choice: the wanted scenery, or the old one if it failed.
+  const onScene = useCallback(
+    (shown: RoomScene) => {
+      setShownScene(shown);
+      if (shown === scene) return;
+      setScene(shown);
+      setSceneFailed(true);
+    },
+    [scene],
+  );
+
   function onCanvasError(error: unknown) {
     console.error("car room: viewer failed", error);
     setLoad({ status: "error", percent: null });
@@ -194,9 +216,17 @@ export function CarRoom({
       aria-labelledby="room-heading"
       data-testid="car-room"
       data-room-load={quality === "none" ? "unsupported" : load.status}
-      className="dark bg-background text-foreground flex h-[calc(100svh-3.5rem)] min-h-[36rem] flex-col"
+      className="flex h-[calc(100svh-3.5rem)] min-h-[36rem] flex-col"
     >
-      <div className="relative min-h-0 flex-1 overflow-hidden bg-[#0d0f14] text-white">
+      <div
+        // `dark` and its absence pick the text colour that reads on the scene.
+        className={cn(
+          "text-foreground relative min-h-0 flex-1 overflow-hidden",
+          SCENE_TONE[shownScene] === "dark"
+            ? "dark bg-[#0d0f14]"
+            : "bg-[#d5d8dc]",
+        )}
+      >
         <div
           role="img"
           aria-label={t("stage", { name })}
@@ -215,16 +245,18 @@ export function CarRoom({
                 turning={turning}
                 quality={quality}
                 onLoad={setLoad}
+                scene={scene}
                 lightsOn={lightsOn}
                 doorsOpen={doorsOpen}
                 onModel={setModel}
+                onScene={onScene}
                 onGrab={onGrab}
               />
             </FallbackBoundary>
           ) : null}
         </div>
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-3 p-4 sm:p-6">
+        <div className="from-background/70 via-background/40 pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-3 bg-linear-to-b to-transparent p-4 pb-14 [text-shadow:0_0_10px_var(--background)] sm:p-6 sm:pb-16">
           <Link
             href={`/cars/${slug}`}
             className="pointer-events-auto inline-flex w-fit items-center gap-1 text-sm underline-offset-4 hover:underline"
@@ -237,7 +269,8 @@ export function CarRoom({
               id="room-heading"
               className="text-2xl font-semibold tracking-tight sm:text-4xl"
             >
-              {name} <span className="font-normal text-white/75">{year}</span>
+              {name}{" "}
+              <span className="text-foreground/75 font-normal">{year}</span>
             </h1>
             <p className="mt-1 text-lg tabular-nums" data-testid="room-total">
               {money(total)}
@@ -246,7 +279,7 @@ export function CarRoom({
               <ApproxPrice vnd={total} pricing={pricing} />
             </Suspense>
             {extras > 0 ? (
-              <p className="text-sm text-white/75">
+              <p className="text-foreground/75 text-sm">
                 {t("breakdown", {
                   base: money(priceVnd),
                   extras: money(extras),
@@ -260,6 +293,19 @@ export function CarRoom({
           </div>
         </div>
 
+        <p
+          role="status"
+          className="pointer-events-none absolute inset-x-0 bottom-36 px-6 text-center text-sm [text-shadow:0_0_10px_var(--background)] sm:bottom-20"
+        >
+          {!ready
+            ? ""
+            : sceneFailed
+              ? t("scenes.failed")
+              : scene !== shownScene
+                ? t("scenes.loading")
+                : ""}
+        </p>
+
         {quality === "none" ? (
           <p
             role="status"
@@ -268,7 +314,7 @@ export function CarRoom({
             {t("noWebgl")}
           </p>
         ) : ready ? (
-          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-linear-to-t from-black/70 to-transparent p-3 pt-10 sm:px-6">
+          <div className="from-background/70 absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-linear-to-t to-transparent p-3 pt-10 sm:px-6">
             <div
               role="group"
               aria-label={t("views.label")}
@@ -291,6 +337,33 @@ export function CarRoom({
               ))}
             </div>
             <div className="flex flex-wrap gap-1">
+              <label
+                className={cn(
+                  SCENE_BUTTON,
+                  "has-focus-visible:ring-ring/50 inline-flex h-8 items-center gap-1.5 rounded-lg pl-2.5 text-sm font-medium has-focus-visible:ring-3",
+                )}
+              >
+                <Mountain aria-hidden="true" className="size-4" />
+                <span className="sr-only">{t("scenes.label")}</span>
+                <select
+                  value={scene}
+                  onChange={(e) => {
+                    setSceneFailed(false);
+                    setScene(e.target.value as RoomScene);
+                  }}
+                  className="h-full cursor-pointer rounded-lg bg-transparent pr-1 outline-none"
+                >
+                  {ROOM_SCENES.map((s) => (
+                    <option
+                      key={s}
+                      value={s}
+                      className="bg-background text-foreground"
+                    >
+                      {t(`scenes.${s}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
               {model.materials.some(isLamp) ? (
                 <Button
                   type="button"
@@ -375,13 +448,15 @@ export function CarRoom({
       </div>
 
       {groups.length > 0 ? (
-        <OptionDock
-          groups={groups}
-          selection={selection}
-          onChoose={(type: OptionType, id) =>
-            setSelection((s) => ({ ...s, [type]: id }))
-          }
-        />
+        <div className="dark bg-background text-foreground">
+          <OptionDock
+            groups={groups}
+            selection={selection}
+            onChoose={(type: OptionType, id) =>
+              setSelection((s) => ({ ...s, [type]: id }))
+            }
+          />
+        </div>
       ) : null}
     </section>
   );

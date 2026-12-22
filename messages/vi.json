@@ -53,6 +53,15 @@
       "wheel": "Mâm xe",
       "interior": "Nội thất"
     },
+    "scenes": {
+      "label": "Phong cảnh",
+      "dark": "Studio tối",
+      "light": "Studio sáng",
+      "parking": "Bãi đỗ đêm",
+      "sunset": "Đường hoàng hôn",
+      "loading": "Đang tải phong cảnh…",
+      "failed": "Chưa tải được phong cảnh. Kiểm tra kết nối rồi chọn lại."
+    },
     "views": {
       "label": "Góc nhìn",
       "quarter": "Nghiêng",

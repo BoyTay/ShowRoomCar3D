@@ -49,3 +49,11 @@ Mỗi xe có một phòng 3D riêng để đổi màu, bật đèn, mở cửa, 
 - Đèn mặc định tắt. Quầng sáng là điểm sáng cộng dồn, không dùng hậu kỳ (bloom), để máy yếu vẫn chạy được.
 - Cửa mở trong 1,3 giây, bấm lại giữa chừng thì quay về từ chỗ đang mở. Khung hình tự lùi ra cho vừa cánh cửa nếu khách đang ở một góc nhìn sẵn.
 - Phòng dùng sàn mờ ở mọi mức chất lượng: sàn phản chiếu gần như không thấy mà phải vẽ cảnh thêm một lần và có vệt sọc.
+
+## Đợt 3
+
+- Bốn cảnh: studio tối (mặc định), studio sáng, bãi đỗ đêm, đường hoàng hôn. Hai cảnh sau là ảnh thật, xem `docs/runbooks/content-licensing.md`.
+- Mỗi cảnh ảnh thật có hai tệp: HDR 512 × 256 để chiếu sáng và phản chiếu lên xe, WebP 4096 × 2048 làm khung cảnh và mặt đất. Tổng tối đa 1,5 MB, chỉ tải khi khách chọn.
+- Trong lúc tải vẫn hiện cảnh cũ. Tải hỏng thì báo và giữ cảnh cũ.
+- Chữ trên cảnh đổi trắng hoặc đen theo cảnh, có lớp nền mờ để đọc được khi đè lên xe.
+- Góc Nghiêng hạ từ 12° xuống 8° để thấy đường chân trời.

@@ -1,4 +1,4 @@
-import { IconCube } from "@tabler/icons-react";
+import { IconChevronLeft, IconCube } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -6,9 +6,12 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { BuyDock } from "@/components/catalog/buy-dock";
+import { CarGridSkeleton } from "@/components/catalog/car-grid-skeleton";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
 import { Gallery, type GalleryItem } from "@/components/catalog/gallery";
 import { ModelCredit } from "@/components/catalog/model-credit";
+import { LobbyGrid } from "@/components/lobby/lobby-grid";
 import { PanoramaViewer } from "@/components/catalog/panorama-viewer";
 import { Price } from "@/components/catalog/price";
 import { StatusBadge } from "@/components/catalog/status-badge";
@@ -41,6 +44,9 @@ const PLACEHOLDER = "/placeholder-car.svg";
 export function generateStaticParams() {
   return carStaticParams();
 }
+
+/** The element with the page's main actions; the phone dock stands in for it. */
+const ACTIONS_ID = "car-actions";
 
 const text = (value: unknown) => value as I18nText | null;
 
@@ -108,7 +114,9 @@ function PriceFallback({ vnd, locale }: { vnd: number; locale: Locale }) {
 
 /** Same footprint as the heart (Button size="icon") while the session is read. */
 function FavoritePlaceholder() {
-  return <span className="inline-block size-8 shrink-0" aria-hidden />;
+  return (
+    <span className="inline-block size-11 shrink-0 lg:size-10" aria-hidden />
+  );
 }
 
 /** Reads the session, so it streams in on its own. */
@@ -174,6 +182,26 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
     pickLocale(text(car.description), locale) ||
     pickLocale(text(model.description), locale);
 
+  // The four figures people compare cars by, shown large; the rest is a table.
+  const leadSpecs = [
+    specs?.horsepower != null && {
+      label: t("specs.horsepower"),
+      value: t("specs.horsepowerValue", { value: specs.horsepower }),
+    },
+    specs?.torque_nm != null && {
+      label: t("specs.torque"),
+      value: t("specs.torqueValue", { value: specs.torque_nm }),
+    },
+    specs?.top_speed_kmh != null && {
+      label: t("specs.topSpeed"),
+      value: t("specs.topSpeedValue", { value: specs.top_speed_kmh }),
+    },
+    specs?.accel_0_100 != null && {
+      label: t("specs.accel"),
+      value: t("specs.accelValue", { value: specs.accel_0_100 }),
+    },
+  ].filter((row): row is SpecRow => !!row);
+
   const specRows = (
     [
       { label: t("specs.year"), value: String(car.year) },
@@ -188,22 +216,6 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
       {
         label: t("specs.condition"),
         value: tCars(`filters.conditions.${car.condition}`),
-      },
-      specs?.horsepower != null && {
-        label: t("specs.horsepower"),
-        value: t("specs.horsepowerValue", { value: specs.horsepower }),
-      },
-      specs?.torque_nm != null && {
-        label: t("specs.torque"),
-        value: t("specs.torqueValue", { value: specs.torque_nm }),
-      },
-      specs?.top_speed_kmh != null && {
-        label: t("specs.topSpeed"),
-        value: t("specs.topSpeedValue", { value: specs.top_speed_kmh }),
-      },
-      specs?.accel_0_100 != null && {
-        label: t("specs.accel"),
-        value: t("specs.accelValue", { value: specs.accel_0_100 }),
       },
       specs?.transmission
         ? {
@@ -223,72 +235,75 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
         </Notice>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
-        <figure className="flex flex-col gap-2">
-          <Image
-            src={hero ? publicAssetUrl("car-media", hero.url) : PLACEHOLDER}
-            alt={hero ? altFor(hero, 0) : t("heroPlaceholderAlt")}
-            width={1280}
-            height={800}
-            unoptimized
-            preload
-            fetchPriority="high"
-            className="aspect-[8/5] w-full rounded-xl object-cover"
-          />
-          {hero?.credit ? (
-            <figcaption className="text-muted-foreground text-xs">
-              {hero.license
-                ? t("gallery.creditLicense", {
-                    credit: hero.credit,
-                    license: hero.license,
-                  })
-                : t("gallery.credit", { credit: hero.credit })}
-            </figcaption>
+      <div className="grid items-start gap-x-14 gap-y-7 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <figure className="flex flex-col gap-2 max-sm:-mx-5 max-sm:[&>figcaption]:px-5">
+            <Image
+              src={hero ? publicAssetUrl("car-media", hero.url) : PLACEHOLDER}
+              alt={hero ? altFor(hero, 0) : t("heroPlaceholderAlt")}
+              width={1280}
+              height={720}
+              unoptimized
+              preload
+              fetchPriority="high"
+              className="bg-card aspect-video w-full object-cover sm:rounded-sm"
+            />
+            {hero?.credit ? (
+              <figcaption className="text-muted-foreground text-xs">
+                {hero.license
+                  ? t("gallery.creditLicense", {
+                      credit: hero.credit,
+                      license: hero.license,
+                    })
+                  : t("gallery.credit", { credit: hero.credit })}
+              </figcaption>
+            ) : null}
+          </figure>
+          {galleryItems.length > 1 ? (
+            <Suspense fallback={<div className="aspect-[64/9]" />}>
+              <Gallery items={galleryItems} />
+            </Suspense>
           ) : null}
-        </figure>
+        </div>
 
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-col gap-2">
-            <h1 className="text-3xl font-semibold tracking-tight">
-              {name}
-              <span className="text-muted-foreground font-normal">
-                {" "}
-                · {car.year}
-              </span>
-            </h1>
-            <div className="flex flex-wrap items-center gap-3 text-xl">
-              <Suspense
-                fallback={<PriceFallback vnd={car.price} locale={locale} />}
-              >
-                <Price vnd={car.price} />
-              </Suspense>
-              <StatusBadge status={car.status} />
-              {car.glb_url ? (
-                <Link
-                  href={`/cars/${car.slug}/3d`}
-                  className={buttonVariants({ size: "lg" })}
-                >
-                  <IconCube aria-hidden />
-                  {t("view3d")}
-                </Link>
-              ) : null}
-            </div>
-          </div>
-
-          {status ? (
-            <p
-              role="status"
-              className="bg-muted rounded-lg px-4 py-3 text-sm font-medium"
+        <div className="flex flex-col gap-5 lg:sticky lg:top-24 lg:row-span-2">
+          <h1 className="text-3xl leading-tight sm:text-4xl">
+            {name}{" "}
+            <span className="text-muted-foreground mt-1.5 block font-sans text-lg font-normal tracking-normal">
+              {car.year},{" "}
+              {tCars(`filters.conditions.${car.condition}`).toLocaleLowerCase(
+                locale,
+              )}
+            </span>
+          </h1>
+          <div className="flex flex-wrap items-center gap-3 text-2xl">
+            <Suspense
+              fallback={<PriceFallback vnd={car.price} locale={locale} />}
             >
-              {tCars(`status.${status}`)}
-            </p>
-          ) : null}
-
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-3">
+              <Price vnd={car.price} />
+            </Suspense>
+            <StatusBadge status={car.status} />
+          </div>
+          <div id={ACTIONS_ID} className="flex flex-col gap-2.5">
+            {car.glb_url ? (
+              <Link
+                href={`/cars/${car.slug}/3d`}
+                className={buttonVariants({ size: "lg" })}
+              >
+                <IconCube aria-hidden />
+                {t("view3d")}
+              </Link>
+            ) : null}
+            <div className="flex items-center gap-2.5">
               {depositOpen ? (
                 // GĐ4 wires the real deposit flow; until then the button is inert.
-                <Button type="button" size="lg" disabled>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  disabled
+                  className="flex-1"
+                >
                   {t("deposit.button")}
                 </Button>
               ) : null}
@@ -299,7 +314,10 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
                 </Suspense>
               ) : null}
             </div>
-            <p className="text-muted-foreground text-sm">
+            <p
+              className="text-muted-foreground text-sm"
+              role={status ? "status" : undefined}
+            >
               {depositOpen
                 ? t("deposit.soon")
                 : !car.is_published
@@ -309,27 +327,49 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
                     : null}
             </p>
           </div>
-
-          <SpecsTable rows={specRows} title={t("specs.title")} />
         </div>
+
+        <Suspense fallback={<div className="h-36 sm:h-16" />}>
+          {leadSpecs.length > 0 ? (
+            <section aria-label={t("specs.lead")} className="lg:col-start-1">
+              <dl className="grid grid-cols-2 gap-x-7 gap-y-5 sm:grid-cols-4">
+                {leadSpecs.map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex flex-col-reverse justify-end"
+                  >
+                    <dt className="text-muted-foreground text-[0.9375rem]">
+                      {row.label}
+                    </dt>
+                    <dd className="font-heading text-2xl font-semibold">
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
+        </Suspense>
       </div>
 
-      {/* A boundary of its own, though nothing in it waits: React may send a
-          big one late, and that must not take the hero along. */}
+      {/* Like the boundaries around the thumbnails and the key figures, this one
+          waits for nothing. React holds back a boundary that takes the page over
+          12.8 KB, whole: these keep the hero out of a big one. */}
       <Suspense fallback={null}>
-        {description ? (
-          <section className="flex max-w-3xl flex-col gap-2">
-            <h2 className="text-xl font-semibold">{t("description")}</h2>
-            <p className="whitespace-pre-line">{description}</p>
-          </section>
-        ) : null}
-
-        {galleryItems.length > 1 ? (
+        <div className="grid gap-x-16 gap-y-10 pt-8 sm:grid-cols-2">
+          <SpecsTable rows={specRows} title={t("specs.title")} />
           <section className="flex flex-col gap-3">
-            <h2 className="text-xl font-semibold">{t("gallery.title")}</h2>
-            <Gallery items={galleryItems} />
+            {description ? (
+              <>
+                <h2 className="text-xl">{t("description")}</h2>
+                <p className="max-w-[68ch] whitespace-pre-line">
+                  {description}
+                </p>
+              </>
+            ) : null}
+            <ModelCredit car={car} />
           </section>
-        ) : null}
+        </div>
 
         {videos.length > 0 ? (
           <section className="flex flex-col gap-3">
@@ -362,8 +402,38 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
             ))}
           </section>
         ) : null}
+        {car.is_published ? (
+          <section className="flex flex-col gap-6 pt-10">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+              <h2 className="text-2xl">{t("others.title")}</h2>
+              <Link
+                href="/cars"
+                className={buttonVariants({ variant: "outline" })}
+              >
+                {t("others.all")}
+              </Link>
+            </div>
+            <Suspense
+              fallback={<CarGridSkeleton label={tCars("loading")} count={3} />}
+            >
+              <LobbyGrid cars={null} except={car.id} limit={3} />
+            </Suspense>
+          </section>
+        ) : null}
 
-        <ModelCredit car={car} />
+        {car.glb_url ? (
+          <BuyDock watch={ACTIONS_ID}>
+            <p className="mr-auto font-semibold">
+              {formatMoney(car.price, "VND", locale)}
+            </p>
+            <Link
+              href={`/cars/${car.slug}/3d`}
+              className={buttonVariants({ size: "lg" })}
+            >
+              {t("view3d")}
+            </Link>
+          </BuyDock>
+        ) : null}
       </Suspense>
     </>
   );
@@ -374,8 +444,12 @@ export default async function CarDetailPage({
 }: PageProps<"/[locale]/cars/[slug]">) {
   const t = await getTranslations("Car");
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-6 py-10">
-      <Link href="/cars" className="text-sm underline">
+    <main className="mx-auto flex w-full max-w-[85rem] flex-1 flex-col gap-5 px-5 pt-3 pb-16 lg:px-10">
+      <Link
+        href="/cars"
+        className="text-muted-foreground hover:text-foreground -ml-1 flex min-h-11 items-center gap-1.5 self-start text-[0.9375rem]"
+      >
+        <IconChevronLeft aria-hidden="true" className="size-5" />
         {t("back")}
       </Link>
       <Suspense

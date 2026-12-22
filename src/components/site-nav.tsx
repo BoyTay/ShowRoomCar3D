@@ -31,6 +31,10 @@ export function SiteLinks({
     >
       <Link
         href="/"
+        // Not from the admin: each save there refreshes the page, and the
+        // prefetch that follows would rebuild the hall between two saves and
+        // keep it, a minute long, without the second one.
+        prefetch={path && !path.startsWith("/admin") ? undefined : false}
         className={className}
         aria-current={path === "/" ? "page" : undefined}
         onClick={onNavigate}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { listCardSpecs } from "@/lib/catalog/queries";
 import { CarCard } from "@/components/catalog/car-card";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -25,7 +26,12 @@ async function FavoriteCars() {
   ]);
   // The account layout already redirected signed-out visitors.
   if (!user) return null;
-  const cars = await listFavoriteCars(await createServerSupabase(), user.id);
+  const db = await createServerSupabase();
+  const cars = await listFavoriteCars(db, user.id);
+  const specs = await listCardSpecs(
+    db,
+    cars.map((car) => car.id),
+  );
 
   if (cars.length === 0) {
     return (
@@ -43,10 +49,10 @@ async function FavoriteCars() {
       <p className="text-muted-foreground text-sm">
         {t("count", { count: cars.length })}
       </p>
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {cars.map((car) => (
           <li key={car.id}>
-            <CarCard car={car} favorited />
+            <CarCard car={car} specs={specs.get(car.id)} favorited />
           </li>
         ))}
       </ul>

@@ -1,8 +1,10 @@
 "use client";
 
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 
 export type GalleryItem = {
   id: string;
@@ -60,22 +62,22 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className="grid grid-cols-4 gap-2.5">
         {items.map((item, i) => (
           <li key={item.id}>
             <button
               type="button"
               onClick={(e) => open(i, e.currentTarget)}
               aria-label={t("open", { index: i + 1, total })}
-              className="focus-visible:ring-ring block w-full overflow-hidden rounded-lg focus-visible:ring-2 focus-visible:outline-none"
+              className="block w-full cursor-pointer overflow-hidden rounded-sm opacity-75 transition-opacity hover:opacity-100 focus-visible:opacity-100"
             >
               <Image
                 src={item.src}
                 alt={item.alt}
                 width={320}
-                height={200}
+                height={180}
                 unoptimized
-                className="aspect-[8/5] w-full object-cover"
+                className="aspect-video min-h-11 w-full object-cover"
               />
             </button>
             {creditLine(item) ? (
@@ -96,7 +98,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
           // A click on the backdrop targets the <dialog> element itself.
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
-        className="bg-background text-foreground m-auto w-[min(92vw,64rem)] rounded-xl p-0 backdrop:bg-black/70"
+        className="bg-background text-foreground m-auto w-[min(94vw,80rem)] max-w-none rounded-xl p-0 backdrop:bg-black/80"
       >
         {current ? (
           <div className="flex flex-col gap-3 p-4">
@@ -106,37 +108,41 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
               width={1280}
               height={800}
               unoptimized
-              className="max-h-[70vh] w-full rounded-lg object-contain"
+              className="max-h-[74svh] w-full rounded-sm object-contain"
             />
             <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
               <p className="text-muted-foreground">{creditLine(current)}</p>
               <div className="flex items-center gap-2">
-                <button
+                <Button
                   type="button"
                   onClick={() => step(-1)}
                   disabled={total < 2}
-                  className="rounded-lg border px-3 py-1.5 disabled:opacity-50"
+                  variant="outline"
+                  size="icon"
+                  aria-label={t("prev")}
                 >
-                  {t("prev")}
-                </button>
-                <span aria-live="polite">
+                  <IconChevronLeft aria-hidden="true" />
+                </Button>
+                <span aria-live="polite" className="whitespace-nowrap">
                   {t("position", { index: index + 1, total })}
                 </span>
-                <button
+                <Button
                   type="button"
                   onClick={() => step(1)}
                   disabled={total < 2}
-                  className="rounded-lg border px-3 py-1.5 disabled:opacity-50"
+                  variant="outline"
+                  size="icon"
+                  aria-label={t("next")}
                 >
-                  {t("next")}
-                </button>
-                <button
+                  <IconChevronRight aria-hidden="true" />
+                </Button>
+                <Button
                   type="button"
                   onClick={() => dialogRef.current?.close()}
-                  className="rounded-lg border px-3 py-1.5"
+                  variant="outline"
                 >
                   {t("close")}
-                </button>
+                </Button>
               </div>
             </div>
           </div>

@@ -314,53 +314,57 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
         </div>
       </div>
 
-      {description ? (
-        <section className="flex max-w-3xl flex-col gap-2">
-          <h2 className="text-xl font-semibold">{t("description")}</h2>
-          <p className="whitespace-pre-line">{description}</p>
-        </section>
-      ) : null}
+      {/* A boundary of its own, though nothing in it waits: React may send a
+          big one late, and that must not take the hero along. */}
+      <Suspense fallback={null}>
+        {description ? (
+          <section className="flex max-w-3xl flex-col gap-2">
+            <h2 className="text-xl font-semibold">{t("description")}</h2>
+            <p className="whitespace-pre-line">{description}</p>
+          </section>
+        ) : null}
 
-      {galleryItems.length > 1 ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">{t("gallery.title")}</h2>
-          <Gallery items={galleryItems} />
-        </section>
-      ) : null}
+        {galleryItems.length > 1 ? (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-xl font-semibold">{t("gallery.title")}</h2>
+            <Gallery items={galleryItems} />
+          </section>
+        ) : null}
 
-      {videos.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">{t("video.title")}</h2>
-          {videos.map((v) => (
-            <video
-              key={v.id}
-              controls
-              preload="none"
-              aria-label={t("video.label", { name })}
-              src={publicAssetUrl("car-media", v.url)}
-              className="w-full max-w-3xl rounded-xl"
-            />
-          ))}
-        </section>
-      ) : null}
+        {videos.length > 0 ? (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-xl font-semibold">{t("video.title")}</h2>
+            {videos.map((v) => (
+              <video
+                key={v.id}
+                controls
+                preload="none"
+                aria-label={t("video.label", { name })}
+                src={publicAssetUrl("car-media", v.url)}
+                className="w-full max-w-3xl rounded-xl"
+              />
+            ))}
+          </section>
+        ) : null}
 
-      {panoramas.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">{t("panorama.title")}</h2>
-          {panoramas.map((p, i) => (
-            <PanoramaViewer
-              key={p.id}
-              src={publicAssetUrl("car-media", p.url)}
-              alt={
-                pickLocale(text(p.alt), locale) ||
-                t("panorama.alt", { name, index: i + 1 })
-              }
-            />
-          ))}
-        </section>
-      ) : null}
+        {panoramas.length > 0 ? (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-xl font-semibold">{t("panorama.title")}</h2>
+            {panoramas.map((p, i) => (
+              <PanoramaViewer
+                key={p.id}
+                src={publicAssetUrl("car-media", p.url)}
+                alt={
+                  pickLocale(text(p.alt), locale) ||
+                  t("panorama.alt", { name, index: i + 1 })
+                }
+              />
+            ))}
+          </section>
+        ) : null}
 
-      <ModelCredit car={car} />
+        <ModelCredit car={car} />
+      </Suspense>
     </>
   );
 }

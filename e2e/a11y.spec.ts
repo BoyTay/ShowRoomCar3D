@@ -53,26 +53,58 @@ test("/admin/components không có lỗi truy cập", async ({ page }) => {
   await expectNoViolations(page);
 });
 
-test("đầu trang không bị cắt trên điện thoại", async ({ page }) => {
+test("đầu trang không bị cắt, menu điện thoại đủ mục", async ({ page }) => {
   const header = page.locator("header").first();
-  const expectInside = async (last: string) => {
-    for (const width of [320, 390]) {
-      await page.setViewportSize({ width, height: 800 });
-      const item = header.getByText(last, { exact: true });
-      await expect(item).toBeVisible();
-      const over = await header.evaluate((el) =>
-        Math.max(
-          ...[...el.querySelectorAll("a, select, button")].map(
-            (e) => e.getBoundingClientRect().right - innerWidth,
-          ),
-        ),
-      );
-      expect(over, `${last}, ${width} px`).toBeLessThanOrEqual(0);
-    }
+  const over = () =>
+    page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+  const openMenu = async () => {
+    await header.getByRole("button", { name: "Mở menu" }).click();
+    return page.getByRole("dialog", { name: "Menu" });
   };
+
   await page.goto("/cars");
-  await expectInside("Đăng nhập");
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    const button = header.getByRole("button", { name: "Mở menu" });
+    await expect(button).toBeInViewport({ ratio: 1 });
+    expect(await over(), `${width} px`).toBeLessThanOrEqual(0);
+  }
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  let menu = await openMenu();
+  await expect(menu.getByRole("link", { name: "Xe đang bán" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(menu.getByLabel("Ngôn ngữ")).toBeVisible();
+  await expect(menu.getByLabel("Tiền tệ hiển thị")).toBeEnabled();
+  await expect(menu.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
+  await expectNoViolations(page);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(header.getByRole("button", { name: "Mở menu" })).toBeFocused();
+
+  // "Contact" closes the menu and shows the footer.
+  menu = await openMenu();
+  await menu.getByRole("link", { name: "Liên hệ" }).click();
+  await expect(menu).toBeHidden();
+  await expect(
+    page.getByRole("heading", { name: "Ghé showroom" }),
+  ).toBeInViewport();
+  await expect(page.getByRole("link", { name: "Chỉ đường" })).toHaveAttribute(
+    "href",
+    /google\.com\/maps\/dir/,
+  );
+
+  // Staff have the longest line: it must fit where the menu ends, at 1024 px.
+  await page.setViewportSize({ width: 1280, height: 800 });
   await signIn(page, STAFF);
+  await page.setViewportSize({ width: 1024, height: 800 });
   await page.goto("/cars");
-  await expectInside("Đăng xuất");
+  await expect(header.getByText("Đăng xuất", { exact: true })).toBeInViewport({
+    ratio: 1,
+  });
+  expect(await over(), "1024 px").toBeLessThanOrEqual(0);
 });

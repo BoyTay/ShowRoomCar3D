@@ -76,6 +76,13 @@
   --radius: 0.5rem;
 }
 
+:root {
+  --header-height: 3.5rem;
+  @media (width >= 64rem) {
+    --header-height: 4rem;
+  }
+}
+
 .light {
   color-scheme: light;
   --background: #ffffff;
@@ -102,6 +109,17 @@
   --input: #868d99;
   --ring: #14171d;
   --scene: rgb(255 255 255 / 82%);
+}
+
+/* Shared by every button and every field. One class name instead of 600
+   characters each time matters: React sends the first 12.8 KB of a page as it
+   is and hides what comes after until its script runs, the car's photo too. */
+@utility button-base {
+  @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border bg-clip-padding text-[0.9375rem] font-semibold whitespace-nowrap transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none aria-busy:cursor-progress motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5;
+}
+
+@utility field-base {
+  @apply border-input bg-card text-foreground hover:border-foreground aria-invalid:border-destructive disabled:border-border disabled:text-muted-foreground w-full min-w-0 rounded-lg border text-base transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed motion-reduce:transition-none;
 }
 
 @layer base {

@@ -3,6 +3,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { CarCard } from "@/components/catalog/car-card";
+import { CarGridSkeleton } from "@/components/catalog/car-grid-skeleton";
 import { CarFilterForm } from "@/components/catalog/car-filters";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -127,10 +128,12 @@ export default async function CarsPage({
 }: PageProps<"/[locale]/cars">) {
   const t = await getTranslations("Cars");
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-6 py-10">
+    <main className="mx-auto flex w-full max-w-[85rem] flex-1 flex-col gap-6 px-5 py-10 lg:px-10">
       <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
       <Suspense
-        fallback={<p className="text-muted-foreground">{t("loading")}</p>}
+        fallback={
+          <CarGridSkeleton label={t("loading")} className="lg:pl-[18rem]" />
+        }
       >
         <CarsResults searchParams={searchParams} />
       </Suspense>

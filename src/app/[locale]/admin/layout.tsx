@@ -15,7 +15,10 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
   const isAdmin = hasRole(user.role, "admin");
 
   return (
-    <div className="light bg-background text-foreground flex flex-1 flex-col">
+    <div
+      data-area="admin"
+      className="light bg-background text-foreground flex flex-1 flex-col"
+    >
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-6 py-8">
         <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b pb-3 text-sm whitespace-nowrap">
           <span className="font-semibold">{t("title")}</span>

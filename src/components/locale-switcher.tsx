@@ -34,7 +34,7 @@ export function LocaleSwitcher() {
     <label className="flex items-center gap-2 text-sm">
       <span className="sr-only">{t("label")}</span>
       <Select
-        className="w-auto text-sm"
+        className="lg:text-muted-foreground lg:hover:text-foreground w-auto text-[0.9375rem] lg:border-transparent lg:bg-transparent"
         value={locale}
         disabled={isPending}
         onChange={(e) => onChange(e.target.value as Locale)}

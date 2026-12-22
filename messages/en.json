@@ -103,12 +103,24 @@
     "disclaimer": "Illustrative data, not affiliated with any car maker.",
     "legal": "Legal information",
     "terms": "Terms of use",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "visit": "Visit the showroom",
+    "address": "Address",
+    "addressText": "5 Khe Sanh, Xuân Hương Ward, Đà Lạt, Vietnam",
+    "phone": "Phone",
+    "email": "Email",
+    "hours": "Opening hours",
+    "hoursText": "Monday to Saturday, 8:00 to 17:00. Closed on Sunday.",
+    "directions": "Get directions",
+    "sendEmail": "Send an email",
+    "mapAlt": "Map of the start of Khe Sanh street, near the Hùng Vương and Trần Hưng Đạo roundabout, Đà Lạt",
+    "mapCredit": "Map: OpenFreeMap, © OpenMapTiles, data from <link>OpenStreetMap</link>"
   },
   "NotFound": {
     "title": "Page not found",
     "description": "The page you are looking for does not exist or has moved.",
-    "home": "Back to home"
+    "home": "Back to home",
+    "cars": "See cars for sale"
   },
   "Header": {
     "brand": "3D Showroom",
@@ -116,7 +128,14 @@
     "account": "Account",
     "admin": "Admin",
     "logout": "Sign out",
-    "cars": "Cars"
+    "cars": "Cars for sale",
+    "nav": "Main",
+    "hall": "3D hall",
+    "contact": "Contact",
+    "find": "Find a car",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "Auth": {
     "email": "Email",

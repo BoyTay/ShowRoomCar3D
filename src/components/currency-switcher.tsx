@@ -27,7 +27,7 @@ export function CurrencySwitcher({
         <span className="sr-only">{t("label")}</span>
         <Select
           name="currency"
-          className="w-auto text-sm"
+          className="lg:text-muted-foreground lg:hover:text-foreground w-auto text-[0.9375rem] lg:border-transparent lg:bg-transparent"
           value={shown}
           disabled={disabled}
           onChange={(e) => {

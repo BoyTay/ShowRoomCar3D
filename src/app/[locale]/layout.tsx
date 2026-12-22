@@ -33,7 +33,7 @@ export default async function LocaleLayout({
       lang={locale}
       className={`${fontSans} ${fontMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">
+      <body className="group/site flex min-h-full flex-col">
         <NextIntlClientProvider>
           <SiteHeader />
           {children}

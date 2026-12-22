@@ -16,6 +16,19 @@ function attribute(tag: string, name: string): string | null {
   return value?.replaceAll("&amp;", "&") ?? null;
 }
 
+/** `<link rel="preload" as="script" fetchpriority="low">` in a page's HTML. */
+export function lowPreloadUrls(html: string): string[] {
+  return [...html.matchAll(/<link\b[^>]*>/gi)]
+    .map(([tag]) => tag)
+    .filter(
+      (tag) =>
+        attribute(tag, "rel") === "preload" &&
+        attribute(tag, "as") === "script" &&
+        attribute(tag, "fetchpriority") === "low",
+    )
+    .flatMap((tag) => attribute(tag, "href") ?? []);
+}
+
 /**
  * Every script a page's HTML makes the browser fetch up front: `<script src>`,
  * `<link rel="modulepreload">` and `<link rel="preload" as="script">`.

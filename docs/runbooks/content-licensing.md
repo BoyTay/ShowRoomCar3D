@@ -46,6 +46,10 @@ Hai ảnh trong `public/scenes/` lấy từ Poly Haven, [giấy phép CC0](https
 
 Thêm hoặc đổi cảnh: đặt tệp `.hdr` gốc vào `Models/scenes/` (không commit), sửa danh sách trong `scripts/scenes/build.mjs` rồi chạy `npm run scenes:build`.
 
+### Phông chữ
+
+Ba tệp trong `src/app/fonts-inter/` là Inter 4.001 do Google Fonts chia sẵn, © 2016 The Inter Project Authors (<https://github.com/rsms/inter>), theo [SIL Open Font License 1.1](https://openfontlicense.org). Ghi chú bản quyền và giấy phép có sẵn trong từng tệp. Không đổi tên hay bán riêng phông.
+
 ## CC-BY-SA chỉ dùng cho ảnh
 
 CC-BY-SA có điều khoản chia sẻ tương tự: bản chỉnh sửa phải phát hành cùng giấy phép. Ta nén, đổi tên material và đổi định dạng mô hình nên bản của ta là bản phái sinh. Vì vậy:

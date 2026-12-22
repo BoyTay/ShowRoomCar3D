@@ -1,10 +1,7 @@
 "use client";
 
-import {
-  Environment,
-  Lightformer,
-  MeshReflectorMaterial,
-} from "@react-three/drei";
+import { Lightformer, MeshReflectorMaterial } from "@react-three/drei";
+import { BakedEnvironment } from "@/components/three/baked-environment";
 import type { Quality } from "@/lib/lobby/types";
 
 const FLOOR_SIZE = 80;
@@ -44,7 +41,7 @@ export function HallEnvironment({
       {allRound ? (
         <directionalLight position={[-5, 7, -10]} intensity={1.5} />
       ) : null}
-      <Environment resolution={256} frames={1}>
+      <BakedEnvironment resolution={256}>
         {/* One long panel along the hall, two dimmer side panels, and a
             softbox in front so noses and flanks are not black. */}
         <Lightformer
@@ -100,7 +97,7 @@ export function HallEnvironment({
             />
           </>
         ) : null}
-      </Environment>
+      </BakedEnvironment>
 
       <mesh rotation-x={-Math.PI / 2} position-y={FLOOR_Y}>
         <planeGeometry args={[FLOOR_SIZE, FLOOR_SIZE]} />

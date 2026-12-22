@@ -1,6 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { blockThreeChunks, initialScriptUrls } from "./helpers/chunks";
+import {
+  blockThreeChunks,
+  initialScriptUrls,
+  lowPreloadUrls,
+  THREE_MARKER,
+} from "./helpers/chunks";
 import { adminClient, GUEST_A, signIn } from "./helpers/supabase";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -60,15 +65,43 @@ test("trang chủ render HTML trước", async ({ request }) => {
 
   // A production build minifies module names, so the check above alone would
   // pass even if three.js leaked into the initial JS. Look inside the scripts
-  // the page loads or preloads up front for the renderer's name, which survives
+  // the page loads up front for the renderer's name, which survives
   // minification (it is a runtime-visible identifier in three.js).
-  const scriptUrls = initialScriptUrls(html);
+  // The 3D bundle may only be hinted at, as low-priority preloads.
+  const hints = lowPreloadUrls(html);
+  const scriptUrls = initialScriptUrls(html).filter((u) => !hints.includes(u));
   expect(scriptUrls.length).toBeGreaterThan(0);
   for (const src of scriptUrls) {
     const script = await request.get(src);
     expect(script.status(), src).toBe(200);
     expect(await script.text(), src).not.toContain("WebGLRenderer");
   }
+});
+
+test("gói 3D được tải sẵn, trừ khi khách bật tiết kiệm dữ liệu", async ({
+  request,
+}) => {
+  const hintsThree = async (headers: Record<string, string>) => {
+    const html = await (await request.get("/", { headers })).text();
+    const scripts = await Promise.all(
+      lowPreloadUrls(html).map(async (u) => (await request.get(u)).text()),
+    );
+    return scripts.some((s) => s.includes(THREE_MARKER));
+  };
+  expect(await hintsThree({})).toBe(true);
+  expect(await hintsThree({ "save-data": "on" })).toBe(false);
+});
+
+test("trang tiếng Việt chỉ tải hai tệp phông nhỏ", async ({ page }) => {
+  const fonts: string[] = [];
+  page.on("request", (r) => {
+    if (r.resourceType() === "font") fonts.push(r.url());
+  });
+  await page.goto("/cars");
+  await expect(page.getByRole("article").first()).toContainText("₫");
+  await page.evaluate(() => document.fonts.ready);
+  expect(fonts.filter((u) => /latin-ext|geist/i.test(u))).toEqual([]);
+  expect(new Set(fonts).size).toBe(2);
 });
 
 test("WebGL tắt → lưới 2D", async ({ page }) => {

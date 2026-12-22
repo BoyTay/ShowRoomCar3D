@@ -1,9 +1,12 @@
 import { io } from "next/cache";
+import { headers } from "next/headers";
+import { Suspense } from "react";
 import { tryLobbyCars } from "@/lib/catalog/lobby";
 import { getFavoriteIds } from "@/lib/catalog/favorites";
 import { getCurrency } from "@/lib/currency";
 import { getRequestRates } from "@/lib/rates/display";
 import { LobbyIsland } from "./lobby-island";
+import { PreloadCanvas } from "./preload-canvas";
 
 /**
  * Server half of the island: the cached lobby cars plus the per-visitor bits
@@ -20,12 +23,20 @@ export async function LobbyIslandLoader() {
     getFavoriteIds(),
   ]);
   if (!cars) return null;
+  // Data saver starts in 2D: do not spend its bytes on the 3D bundle.
+  const saveData = (await headers()).get("save-data") === "on";
   return (
-    <LobbyIsland
-      cars={cars}
-      currency={currency}
-      rates={rates}
-      favoriteIds={[...favoriteIds]}
-    />
+    <>
+      {/* A boundary of its own, or the island would wait for the bundle too. */}
+      <Suspense fallback={null}>
+        {cars.length > 0 && !saveData ? <PreloadCanvas /> : null}
+      </Suspense>
+      <LobbyIsland
+        cars={cars}
+        currency={currency}
+        rates={rates}
+        favoriteIds={[...favoriteIds]}
+      />
+    </>
   );
 }

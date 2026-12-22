@@ -26,8 +26,8 @@ import { readDevice } from "./read-device";
 import { useLobbyHistorySync } from "./use-hall-actions";
 
 /**
- * The only door to three/R3F on `/`: loaded in the browser, after idle, in 3D
- * mode. Made anew for every attempt, because React.lazy (inside next/dynamic)
+ * The only door to three/R3F on `/`: run in the browser, after idle, in 3D
+ * mode (the files are preloaded, see preload-canvas.tsx). Made anew for every attempt, because React.lazy (inside next/dynamic)
  * remembers a failed import for good, while a new import() asks again.
  */
 const newLobbyCanvas = () =>

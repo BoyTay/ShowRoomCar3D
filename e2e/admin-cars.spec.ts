@@ -172,6 +172,26 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   await expect(viewer).toBeHidden();
   await page.unroute("**/*.glb");
 
+  // Three more photos, so that the public page is as long as a real car's.
+  const db = adminClient();
+  const { data: photo, error: photoError } = await db
+    .from("car_media")
+    .select("car_id, url, cars!inner(slug)")
+    .eq("cars.slug", SLUG)
+    .eq("type", "image")
+    .limit(1)
+    .single();
+  expect(photoError).toBeNull();
+  const { error: morePhotosError } = await db.from("car_media").insert(
+    [1, 2, 3].map((i) => ({
+      car_id: photo!.car_id,
+      type: "image",
+      url: photo!.url,
+      sort_order: 10 + i,
+    })),
+  );
+  expect(morePhotosError).toBeNull();
+
   await page.getByRole("button", { name: "Hiện xe" }).click();
   await expect(page.getByRole("button", { name: "Ẩn xe" })).toBeVisible();
 
@@ -250,6 +270,12 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   // Guests (the `request` context has no session) get the cached public page.
   const shown = await (await request.get(`/cars/${SLUG}`)).text();
   expect(shown).toContain(MODEL_NAME);
+  // With photos and a 3D model too, the hero is in the HTML shown at once, not
+  // in a hidden "S:" segment (see catalog.spec.ts).
+  expect(shown.match(/aria-label="Phóng to ảnh/g)).toHaveLength(4);
+  const hero = shown.search(/<img[^>]*fetchpriority="high"/i);
+  expect(hero).toBeGreaterThan(-1);
+  expect(hero).toBeLessThan(shown.indexOf('id="S:'));
   // The 3D room stays out of the page's first load: no three.js in the scripts
   // it loads or preloads.
   expect(shown).toContain("Trải nghiệm 3D");

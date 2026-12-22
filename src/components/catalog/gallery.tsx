@@ -1,5 +1,6 @@
 "use client";
 
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
@@ -117,10 +118,12 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
                   onClick={() => step(-1)}
                   disabled={total < 2}
                   variant="outline"
+                  size="icon"
+                  aria-label={t("prev")}
                 >
-                  {t("prev")}
+                  <IconChevronLeft aria-hidden="true" />
                 </Button>
-                <span aria-live="polite">
+                <span aria-live="polite" className="whitespace-nowrap">
                   {t("position", { index: index + 1, total })}
                 </span>
                 <Button
@@ -128,8 +131,10 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
                   onClick={() => step(1)}
                   disabled={total < 2}
                   variant="outline"
+                  size="icon"
+                  aria-label={t("next")}
                 >
-                  {t("next")}
+                  <IconChevronRight aria-hidden="true" />
                 </Button>
                 <Button
                   type="button"

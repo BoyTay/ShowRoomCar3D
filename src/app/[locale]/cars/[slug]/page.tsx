@@ -259,7 +259,11 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
               </figcaption>
             ) : null}
           </figure>
-          {galleryItems.length > 1 ? <Gallery items={galleryItems} /> : null}
+          {galleryItems.length > 1 ? (
+            <Suspense fallback={<div className="aspect-[64/9]" />}>
+              <Gallery items={galleryItems} />
+            </Suspense>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-5 lg:sticky lg:top-24 lg:row-span-2">
@@ -325,29 +329,32 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
           </div>
         </div>
 
-        {leadSpecs.length > 0 ? (
-          <section aria-label={t("specs.lead")} className="lg:col-start-1">
-            <dl className="grid grid-cols-2 gap-x-7 gap-y-5 sm:grid-cols-4">
-              {leadSpecs.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex flex-col-reverse justify-end"
-                >
-                  <dt className="text-muted-foreground text-[0.9375rem]">
-                    {row.label}
-                  </dt>
-                  <dd className="font-heading text-2xl font-semibold">
-                    {row.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ) : null}
+        <Suspense fallback={<div className="h-36 sm:h-16" />}>
+          {leadSpecs.length > 0 ? (
+            <section aria-label={t("specs.lead")} className="lg:col-start-1">
+              <dl className="grid grid-cols-2 gap-x-7 gap-y-5 sm:grid-cols-4">
+                {leadSpecs.map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex flex-col-reverse justify-end"
+                  >
+                    <dt className="text-muted-foreground text-[0.9375rem]">
+                      {row.label}
+                    </dt>
+                    <dd className="font-heading text-2xl font-semibold">
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
+        </Suspense>
       </div>
 
-      {/* A boundary of its own, though nothing in it waits: React may send a
-          big one late, and that must not take the hero along. */}
+      {/* Like the boundaries around the thumbnails and the key figures, this one
+          waits for nothing. React holds back a boundary that takes the page over
+          12.8 KB, whole: these keep the hero out of a big one. */}
       <Suspense fallback={null}>
         <div className="grid gap-x-16 gap-y-10 pt-8 sm:grid-cols-2">
           <SpecsTable rows={specRows} title={t("specs.title")} />

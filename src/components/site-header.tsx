@@ -75,6 +75,8 @@ export async function SiteHeader() {
       <div className="mx-auto flex h-full w-full max-w-[85rem] items-center gap-2 px-5 lg:px-10">
         <Link
           href="/"
+          // The menu's link to the hall prefetches it, where that is wanted.
+          prefetch={false}
           className="font-heading mr-auto flex h-11 items-center text-[1.0625rem] font-semibold whitespace-nowrap lg:mr-5"
         >
           {t("brand")}

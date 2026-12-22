@@ -126,6 +126,9 @@ export function CarRoom({
   const [load, setLoad] = useState<RoomLoad>(LOADING);
   const [model, setModel] = useState<RoomModel>(NO_MODEL);
   const [scene, setScene] = useState<RoomScene>("dark");
+  /** On screen now; behind `scene` while a photo downloads. */
+  const [shownScene, setShownScene] = useState<RoomScene>("dark");
+  const [sceneFailed, setSceneFailed] = useState(false);
   const [lightsOn, setLightsOn] = useState(false);
   const [doorsOpen, setDoorsOpen] = useState(false);
   const [selection, setSelection] = useState(() => defaultSelection(options));
@@ -172,6 +175,17 @@ export function CarRoom({
     setTurning(false);
   }, []);
 
+  // Told once per choice: the wanted scenery, or the old one if it failed.
+  const onScene = useCallback(
+    (shown: RoomScene) => {
+      setShownScene(shown);
+      if (shown === scene) return;
+      setScene(shown);
+      setSceneFailed(true);
+    },
+    [scene],
+  );
+
   function onCanvasError(error: unknown) {
     console.error("car room: viewer failed", error);
     setLoad({ status: "error", percent: null });
@@ -208,7 +222,9 @@ export function CarRoom({
         // `dark` and its absence pick the text colour that reads on the scene.
         className={cn(
           "text-foreground relative min-h-0 flex-1 overflow-hidden",
-          SCENE_TONE[scene] === "dark" ? "dark bg-[#0d0f14]" : "bg-[#d5d8dc]",
+          SCENE_TONE[shownScene] === "dark"
+            ? "dark bg-[#0d0f14]"
+            : "bg-[#d5d8dc]",
         )}
       >
         <div
@@ -233,6 +249,7 @@ export function CarRoom({
                 lightsOn={lightsOn}
                 doorsOpen={doorsOpen}
                 onModel={setModel}
+                onScene={onScene}
                 onGrab={onGrab}
               />
             </FallbackBoundary>
@@ -276,6 +293,19 @@ export function CarRoom({
           </div>
         </div>
 
+        <p
+          role="status"
+          className="pointer-events-none absolute inset-x-0 bottom-36 px-6 text-center text-sm [text-shadow:0_0_10px_var(--background)] sm:bottom-20"
+        >
+          {!ready
+            ? ""
+            : sceneFailed
+              ? t("scenes.failed")
+              : scene !== shownScene
+                ? t("scenes.loading")
+                : ""}
+        </p>
+
         {quality === "none" ? (
           <p
             role="status"
@@ -317,7 +347,10 @@ export function CarRoom({
                 <span className="sr-only">{t("scenes.label")}</span>
                 <select
                   value={scene}
-                  onChange={(e) => setScene(e.target.value as RoomScene)}
+                  onChange={(e) => {
+                    setSceneFailed(false);
+                    setScene(e.target.value as RoomScene);
+                  }}
                   className="h-full cursor-pointer rounded-lg bg-transparent pr-1 outline-none"
                 >
                   {ROOM_SCENES.map((s) => (

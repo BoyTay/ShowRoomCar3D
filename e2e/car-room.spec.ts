@@ -192,6 +192,41 @@ test("phòng 3D: đổi phong cảnh giữ nguyên lựa chọn", async ({ page 
   expect(violations).toEqual([]);
 });
 
+test("phòng 3D: phong cảnh ảnh thật chỉ tải khi chọn, hỏng thì giữ cảnh cũ", async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  page.on("request", (r) => {
+    const { pathname } = new URL(r.url());
+    if (pathname.startsWith("/scenes/")) asked.push(pathname);
+  });
+  await page.route("**/*.glb", (r) => r.fulfill({ path: GLB_WITH_PARTS }));
+  await page.goto(url);
+  await expectReady(page);
+  expect(asked).toEqual([]);
+  const canvas = room(page).locator("canvas");
+  const scenery = page.getByLabel("Phong cảnh");
+
+  await page.route("**/scenes/parking.webp", (r) => r.abort());
+  await scenery.selectOption("light");
+  await scenery.selectOption("parking");
+  await expect(page.getByText("Chưa tải được phong cảnh.")).toBeVisible();
+  await expect(scenery).toHaveValue("light");
+
+  await page.unroute("**/scenes/parking.webp");
+  const before = await canvas.screenshot();
+  await scenery.selectOption("parking");
+  await expect(page.getByText("Chưa tải được phong cảnh.")).toHaveCount(0);
+  await expect(page.getByText("Đang tải phong cảnh…")).toHaveCount(0, {
+    timeout: 20_000,
+  });
+  await expect(scenery).toHaveValue("parking");
+  await expect
+    .poll(async () => (await canvas.screenshot()).equals(before))
+    .toBe(false);
+  expect(asked.some((p) => p.includes("sunset"))).toBe(false);
+});
+
 test("phòng 3D: mô hình hỏng rồi thử lại được", async ({ page }) => {
   await page.route("**/*.glb", (r) => r.fulfill({ status: 404 }));
   await page.goto(url);

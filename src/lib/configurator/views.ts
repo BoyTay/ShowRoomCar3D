@@ -18,7 +18,7 @@ const rad = (degrees: number) => (degrees * Math.PI) / 180;
 
 /** Direction of each view. Azimuth 0 faces the car's nose (+z). */
 const ANGLES: Record<RoomView, { azimuth: number; elevation: number }> = {
-  quarter: { azimuth: rad(40), elevation: rad(12) },
+  quarter: { azimuth: rad(40), elevation: rad(8) },
   front: { azimuth: 0, elevation: rad(8) },
   side: { azimuth: rad(90), elevation: rad(6) },
   rear: { azimuth: rad(180), elevation: rad(8) },

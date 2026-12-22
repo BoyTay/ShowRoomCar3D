@@ -20,7 +20,8 @@
     "e2e": "playwright test --trace off",
     "check:bundle": "node scripts/check-client-bundle.mjs",
     "glb:fixtures": "node scripts/glb/make-fixture.mjs",
-    "glb:optimize": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/glb/optimize.mjs"
+    "glb:optimize": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/glb/optimize.mjs",
+    "scenes:build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/scenes/build.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

@@ -21,12 +21,12 @@ type Props = {
   glbUrl: string;
   /** Car name, the dialog's accessible name. */
   name: string;
-  /** Button text; "Xem 3D" / "View in 3D" by default. */
-  label?: string;
+  /** Button text. */
+  label: string;
 };
 
 /**
- * "View in 3D" button opening the single-car viewer in a native modal
+ * Staff preview button opening the single-car viewer in a native modal
  * <dialog> (the browser gives the focus trap, Esc and the inert page). The
  * viewer mounts only while the dialog is open: closing it unmounts the stage,
  * which aborts a download and disposes the model, and focus returns here.
@@ -74,7 +74,7 @@ export function Car3dButton({ glbUrl, name, label }: Props) {
         aria-haspopup="dialog"
       >
         <Box aria-hidden />
-        {label ?? t("view3d")}
+        {label}
       </Button>
       <dialog
         ref={dialogRef}

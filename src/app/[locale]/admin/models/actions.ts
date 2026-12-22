@@ -187,6 +187,7 @@ export async function saveOption(
   });
   if (audit) return audit;
 
+  invalidateCatalog();
   refresh();
   return { ok: true, id: savedId };
 }
@@ -221,6 +222,7 @@ export async function deleteOption(
   });
   if (audit) return audit;
 
+  invalidateCatalog();
   refresh();
   return { ok: true, id: id.data };
 }

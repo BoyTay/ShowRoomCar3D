@@ -1,0 +1,169 @@
+import path from "node:path";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import {
+  blockThreeChunks,
+  initialScriptUrls,
+  THREE_MARKER,
+} from "./helpers/chunks";
+import { adminClient, randomToken, SOLVANE_MODEL_ID } from "./helpers/supabase";
+
+const GLB = path.join(__dirname, "..", "tests", "fixtures", "glb", "ok.glb");
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+// A published car of its own, on the seeded Solvane model (3 paints, 3 wheels,
+// 3 interiors). Its GLB is served by the test.
+const slug = `e2e-room-${randomToken()}`;
+const url = `/cars/${slug}/3d`;
+let carId: string;
+
+test.beforeAll(async () => {
+  const { data, error } = await adminClient()
+    .from("cars")
+    .insert({
+      model_id: SOLVANE_MODEL_ID,
+      slug,
+      year: 2025,
+      price: 12_000_000_000,
+      condition: "new",
+      fuel_type: "petrol",
+      is_published: true,
+      glb_url: "cars/e2e/model/room.glb",
+      model_license: "CC0-1.0",
+      model_author: "E2E",
+      model_source_url: "https://example.com/models/e2e",
+      model_downloaded_at: "2026-12-01",
+    })
+    .select("id")
+    .single();
+  expect(error).toBeNull();
+  carId = data!.id;
+});
+
+test.afterAll(async () => {
+  await adminClient().from("cars").delete().eq("id", carId);
+});
+
+const room = (page: Page) => page.getByTestId("car-room");
+
+async function expectReady(page: Page) {
+  await expect(room(page)).toHaveAttribute("data-room-load", "ready", {
+    timeout: 20_000,
+  });
+}
+
+test("phòng 3D: đổi màu cập nhật giá tổng, đổi tiền tệ vẫn giữ lựa chọn", async ({
+  page,
+}) => {
+  await page.route("**/*.glb", (r) => r.fulfill({ path: GLB }));
+  await page.goto(url);
+  await expectReady(page);
+  const total = page.getByTestId("room-total");
+  await expect(total).toHaveText(/12\.000\.000\.000/);
+
+  const paint = page.getByRole("group", { name: /^Màu sơn/ });
+  await expect(paint.getByRole("radio", { name: /Đỏ ruby/ })).toBeChecked();
+  await paint.getByRole("radio", { name: /Đen bóng/ }).check();
+  await expect(total).toHaveText(/12\.150\.000\.000/);
+
+  // The keyboard moves within a group like any radio group.
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    paint.getByRole("radio", { name: /Trắng ngọc trai/ }),
+  ).toBeChecked();
+  await expect(total).toHaveText(/12\.250\.000\.000/);
+
+  await page
+    .getByRole("group", { name: /^Mâm xe/ })
+    .getByRole("radio", { name: /Mâm carbon/ })
+    .check();
+  await expect(total).toHaveText(/12\.900\.000\.000/);
+
+  await page.locator("header").getByRole("combobox").last().selectOption("USD");
+  await expect(room(page).getByText(/\$/)).toBeVisible();
+  await expect(total).toHaveText(/12\.900\.000\.000/);
+
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(WCAG_TAGS)
+    .analyze();
+  expect(violations).toEqual([]);
+});
+
+test("phòng 3D: góc nhìn, tự quay, kéo xe thì dừng", async ({ page }) => {
+  await page.route("**/*.glb", (r) => r.fulfill({ path: GLB }));
+  await page.goto(url);
+  await expectReady(page);
+  const view = (name: string) =>
+    page
+      .getByRole("group", { name: "Góc nhìn" })
+      .getByRole("button", { name, exact: true });
+  const turn = page.getByRole("button", { name: "Tự quay" });
+
+  await expect(view("Nghiêng")).toHaveAttribute("aria-pressed", "true");
+  await view("Bên").click();
+  await expect(view("Bên")).toHaveAttribute("aria-pressed", "true");
+  await expect(view("Nghiêng")).toHaveAttribute("aria-pressed", "false");
+
+  await turn.click();
+  await expect(turn).toHaveAttribute("aria-pressed", "true");
+  await expect(view("Bên")).toHaveAttribute("aria-pressed", "false");
+
+  const box = (await room(page).locator("canvas").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2);
+  await page.mouse.up();
+  await expect(turn).toHaveAttribute("aria-pressed", "false");
+
+  await page.getByRole("link", { name: "Thông tin xe" }).click();
+  await expect(page).toHaveURL(new RegExp(`/cars/${slug}$`));
+});
+
+test("phòng 3D: mô hình hỏng rồi thử lại được", async ({ page }) => {
+  await page.route("**/*.glb", (r) => r.fulfill({ status: 404 }));
+  await page.goto(url);
+  await expect(room(page)).toHaveAttribute("data-room-load", "error", {
+    timeout: 20_000,
+  });
+  await page.unroute("**/*.glb");
+  await page.route("**/*.glb", (r) => r.fulfill({ path: GLB }));
+  await page.getByRole("button", { name: "Thử lại" }).click();
+  await expectReady(page);
+});
+
+test("phòng 3D: gói 3D không tải được, thử lại thì tải", async ({
+  page,
+  request,
+}) => {
+  // Name and price are in the HTML; three.js is not in the first scripts.
+  const html = await (await request.get(url)).text();
+  expect(html).toContain("Solvane");
+  const scripts = initialScriptUrls(html);
+  expect(scripts.length).toBeGreaterThan(0);
+  for (const src of scripts) {
+    const js = await (await request.get(src)).text();
+    expect(js, src).not.toContain(THREE_MARKER);
+  }
+
+  const chunks = await blockThreeChunks(page);
+  await page.route("**/*.glb", (r) => r.fulfill({ path: GLB }));
+  await page.goto(url);
+  await expect(room(page)).toHaveAttribute("data-room-load", "error", {
+    timeout: 15_000,
+  });
+  expect(chunks.blocked.length).toBeGreaterThan(0);
+  await chunks.unblock();
+  await page.getByRole("button", { name: "Thử lại" }).click();
+  await expectReady(page);
+});
+
+test("phòng 3D: slug không có thật thì báo không tìm thấy", async ({
+  page,
+}) => {
+  await page.goto("/cars/khong-co-xe-nay/3d");
+  await expect(room(page)).toHaveCount(0);
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+});

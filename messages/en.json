@@ -28,6 +28,38 @@
     "details": "View details",
     "back": "Back to the hall"
   },
+  "Room": {
+    "title": "3D experience: {name}",
+    "fallbackTitle": "3D experience",
+    "back": "Car details",
+    "stage": "3D model of {name}, drag to turn",
+    "loading": "Loading the car…",
+    "progress": "Loading the car… {percent}%",
+    "error": "The 3D model did not load. Check your connection and try again.",
+    "retry": "Try again",
+    "noWebgl": "This device cannot show 3D. Photos and figures are on the car's details page.",
+    "noModel": "This car has no 3D model yet.",
+    "total": "Total price {amount}",
+    "breakdown": "Car {base}, options {extras}",
+    "extra": "+{amount}",
+    "included": "Included in the car's price",
+    "turn": "Auto-rotate",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "groups": {
+      "paint": "Paint",
+      "wheel": "Wheels",
+      "interior": "Interior"
+    },
+    "views": {
+      "label": "Camera view",
+      "quarter": "Angle",
+      "front": "Front",
+      "side": "Side",
+      "rear": "Rear",
+      "top": "Top"
+    }
+  },
   "LocaleSwitcher": {
     "label": "Language",
     "vi": "Tiếng Việt",
@@ -341,7 +373,7 @@
       "source": "source"
     },
     "loading": "Loading car details…",
-    "view3d": "View in 3D",
+    "view3d": "Experience in 3D",
     "close3d": "Close",
     "modelError": "Model failed to load",
     "stageLabel": "3D model of {name}, drag to rotate",

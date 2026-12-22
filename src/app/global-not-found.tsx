@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "404" };
 // Rendered outside the [locale] layout, so it cannot use translations: show both languages.
 export default function GlobalNotFound() {
   return (
-    <html lang="vi" className={`${fontSans.variable} h-full antialiased`}>
+    <html lang="vi" className={`${fontSans} h-full antialiased`}>
       <body className="flex min-h-full flex-col items-center justify-center gap-2 text-center">
         {/* eslint-disable i18next/no-literal-string */}
         <h1 className="text-3xl font-semibold">404</h1>

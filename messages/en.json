@@ -370,7 +370,7 @@
     "emptyHint": "Try a wider price range or remove a condition."
   },
   "Car": {
-    "back": "← Back to cars",
+    "back": "Back to cars",
     "meta": {
       "fallbackTitle": "Car details"
     },
@@ -406,7 +406,8 @@
       "topSpeedValue": "{value, number} km/h",
       "accel": "0–100 km/h",
       "accelValue": "{value, number, ::.0} s",
-      "transmission": "Transmission"
+      "transmission": "Transmission",
+      "lead": "Key figures"
     },
     "gallery": {
       "title": "Photo gallery",
@@ -444,7 +445,11 @@
     "modelError": "Model failed to load",
     "stageLabel": "3D model of {name}, drag to rotate",
     "stageLoading": "Loading the model…",
-    "stageProgress": "Loading the model… {percent}%"
+    "stageProgress": "Loading the model… {percent}%",
+    "others": {
+      "title": "More cars in the hall",
+      "all": "See all cars"
+    }
   },
   "Favorites": {
     "title": "Favorite cars",

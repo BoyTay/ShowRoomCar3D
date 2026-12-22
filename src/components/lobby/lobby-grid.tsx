@@ -12,14 +12,20 @@ import type { LobbyCar } from "@/lib/lobby/types";
  */
 export async function LobbyGrid({
   cars: shellCars,
+  except,
+  limit,
 }: {
   cars: LobbyCar[] | null;
+  /** A car to leave out, by id: the one whose page this is. */
+  except?: string;
+  limit?: number;
 }) {
   // Per visitor: stay out of every prerender, the runtime prefetch included,
   // where the auth check would read the clock and fetch after it is sealed.
   await io();
-  const cars = shellCars ?? (await tryLobbyCars());
-  if (!cars) return null;
+  const all = shellCars ?? (await tryLobbyCars());
+  if (!all) return null;
+  const cars = all.filter((car) => car.id !== except).slice(0, limit);
   const favoriteIds = await getFavoriteIds();
   return (
     <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">

@@ -370,7 +370,7 @@
     "emptyHint": "Thử nới khoảng giá hoặc bỏ bớt một điều kiện."
   },
   "Car": {
-    "back": "← Về danh sách xe",
+    "back": "Về danh sách xe",
     "meta": {
       "fallbackTitle": "Chi tiết xe"
     },
@@ -406,7 +406,8 @@
       "topSpeedValue": "{value, number} km/h",
       "accel": "Tăng tốc 0–100 km/h",
       "accelValue": "{value, number, ::.0} giây",
-      "transmission": "Hộp số"
+      "transmission": "Hộp số",
+      "lead": "Thông số chính"
     },
     "gallery": {
       "title": "Thư viện ảnh",
@@ -444,7 +445,11 @@
     "modelError": "Không tải được mô hình",
     "stageLabel": "Mô hình 3D của {name}, kéo để xoay",
     "stageLoading": "Đang tải mô hình…",
-    "stageProgress": "Đang tải mô hình… {percent}%"
+    "stageProgress": "Đang tải mô hình… {percent}%",
+    "others": {
+      "title": "Xe khác trong sảnh",
+      "all": "Xem tất cả xe"
+    }
   },
   "Favorites": {
     "title": "Xe yêu thích",

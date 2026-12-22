@@ -12,7 +12,9 @@ test("khách lọc và xem chi tiết", async ({ page }) => {
 
   await page.getByRole("link", { name: /Kestralis K9/ }).click();
   await expect(page).toHaveURL(/\/cars\/kestralis-k9-2024$/);
-  await expect(page.getByRole("cell", { name: "510 hp" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Thông số chính" }).getByText("510 hp"),
+  ).toBeVisible();
   // The seed has no GLB, so there is no 3D viewer to open.
   await expect(page.getByRole("link", { name: "Trải nghiệm 3D" })).toHaveCount(
     0,

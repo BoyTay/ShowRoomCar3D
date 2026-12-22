@@ -16,7 +16,8 @@ import sharp from "sharp";
 // Node 24 strips the types, so the same inspector runs here and in the app.
 import { inspectGlb, MAX_TEXTURE_SIZE } from "../../src/lib/glb/inspect.ts";
 
-const USAGE = `Cách dùng: npm run glb:optimize -- <in.glb|in.gltf> <out.glb> [--map body_paint=<tên cũ>] [--map wheel_rim=<…>] [--map interior_main=<…>] [--list]
+const USAGE = `Cách dùng: npm run glb:optimize -- <in.glb|in.gltf> <out.glb> [--map body_paint=<tên cũ>] [--map wheel_rim=<…>] [--map interior_main=<…>]
+    [--map light_front=<…>] [--map light_rear=<…>] [--list]
   --list   chỉ in danh sách material và kích thước texture rồi thoát
   --map    đổi tên material <tên cũ> thành tên chuẩn (lặp được nhiều lần)`;
 
@@ -162,7 +163,8 @@ await doc.transform(
       PropertyType.TEXTURE,
     ],
   }),
-  prune(),
+  // Keeps empty nodes with custom properties, such as the seats of the 3D room.
+  prune({ keepExtras: true }),
   textureCompress({
     encoder: sharp,
     targetFormat: "webp",

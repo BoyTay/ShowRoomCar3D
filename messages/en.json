@@ -44,6 +44,8 @@
     "extra": "+{amount}",
     "included": "Included in the car's price",
     "turn": "Auto-rotate",
+    "lights": "Lights",
+    "doors": "Doors",
     "fullscreen": "Full screen",
     "exitFullscreen": "Exit full screen",
     "groups": {

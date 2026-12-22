@@ -2,11 +2,17 @@
 
 import { CameraControls, ContactShadows } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MathUtils } from "three";
 import { FallbackBoundary } from "@/components/lobby/fallback-boundary";
 import { HallEnvironment, SHADOW_Y } from "@/components/lobby/hall-environment";
 import { usePrefersReducedMotion } from "@/components/lobby/use-reduced-motion";
+import {
+  doorsOpenSize,
+  findDoors,
+  setDoors,
+  type Door,
+} from "@/components/three/doors";
 import { applyColors, materialNames } from "@/components/three/materials";
 import { useCarModel, type LoadedCar } from "@/components/three/use-car-model";
 import {
@@ -18,6 +24,7 @@ import {
   type RoomView,
 } from "@/lib/configurator/views";
 import type { LoadStatus, Quality, Vec3 } from "@/lib/lobby/types";
+import { CarLights } from "./car-lights";
 
 const MIN_POLAR = MathUtils.degToRad(8);
 const MAX_POLAR = MathUtils.degToRad(88);
@@ -26,8 +33,13 @@ const SMOOTH_TIME = 0.35;
 const TURN_SPEED = 0.25;
 /** The first frame after an idle canvas reports a long delta: cap it. */
 const MAX_DELTA = 0.1;
+/** Seconds a door takes to open or close. */
+const DOOR_TIME = 1.3;
 
 export type RoomLoad = { status: LoadStatus; percent: number | null };
+
+/** What the loaded model can do. */
+export type RoomModel = { materials: string[]; doors: boolean };
 
 type Props = {
   glbUrl: string;
@@ -38,8 +50,10 @@ type Props = {
   turning: boolean;
   quality: Quality;
   onLoad: (load: RoomLoad) => void;
-  /** The model is ready; `materials` says what can be recoloured. */
-  onMaterials: (materials: string[]) => void;
+  lightsOn: boolean;
+  doorsOpen: boolean;
+  /** The model is ready: its materials, and whether it has doors. */
+  onModel: (model: RoomModel) => void;
   /** The visitor took hold of the camera. */
   onGrab: () => void;
 };
@@ -59,17 +73,25 @@ function RoomCamera({
   const invalidate = useThree((s) => s.invalidate);
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
   const reduced = usePrefersReducedMotion();
-  const held = useRef<RoomView | null>(null);
+  const held = useRef<{ view: RoomView | null; size: Vec3 | null }>({
+    view: null,
+    size: null,
+  });
   const framed = useRef(false);
 
   useEffect(() => {
     const controls = ref.current;
     const before = held.current;
-    if (size) held.current = view;
+    if (size) held.current = { view, size };
     if (!controls || view === null) return;
     const pose = roomViewPose(view, size ?? [0, 0, 0], aspect);
-    // Fly only when the visitor picks a view; a resize or the first framing jumps.
-    const fly = size !== null && before !== view && framed.current && !reduced;
+    // Fly when the visitor picks a view or the doors change the car's size; a
+    // window resize or the first framing jumps.
+    const fly =
+      size !== null &&
+      (before.view !== view || before.size !== size) &&
+      framed.current &&
+      !reduced;
     if (size) framed.current = true;
     if (fly) {
       const [x, , z] = pose.position;
@@ -107,14 +129,70 @@ function RoomCamera({
   );
 }
 
-function RoomCar({
-  car,
-  colors,
+/** Swings the doors open or closed, from wherever they are now. */
+function CarDoors({
+  doors,
+  open,
+  onMoving,
 }: {
-  car: LoadedCar;
-  colors: Record<string, string | null>;
+  doors: Door[];
+  open: boolean;
+  onMoving: (moving: boolean) => void;
 }) {
   const invalidate = useThree((s) => s.invalidate);
+  const reduced = usePrefersReducedMotion();
+  /** 0 closed, 1 open, in time rather than angle. */
+  const progress = useRef(0);
+  const target = open ? 1 : 0;
+
+  useEffect(() => {
+    if (progress.current === target) {
+      // Asked back before the first frame.
+      onMoving(false);
+      return;
+    }
+    if (reduced) {
+      progress.current = target;
+      setDoors(doors, target);
+      onMoving(false);
+      invalidate();
+      return;
+    }
+    onMoving(true);
+    invalidate();
+  }, [doors, target, reduced, invalidate, onMoving]);
+
+  useFrame((_, delta) => {
+    const now = progress.current;
+    if (now === target) return;
+    const step = Math.min(delta, MAX_DELTA) / DOOR_TIME;
+    progress.current =
+      target > now
+        ? Math.min(target, now + step)
+        : Math.max(target, now - step);
+    setDoors(doors, MathUtils.smootherstep(progress.current, 0, 1));
+    if (progress.current === target) onMoving(false);
+    invalidate();
+  });
+
+  return null;
+}
+
+function RoomCar({
+  car,
+  doors,
+  colors,
+  lightsOn,
+  doorsOpen,
+}: {
+  car: LoadedCar;
+  doors: Door[];
+  colors: Record<string, string | null>;
+  lightsOn: boolean;
+  doorsOpen: boolean;
+}) {
+  const invalidate = useThree((s) => s.invalidate);
+  const [moving, setMoving] = useState(false);
   // Before paint, so the car never flashes in its old colour.
   useLayoutEffect(() => {
     applyColors(car.scene, colors);
@@ -124,8 +202,11 @@ function RoomCar({
   return (
     <>
       <primitive object={car.scene} />
+      <CarLights scene={car.scene} on={lightsOn} />
+      <CarDoors doors={doors} open={doorsOpen} onMoving={setMoving} />
       <ContactShadows
-        frames={1}
+        // Drawn once, and again on every frame while a door moves over it.
+        frames={moving ? Infinity : 1}
         position-y={SHADOW_Y}
         opacity={0.9}
         scale={Math.max(6, ...car.size) * 1.5}
@@ -146,19 +227,34 @@ export default function RoomCanvas({
   view,
   turning,
   quality,
+  lightsOn,
+  doorsOpen,
   onLoad,
-  onMaterials,
+  onModel,
   onGrab,
 }: Props) {
   const { status, percent, loaded, fail } = useCarModel(glbUrl);
+  const { doors, openSize } = useMemo(() => {
+    const found = loaded ? findDoors(loaded.scene) : [];
+    return {
+      doors: found,
+      openSize:
+        loaded && found.length > 0 ? doorsOpenSize(loaded.scene, found) : null,
+    };
+  }, [loaded]);
+  const size = (doorsOpen && openSize) || (loaded?.size ?? null);
 
   useEffect(() => {
     onLoad({ status, percent });
   }, [status, percent, onLoad]);
 
   useEffect(() => {
-    if (loaded) onMaterials(materialNames(loaded.scene));
-  }, [loaded, onMaterials]);
+    if (loaded)
+      onModel({
+        materials: materialNames(loaded.scene),
+        doors: doors.length > 0,
+      });
+  }, [loaded, doors, onModel]);
 
   return (
     <FallbackBoundary
@@ -176,14 +272,17 @@ export default function RoomCanvas({
         camera={{ fov: ROOM_FOV, position: [6, 2.5, 6] }}
         style={{ position: "absolute", inset: 0 }}
       >
-        <RoomCamera
-          size={loaded?.size ?? null}
-          view={view}
-          turning={turning}
-          onGrab={onGrab}
-        />
+        <RoomCamera size={size} view={view} turning={turning} onGrab={onGrab} />
         <HallEnvironment quality={quality} allRound />
-        {loaded ? <RoomCar car={loaded} colors={colors} /> : null}
+        {loaded ? (
+          <RoomCar
+            car={loaded}
+            doors={doors}
+            colors={colors}
+            lightsOn={lightsOn}
+            doorsOpen={doorsOpen}
+          />
+        ) : null}
       </Canvas>
     </FallbackBoundary>
   );

@@ -8,7 +8,11 @@ import {
 } from "./helpers/chunks";
 import { adminClient, randomToken, SOLVANE_MODEL_ID } from "./helpers/supabase";
 
-const GLB = path.join(__dirname, "..", "tests", "fixtures", "glb", "ok.glb");
+const FIXTURES = path.join(__dirname, "..", "tests", "fixtures", "glb");
+/** A plain car: no lamps, no doors. */
+const GLB = path.join(FIXTURES, "ok.glb");
+/** The same with lamps and one door. */
+const GLB_WITH_PARTS = path.join(FIXTURES, "room.glb");
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 // A published car of its own, on the seeded Solvane model (3 paints, 3 wheels,
@@ -117,6 +121,47 @@ test("phòng 3D: góc nhìn, tự quay, kéo xe thì dừng", async ({ page }) =
 
   await page.getByRole("link", { name: "Thông tin xe" }).click();
   await expect(page).toHaveURL(new RegExp(`/cars/${slug}$`));
+});
+
+test("phòng 3D: bật đèn, mở cửa; xe không có thì không có nút", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.route("**/*.glb", (r) => r.fulfill({ path: GLB_WITH_PARTS }));
+  await page.goto(url);
+  await expectReady(page);
+  const lights = page.getByRole("button", { name: "Đèn", exact: true });
+  const doors = page.getByRole("button", { name: "Cửa", exact: true });
+  const canvas = room(page).locator("canvas");
+
+  await expect(lights).toHaveAttribute("aria-pressed", "false");
+  await expect(doors).toHaveAttribute("aria-pressed", "false");
+  const dark = await canvas.screenshot();
+  await lights.click();
+  await expect(lights).toHaveAttribute("aria-pressed", "true");
+  await expect
+    .poll(async () => (await canvas.screenshot()).equals(dark))
+    .toBe(false);
+
+  // Changing one's mind while the door is still moving.
+  await doors.click();
+  await doors.click();
+  await doors.click();
+  await expect(doors).toHaveAttribute("aria-pressed", "true");
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(WCAG_TAGS)
+    .analyze();
+  expect(violations).toEqual([]);
+  expect(errors).toEqual([]);
+
+  await page.unroute("**/*.glb");
+  await page.route("**/*.glb", (r) => r.fulfill({ path: GLB }));
+  await page.reload();
+  await expectReady(page);
+  await expect(page.getByRole("button", { name: "Tự quay" })).toBeVisible();
+  await expect(lights).toHaveCount(0);
+  await expect(doors).toHaveCount(0);
 });
 
 test("phòng 3D: mô hình hỏng rồi thử lại được", async ({ page }) => {

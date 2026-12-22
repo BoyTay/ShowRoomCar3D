@@ -44,6 +44,8 @@
     "extra": "+{amount}",
     "included": "Đã gồm trong giá xe",
     "turn": "Tự quay",
+    "lights": "Đèn",
+    "doors": "Cửa",
     "fullscreen": "Toàn màn hình",
     "exitFullscreen": "Thoát toàn màn hình",
     "groups": {

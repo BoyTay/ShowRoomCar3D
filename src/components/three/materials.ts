@@ -2,7 +2,11 @@ import { Color, type Material, type Mesh, type Object3D } from "three";
 
 type Colored = Material & { color: Color };
 
-function eachMaterial(root: Object3D, visit: (material: Material) => void) {
+/** Visits every material of a model once. */
+export function eachMaterial(
+  root: Object3D,
+  visit: (material: Material) => void,
+) {
   const seen = new Set<Material>();
   root.traverse((node) => {
     const { material } = node as Partial<Mesh>;

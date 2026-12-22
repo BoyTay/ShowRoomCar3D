@@ -38,7 +38,14 @@ Mỗi xe có một phòng 3D riêng để đổi màu, bật đèn, mở cửa, 
 - Tự quay mặc định tắt, dừng khi khách kéo xe. Giảm chuyển động thì đổi góc nhìn ngay, không bay.
 - Mô hình hoặc gói 3D tải hỏng: báo lỗi và có nút thử lại. Máy không có WebGL 2: báo và dẫn về trang chi tiết.
 
-## Phát hiện khi làm đợt 1, chuyển sang đợt 2
+## Phát hiện khi làm đợt 1
 
 - Mâm của Solvane và Talvik gần như không đổi màu: `wheel_rim` đang gán cho phần khuất bên trong. Phần nhìn thấy là `Rim1` (Solvane) và `metal_dark_2` trên các nút `wheel_cover` (Talvik; vật liệu này còn dùng ở chỗ khác nên phải tách riêng). Sửa trong `scripts/glb/concept-cars.mjs` cùng lúc với đèn và cửa, để chỉ phải tải GLB lên demo một lần.
 - `ContactShadows` của drei chỉ có bóng khi đặt ở y ≤ 0 (xem `SHADOW_Y`). Bóng trên bục trong sảnh nằm cao hơn mức đó nên hiện không thấy.
+
+## Đợt 2
+
+- Quy ước tên trong GLB: `docs/runbooks/glb-pipeline.md`, mục "Tên trong GLB". Mâm của Solvane và Talvik đã gán lại.
+- Đèn mặc định tắt. Quầng sáng là điểm sáng cộng dồn, không dùng hậu kỳ (bloom), để máy yếu vẫn chạy được.
+- Cửa mở trong 1,3 giây, bấm lại giữa chừng thì quay về từ chỗ đang mở. Khung hình tự lùi ra cho vừa cánh cửa nếu khách đang ở một góc nhìn sẵn.
+- Phòng dùng sàn mờ ở mọi mức chất lượng: sàn phản chiếu gần như không thấy mà phải vẽ cảnh thêm một lần và có vệt sọc.

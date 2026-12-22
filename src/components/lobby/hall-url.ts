@@ -28,6 +28,9 @@ import type { LobbyState } from "./lobby-store";
  *   lobby's state instead.
  * - When the router's URL did move to a car (Back/Forward onto a car entry,
  *   or the hall mounting on one), `anchorRouterToHall` moves it back.
+ *
+ * This relies on Next.js internals (`__NA` and the patched history methods):
+ * the history tests in e2e/lobby.spec.ts are the canary for any Next upgrade.
  */
 
 type HistoryMethod = History["pushState"];
@@ -60,6 +63,22 @@ export function anchorRouterToHall(slug: string, hallPath: string) {
   // No router keys: the router restores this URL as its own.
   const data: LobbyHistoryState = carHistoryState(slug);
   history.replaceState(data, "", hallPath);
+}
+
+/**
+ * True for a click the router will turn into a navigation to `path`: a plain
+ * click on a same-origin link. Ctrl, Cmd, Shift, Alt and middle clicks, new
+ * tabs and downloads belong to the browser.
+ */
+export function isPlainLinkClickTo(e: MouseEvent, path: string): boolean {
+  if (e.defaultPrevented || e.button !== 0) return false;
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return false;
+  const link = e.target instanceof Element ? e.target.closest("a") : null;
+  if (!(link instanceof HTMLAnchorElement) || !link.hasAttribute("href"))
+    return false;
+  if (link.hasAttribute("download")) return false;
+  if (link.target !== "" && link.target !== "_self") return false;
+  return link.origin === location.origin && link.pathname === path;
 }
 
 function isRouterWrite(data: unknown): boolean {

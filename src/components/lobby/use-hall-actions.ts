@@ -10,6 +10,7 @@ import { readLobbyState } from "@/lib/lobby/history";
 import { stepFocus } from "@/lib/lobby/nav";
 import {
   anchorRouterToHall,
+  isPlainLinkClickTo,
   useHallUrlGuard,
   writeHallEntry,
 } from "./hall-url";
@@ -125,8 +126,9 @@ export function useHallActions() {
 
 /**
  * Keeps the hall in step with Back/Forward: an entry of the lobby with a car
- * opens it, any other entry closes the open car. Also installs the URL guard
- * that keeps router refreshes on the hall while a car is open.
+ * opens it, any other entry closes the open car. A link to the hall (the
+ * header's logo) closes it too. Also installs the URL guard that keeps router
+ * refreshes on the hall while a car is open.
  */
 export function useLobbyHistorySync() {
   const store = useLobbyStore();
@@ -148,5 +150,21 @@ export function useLobbyHistorySync() {
     }
     addEventListener("popstate", onPopState);
     return () => removeEventListener("popstate", onPopState);
+  }, [store, reduced, hall]);
+
+  // The guard cannot tell a link's push to the hall from a refresh's, and would
+  // keep the car. So close the car before the router sees the click (capture):
+  // its push then finds the hall's own entry.
+  useEffect(() => {
+    function onClick(e: MouseEvent) {
+      if (store.getState().selectedSlug === null) return;
+      if (!isPlainLinkClickTo(e, hall)) return;
+      // Closed first, so the URL guard lets the hall's path through.
+      showHall(store, !reduced);
+      writeHallEntry("replace", null, hall);
+    }
+    document.addEventListener("click", onClick, { capture: true });
+    return () =>
+      document.removeEventListener("click", onClick, { capture: true });
   }, [store, reduced, hall]);
 }

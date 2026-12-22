@@ -37,7 +37,8 @@ function distance(a: Vec3, car: PlanCar): number {
  *
  * Start priority: selected > focused > neighbours of the focused car (by
  * slot.x, only when neighboursAllowed) > cars within NEAR_RADIUS (nearest
- * first). Cars that are loading, ready or errored are never started, and
+ * first). At high quality, once neighboursAllowed, every car counts as near, so
+ * the overview shows the whole hall and not only its middle. Cars that are loading, ready or errored are never started, and
  * neither are cars without a glbUrl. The selected car is the only explicit
  * user intent (auto: false); every other start is auto and is dropped once
  * autoBytes reaches AUTO_BYTES_CAP. Only the selected and focused cars may
@@ -75,9 +76,10 @@ export function planLoads(i: LoadPlanInput): LoadPlan {
     }
   }
 
+  const wholeHall = i.quality === "high" && i.neighboursAllowed;
   const near = i.cars
     .map((car) => ({ slug: car.slug, d: distance(i.cameraPos, car) }))
-    .filter((c) => c.d <= NEAR_RADIUS)
+    .filter((c) => wholeHall || c.d <= NEAR_RADIUS)
     .sort((a, b) => a.d - b.d);
   for (const c of near) add(c.slug, true);
 

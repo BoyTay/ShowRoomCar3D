@@ -100,11 +100,11 @@ Trong lúc chạy, `PerformanceMonitor` của drei đo FPS: tụt dưới 30 th�
 - Mỗi xe một `<group>` ở `slot.{x,y,z}`, `rotation-y = slot.rotY`, `scale = slot.scale`. Gốc toạ độ GLB đã ở giữa gầm theo quy ước 8.3.
 
 **5.5. Tải xe (FR-01, SRS 8.4).** Một store Zustand `lobbyStore` giữ: danh sách xe, `focusedIndex`, `selectedSlug`, `hoveredSlug`, `quality`, trạng thái tải từng xe (`idle | queued | loading | ready | error`) và tiến độ. Hàm thuần `planLoads({ cars, cameraPos, focusedIndex, loaded, budget })` trả về xe cần tải tiếp và xe cần giải phóng:
-- Ưu tiên: xe đang chọn > hai xe kề nó > theo khoảng cách tới camera.
+- Ưu tiên: xe đang chọn > hai xe kề nó > theo khoảng cách tới camera. Ở mức cao, khi xe đầu tiên đã xong thì tải nốt mọi xe còn lại, vẫn trong ngân sách xe và trần 12 MB (cập nhật 2026-12-22).
 - Đồng thời tối đa 2 tải (máy tính) hoặc 1 (mức thấp).
 - Ngân sách bộ nhớ: tối đa 5 xe sống cùng lúc ở mức cao, 3 ở mức thấp; vượt thì giải phóng xe xa nhất không được chọn (`dispose` geometry, material, texture và `useGLTF.clear(url)`). GLB vẫn nằm trong cache HTTP của trình duyệt nên tải lại không tốn egress.
 - Tải bằng `fetch` có theo dõi byte để có tiến độ thật, rồi `GLTFLoader.parseAsync` với `MeshoptDecoder`. Lý do không dùng `useGLTF` trực tiếp: cần tiến độ theo từng xe và cần huỷ khi xe bị giải phóng. (Builder có thể chọn `useGLTF` + `useProgress` nếu chứng minh được tiến độ và huỷ.)
-- Chưa tải xong: billboard ảnh `thumbnailUrl` mờ trên bục + vòng tiến độ nhỏ. Lỗi tải: billboard + nhãn "Không tải được mô hình", xe vẫn bấm được (mở bảng thông tin).
+- Chưa tải xong: billboard ảnh `thumbnailUrl` trên bục (không có ảnh thì dáng xe phủ bạt, cập nhật 2026-12-22) + vòng tiến độ nhỏ. Lỗi tải: billboard + nhãn "Không tải được mô hình", xe vẫn bấm được (mở bảng thông tin).
 
 **5.6. Màn tải.** Lớp phủ DOM trên poster: thanh tiến độ = tiến độ của xe đang chọn (xe đầu tiên khán giả nhìn thấy), cộng chữ "Đang chuẩn bị sảnh". Sảnh (sàn, bục, billboard) hiện ngay khi gói 3D tải xong, không đợi GLB, nên khung đầu chỉ phụ thuộc gói JS. Lớp phủ mờ dần khi xe đang chọn đã sẵn sàng hoặc sau 8 giây (khi đó từng xe tự hiện tiến độ trên bục).
 

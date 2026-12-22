@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { IconArrowDown, IconArrowUp, IconTrash } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import {
@@ -95,7 +95,7 @@ function MediaMetaForm({ item, n }: { item: MediaItem; n: number }) {
           type="submit"
           variant="outline"
           size="sm"
-          disabled={pending}
+          loading={pending}
           className="self-start"
         >
           {t("saveMeta")}
@@ -189,19 +189,19 @@ export function MediaList({ items }: { items: MediaItem[] }) {
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
+                  size="icon-sm"
                   disabled={pending || index === 0}
                   aria-label={t("moveUp", { n })}
                   onClick={() =>
                     run(() => moveMedia({ mediaId: item.id, direction: "up" }))
                   }
                 >
-                  <ArrowUp aria-hidden />
+                  <IconArrowUp aria-hidden />
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
+                  size="icon-sm"
                   disabled={pending || index === items.length - 1}
                   aria-label={t("moveDown", { n })}
                   onClick={() =>
@@ -210,12 +210,12 @@ export function MediaList({ items }: { items: MediaItem[] }) {
                     )
                   }
                 >
-                  <ArrowDown aria-hidden />
+                  <IconArrowDown aria-hidden />
                 </Button>
                 <Button
                   type="button"
                   variant="destructive"
-                  size="sm"
+                  size="icon-sm"
                   disabled={pending}
                   aria-label={t("remove", { n })}
                   onClick={() => {
@@ -223,7 +223,7 @@ export function MediaList({ items }: { items: MediaItem[] }) {
                       run(() => removeMedia({ mediaId: item.id }));
                   }}
                 >
-                  <Trash2 aria-hidden />
+                  <IconTrash aria-hidden />
                 </Button>
               </div>
               <MediaMetaForm item={item} n={n} />

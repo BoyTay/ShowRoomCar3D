@@ -69,7 +69,7 @@ export function PasswordForm() {
           {result.ok ? t("password.saved") : t(`errors.${result.error}`)}
         </FormAlert>
       ) : null}
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button type="submit" loading={pending} className="self-start">
         {t("password.save")}
       </Button>
     </form>

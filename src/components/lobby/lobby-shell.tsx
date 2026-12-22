@@ -36,7 +36,7 @@ export function LobbyShell({
               <p className="font-medium">{t("empty")}</p>
               <Link
                 href="/cars"
-                className={buttonVariants({ variant: "secondary" })}
+                className={buttonVariants({ variant: "scene" })}
               >
                 {t("allCars")}
               </Link>

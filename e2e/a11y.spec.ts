@@ -43,6 +43,16 @@ test("/admin/cars không có lỗi truy cập", async ({ page }) => {
   await expectNoViolations(page);
 });
 
+// Every component on both grounds: one place to catch a colour that cannot be read.
+test("/admin/components không có lỗi truy cập", async ({ page }) => {
+  await signIn(page, STAFF);
+  await page.goto("/admin/components");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Bộ thành phần" }),
+  ).toBeVisible();
+  await expectNoViolations(page);
+});
+
 test("đầu trang không bị cắt trên điện thoại", async ({ page }) => {
   const header = page.locator("header").first();
   const expectInside = async (last: string) => {

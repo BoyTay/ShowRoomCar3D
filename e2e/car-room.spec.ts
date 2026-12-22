@@ -307,6 +307,9 @@ test("phòng 3D: đường dẫn mở lại đúng cấu hình, giữ khi tải 
   await expect(page.getByText("Đã chép đường dẫn")).toBeVisible();
   const link = await page.evaluate(() => navigator.clipboard.readText());
 
+  // One room at a time: two of them drawing without a GPU take CI's slower
+  // machines past the limit below.
+  await page.close();
   const other = await context.newPage();
   await other.goto(link);
   for (let visit = 0; visit < 2; visit++) {

@@ -71,7 +71,7 @@ export function LoginForm() {
         {state.status === "error" ? (
           <FormAlert tone="error">{t(`errors.${state.error}`)}</FormAlert>
         ) : null}
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" loading={pending}>
           {t("login.submit")}
         </Button>
       </form>

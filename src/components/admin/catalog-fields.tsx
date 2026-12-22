@@ -4,7 +4,9 @@ import { useTranslations } from "next-intl";
 import { FormAlert } from "@/components/auth/form-alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import type { SaveState } from "@/lib/admin/catalog-form";
+import { Select } from "@/components/ui/select";
 
 /** What the user typed in a failed submit, else the saved value. */
 export function typed(state: SaveState, name: string, saved: string): string {
@@ -108,7 +110,7 @@ export function TextAreaField({
   const invalid = isInvalid(state, name);
   return (
     <FieldFrame id={id} label={label} hint={hint} invalid={invalid}>
-      <textarea
+      <Textarea
         id={id}
         name={name}
         rows={3}
@@ -116,7 +118,6 @@ export function TextAreaField({
         defaultValue={typed(state, name, saved)}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy(id, hint, invalid)}
-        className="border-input aria-invalid:border-destructive min-h-16 w-full rounded-lg border bg-transparent px-2.5 py-1.5 text-sm"
       />
     </FieldFrame>
   );
@@ -135,21 +136,20 @@ export function SelectField({
   const invalid = isInvalid(state, name);
   return (
     <FieldFrame id={id} label={label} invalid={invalid}>
-      <select
+      <Select
         id={id}
         name={name}
         required
         defaultValue={typed(state, name, saved)}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy(id, undefined, invalid)}
-        className="border-input h-8 rounded-lg border bg-transparent px-2 text-sm"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
         ))}
-      </select>
+      </Select>
     </FieldFrame>
   );
 }

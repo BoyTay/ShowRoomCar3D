@@ -295,7 +295,7 @@ export function UploadField({
         ) : null}
       </div>
 
-      <Button type="submit" disabled={busy} className="self-start">
+      <Button type="submit" loading={busy} className="self-start">
         {t("submit")}
       </Button>
     </form>

@@ -1,4 +1,4 @@
-import { Box } from "lucide-react";
+import { IconCube } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -13,6 +13,7 @@ import { PanoramaViewer } from "@/components/catalog/panorama-viewer";
 import { Price } from "@/components/catalog/price";
 import { StatusBadge } from "@/components/catalog/status-badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { publicAssetUrl } from "@/lib/assets";
@@ -216,13 +217,10 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
   return (
     <>
       {car.is_published ? null : (
-        <div
-          role="status"
-          className="rounded-xl border border-dashed border-amber-500 bg-amber-500/10 p-4 text-sm"
-        >
+        <Notice tone="warning" role="status">
           <p className="font-medium">{t("draft.title")}</p>
           <p>{t("draft.body")}</p>
-        </div>
+        </Notice>
       )}
 
       <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
@@ -270,7 +268,7 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
                   href={`/cars/${car.slug}/3d`}
                   className={buttonVariants({ size: "lg" })}
                 >
-                  <Box aria-hidden />
+                  <IconCube aria-hidden />
                   {t("view3d")}
                 </Link>
               ) : null}

@@ -65,7 +65,7 @@ export function OptionDock({ groups, selection, onChoose }: Props) {
                   <span
                     aria-hidden="true"
                     style={{ backgroundColor: option.hex ?? "#6b6e75" }}
-                    className="ring-offset-background block h-full w-full rounded-md border border-white/25 bg-[linear-gradient(160deg,rgb(255_255_255/0.38)_0%,rgb(255_255_255/0.05)_42%,rgb(0_0_0/0.28)_100%)] peer-checked:ring-2 peer-checked:ring-[#d8c7a0] peer-checked:ring-offset-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-white"
+                    className="ring-offset-background peer-checked:ring-selected block h-full w-full rounded-md border border-white/25 bg-[linear-gradient(160deg,rgb(255_255_255/0.38)_0%,rgb(255_255_255/0.05)_42%,rgb(0_0_0/0.28)_100%)] peer-checked:ring-2 peer-checked:ring-offset-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-white"
                   />
                 </label>
               ))}

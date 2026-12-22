@@ -231,7 +231,8 @@
       "users": "Người dùng",
       "brands": "Hãng",
       "models": "Mẫu xe",
-      "cars": "Xe"
+      "cars": "Xe",
+      "components": "Thành phần"
     },
     "home": {
       "welcome": "Chào mừng đến khu quản trị. Các mục quản lý xe, đơn hàng và lịch hẹn sẽ có ở các giai đoạn sau."
@@ -689,5 +690,41 @@
       "open": "Mở tệp mô hình",
       "preview3d": "Xem trước"
     }
+  },
+  "AdminComponents": {
+    "title": "Bộ thành phần",
+    "intro": "Mọi thành phần giao diện của web, trên nền tối của trang khách và nền sáng của khu quản trị. Sửa một thành phần thì xem lại trang này.",
+    "dark": "Nền tối, trang khách",
+    "light": "Nền sáng, khu quản trị",
+    "buttons": "Nút bấm",
+    "primary": "Chính",
+    "outline": "Phụ",
+    "ghost": "Chìm",
+    "destructive": "Nguy hiểm",
+    "scene": "Trên cảnh 3D",
+    "disabled": "Đang khóa",
+    "loading": "Đang gửi",
+    "pressed": "Đang chọn",
+    "small": "Nhỏ",
+    "icon": "Nút biểu tượng",
+    "fields": "Ô nhập liệu",
+    "input": "Ô nhập",
+    "placeholder": "Gợi ý trong ô",
+    "invalid": "Ô bị lỗi",
+    "invalidHint": "Chưa đúng định dạng.",
+    "locked": "Ô đang khóa",
+    "select": "Ô chọn",
+    "textarea": "Ô nhiều dòng",
+    "checkbox": "Ô đánh dấu",
+    "status": "Trạng thái xe",
+    "notices": "Thông báo",
+    "success": "Đã lưu thay đổi.",
+    "warning": "Nội dung này còn là bản nháp.",
+    "error": "Không gửi được. Thử lại sau ít phút.",
+    "info": "Giá quy đổi chỉ để tham khảo.",
+    "skeleton": "Khung chờ",
+    "type": "Chữ",
+    "heading": "Tiêu đề Archivo rộng",
+    "body": "Chữ thường: Đường Nguyễn Huệ, giá 23.900.000.000 ₫, ngày 22/12."
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown } from "lucide-react";
+import { IconArrowDown } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
@@ -180,7 +180,7 @@ function LobbyStage() {
               <p>{t("weakDevice")}</p>
               <Button
                 type="button"
-                variant="secondary"
+                variant="scene"
                 size="sm"
                 onClick={() => setMode("3d", "user")}
               >
@@ -193,7 +193,7 @@ function LobbyStage() {
               <p>{t(reason === "fps" ? "fpsFallback" : "contextLost")}</p>
               <Button
                 type="button"
-                variant="secondary"
+                variant="scene"
                 size="sm"
                 onClick={() => {
                   focusHall.current = true;
@@ -209,7 +209,7 @@ function LobbyStage() {
             className="inline-flex items-center gap-1 underline underline-offset-4"
           >
             {t("gridTitle")}
-            <ArrowDown aria-hidden="true" className="size-4" />
+            <IconArrowDown aria-hidden="true" className="size-4" />
           </a>
         </div>
       ) : null}

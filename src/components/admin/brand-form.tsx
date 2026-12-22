@@ -75,7 +75,7 @@ export function BrandForm({ brand }: { brand?: BrandValues }) {
         maxLength={5000}
       />
       <SaveStatus state={state} success={t("common.saved")} />
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button type="submit" loading={pending} className="self-start">
         {brand ? t("common.save") : t("common.create")}
       </Button>
     </form>

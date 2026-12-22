@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart } from "lucide-react";
+import { IconHeart } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useActionState } from "react";
@@ -62,15 +62,15 @@ export function FavoriteButton({
       )}
       <Button
         type="submit"
-        variant="outline"
+        variant="scene"
         size="icon"
         aria-pressed={favorited}
         aria-label={t(favorited ? "remove" : "add", { name })}
         title={t(favorited ? "remove" : "add", { name })}
         disabled={pending}
-        className="bg-background/90 rounded-full"
+        className="aria-pressed:text-foreground aria-pressed:border-foreground/25"
       >
-        <Heart
+        <IconHeart
           aria-hidden
           className={
             favorited ? "fill-destructive text-destructive" : undefined

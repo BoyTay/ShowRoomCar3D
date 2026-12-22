@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { updateAvatar } from "@/app/[locale]/account/profile/actions";
 import { FormAlert } from "@/components/auth/form-alert";
+import { buttonVariants } from "@/components/ui/button";
 import {
   AVATAR_MAX_BYTES,
   AVATAR_TYPES,
@@ -71,7 +72,14 @@ export function AvatarUpload({
         </span>
       )}
       <div className="flex flex-col gap-1">
-        <label className="border-input hover:bg-accent inline-flex w-fit cursor-pointer items-center rounded-md border px-3 py-1.5 text-sm has-[:disabled]:opacity-50">
+        <label
+          className={buttonVariants({
+            variant: "outline",
+            size: "sm",
+            className:
+              "has-disabled:text-muted-foreground w-fit cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
+          })}
+        >
           {pending ? t("uploading") : t("choose")}
           <input
             type="file"

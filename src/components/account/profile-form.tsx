@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { updateProfile } from "@/app/[locale]/account/profile/actions";
 import { FormAlert } from "@/components/auth/form-alert";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { routing } from "@/i18n/routing";
@@ -81,25 +82,20 @@ export function ProfileForm({
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="locale">{t("profile.locale")}</Label>
-        <select
-          id="locale"
-          name="locale"
-          defaultValue={locale}
-          className="border-input h-9 rounded-md border bg-transparent px-3 text-sm"
-        >
+        <Select id="locale" name="locale" defaultValue={locale}>
           {routing.locales.map((l) => (
             <option key={l} value={l}>
               {tLang(l)}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       {result ? (
         <FormAlert tone={result.ok ? "success" : "error"}>
           {result.ok ? t("profile.saved") : t(`errors.${result.error}`)}
         </FormAlert>
       ) : null}
-      <Button type="submit" disabled={pending} className="self-start">
+      <Button type="submit" loading={pending} className="self-start">
         {t("profile.save")}
       </Button>
     </form>

@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { Suspense } from "react";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
@@ -5,7 +6,7 @@ import { Price } from "@/components/catalog/price";
 import { StatusBadge } from "@/components/catalog/status-badge";
 import { Link } from "@/i18n/navigation";
 import { publicAssetUrl } from "@/lib/assets";
-import type { CarCard as CarCardData } from "@/lib/catalog/queries";
+import type { CarCard as CarCardData, CardSpecs } from "@/lib/catalog/queries";
 
 const PLACEHOLDER = "/placeholder-car.svg";
 
@@ -20,57 +21,74 @@ export type CarCardFields = Pick<
   | "price"
   | "status"
   | "thumbnail_url"
->;
+> &
+  Partial<Pick<CarCardData, "condition" | "mileage_km">>;
 
 /**
- * Listing card, reused by /cars and /account/favorites. The whole card is one
- * link (stretched); the favourite heart sits above it (`relative z-10`).
+ * Listing card, reused by the hall's grid, /cars and /account/favorites. The
+ * whole card is one link (stretched); the favourite heart sits above it
+ * (`relative z-10`). What is not known about the car is left out.
  */
 export function CarCard({
   car,
+  specs,
   favorited = false,
 }: {
   car: CarCardFields;
+  specs?: CardSpecs;
   favorited?: boolean;
 }) {
+  const t = useTranslations("Cars.facts");
   const name = `${car.brand_name} ${car.model_name}`;
   const src = car.thumbnail_url
     ? publicAssetUrl("car-media", car.thumbnail_url)
     : PLACEHOLDER;
+  const facts = [
+    specs?.horsepower != null && t("horsepower", { value: specs.horsepower }),
+    specs?.accel_0_100 != null && t("accel", { value: specs.accel_0_100 }),
+    car.condition === "new" && t("new"),
+    car.condition === "used" &&
+      car.mileage_km != null &&
+      t("mileage", { value: car.mileage_km }),
+  ].filter((fact) => typeof fact === "string");
 
   return (
-    <article className="bg-card ring-foreground/10 focus-within:ring-ring relative flex flex-col overflow-hidden rounded-xl ring-1 transition-shadow hover:shadow-md">
+    <article className="has-[h2_a:focus-visible]:outline-foreground relative grid grid-cols-[minmax(0,1fr)_auto] content-start gap-x-3 rounded-sm has-[h2_a:focus-visible]:outline-2 has-[h2_a:focus-visible]:outline-offset-6">
       <Image
         src={src}
         alt=""
         width={640}
-        height={400}
+        height={360}
         unoptimized
-        className="aspect-[8/5] w-full object-cover"
+        className="bg-card col-span-2 mb-3.5 aspect-video w-full rounded-sm object-cover"
       />
-      <div className="absolute top-2 right-2 z-10">
-        <FavoriteButton carId={car.id} favorited={favorited} name={name} />
-      </div>
-      <div className="flex flex-col gap-2 p-4">
-        <h2 className="text-base leading-snug font-medium">
+      <div className="flex min-w-0 flex-col items-start gap-1">
+        <h2 className="text-lg leading-snug font-semibold">
           <Link
             href={`/cars/${car.slug}`}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
           >
-            {name}
+            {name}{" "}
             <span className="text-muted-foreground font-normal">
-              {" "}
-              · {car.year}
+              {car.year}
             </span>
           </Link>
         </h2>
-        <div className="flex items-center justify-between gap-2">
-          <Suspense fallback={<span className="font-semibold">…</span>}>
-            <Price vnd={car.price} />
-          </Suspense>
-          <StatusBadge status={car.status} />
-        </div>
+        <Suspense fallback={<span className="font-semibold">…</span>}>
+          <Price vnd={car.price} />
+        </Suspense>
+        <StatusBadge status={car.status} />
       </div>
+      <div className="relative z-10">
+        <FavoriteButton carId={car.id} favorited={favorited} name={name} />
+      </div>
+      {facts.length > 0 ? (
+        <ul className="text-muted-foreground col-span-2 mt-2 flex flex-wrap gap-x-4.5 gap-y-0.5 text-[0.9375rem]">
+          {facts.map((fact) => (
+            <li key={fact}>{fact}</li>
+          ))}
+        </ul>
+      ) : null}
     </article>
   );
 }

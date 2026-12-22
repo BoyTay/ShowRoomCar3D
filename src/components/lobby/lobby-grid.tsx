@@ -22,7 +22,7 @@ export async function LobbyGrid({
   if (!cars) return null;
   const favoriteIds = await getFavoriteIds();
   return (
-    <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
       {cars.map((car) => (
         <li key={car.id}>
           <CarCard
@@ -36,6 +36,10 @@ export async function LobbyGrid({
               status: car.status,
               // Already absolute; publicAssetUrl passes absolute URLs through.
               thumbnail_url: car.thumbnailUrl,
+            }}
+            specs={{
+              horsepower: car.specs.horsepower,
+              accel_0_100: car.specs.accel0100,
             }}
             favorited={favoriteIds.has(car.id)}
           />

@@ -12,6 +12,11 @@ type Db = SupabaseClient<Database>;
 type Tables = Database["public"]["Tables"];
 
 export type CarCard = Database["public"]["Views"]["car_cards"]["Row"];
+/** The two figures a card shows, from `car_specs`; absent when there are none. */
+export type CardSpecs = Pick<
+  Tables["car_specs"]["Row"],
+  "horsepower" | "accel_0_100"
+>;
 export type CarRow = Tables["cars"]["Row"];
 export type BrandRow = Tables["brands"]["Row"];
 export type CarModelRow = Tables["car_models"]["Row"];
@@ -70,6 +75,20 @@ export async function listCars(
       .range(from, from + PAGE_SIZE - 1),
     () => cardsQuery(db, f, true),
   );
+}
+
+/** The specs that cards show, by car id (`car_cards` does not have them). */
+export async function listCardSpecs(
+  db: Db,
+  carIds: string[],
+): Promise<Map<string, CardSpecs>> {
+  if (carIds.length === 0) return new Map();
+  const { data, error } = await db
+    .from("car_specs")
+    .select("car_id, horsepower, accel_0_100")
+    .in("car_id", carIds);
+  if (error) throw error;
+  return new Map((data ?? []).map((row) => [row.car_id, row]));
 }
 
 /**

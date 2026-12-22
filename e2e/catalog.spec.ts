@@ -42,6 +42,41 @@ test("xe đã công khai: ảnh hero nằm sẵn trong HTML đầu tiên", async
   expect(hero).toBeLessThan(streamed);
 });
 
+test("điện thoại: mở bảng lọc, sắp xếp và bỏ từng điều kiện", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/cars");
+  await expect(page.getByRole("article")).toHaveCount(5);
+  await expect(
+    page.getByRole("article").filter({ hasText: "Kestralis K9" }),
+  ).toContainText("510 hp");
+
+  const filters = page.getByRole("search");
+  await expect(filters).toBeHidden();
+  const open = page.getByRole("button", { name: "Lọc xe" });
+  await open.click();
+  await expect(filters).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(filters).toBeHidden();
+  await expect(open).toBeFocused();
+
+  await open.click();
+  await filters.getByRole("checkbox", { name: "Kestralis" }).check();
+  await filters.getByRole("checkbox", { name: "Talvik" }).check();
+  await filters.getByRole("button", { name: "Lọc", exact: true }).click();
+  await expect(page.getByRole("article")).toHaveCount(2);
+
+  // Sorting keeps the filters.
+  await page.getByLabel("Sắp xếp").selectOption("price_asc");
+  await expect(page).toHaveURL(/brand=kestralis.*sort=price_asc/);
+  await expect(page.getByRole("article").first()).toContainText("Talvik");
+
+  await page.getByRole("link", { name: "Bỏ lọc Talvik" }).click();
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(page).toHaveURL(/\?brand=kestralis&sort=price_asc$/);
+});
+
 test("tham số lọc sai không làm hỏng trang", async ({ page }) => {
   const response = await page.goto("/cars?page=abc&sort=drop&min=9&max=1");
   expect(response?.status()).toBe(200);

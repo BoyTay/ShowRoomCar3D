@@ -348,8 +348,26 @@
         "price_desc": "Price: high to low",
         "year_desc": "Year: newest",
         "year_asc": "Year: oldest"
+      },
+      "open": "Filter cars",
+      "close": "Close filters",
+      "chips": {
+        "label": "Filtered by",
+        "remove": "Remove filter {label}",
+        "q": "Search: {q}",
+        "min": "From {price}",
+        "max": "Up to {price}",
+        "yearFrom": "From {year}",
+        "yearTo": "Up to {year}"
       }
-    }
+    },
+    "facts": {
+      "horsepower": "{value, number} hp",
+      "accel": "0 to 100 km/h in {value, number, ::.0} s",
+      "new": "New",
+      "mileage": "{value, number} km driven"
+    },
+    "emptyHint": "Try a wider price range or remove a condition."
   },
   "Car": {
     "back": "← Back to cars",

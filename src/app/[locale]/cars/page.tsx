@@ -1,19 +1,28 @@
+import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { CarCard } from "@/components/catalog/car-card";
 import { CarGridSkeleton } from "@/components/catalog/car-grid-skeleton";
-import { CarFilterForm } from "@/components/catalog/car-filters";
+import { CarFilterForm, FILTERS_ID } from "@/components/catalog/car-filters";
+import { FilterChips } from "@/components/catalog/filter-chips";
+import { SortSelect } from "@/components/catalog/sort-select";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import {
+  CAR_SORTS,
   PAGE_SIZE,
   parseCarFilters,
   toSearchParams,
 } from "@/lib/catalog/filters";
 import { getFavoriteIds } from "@/lib/catalog/favorites";
-import { listCars, listFilterBrands } from "@/lib/catalog/queries";
+import {
+  listCardSpecs,
+  listCars,
+  listFilterBrands,
+} from "@/lib/catalog/queries";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 // Next 16 + cacheComponents: `searchParams` is a Promise and a request-time API.
@@ -47,40 +56,77 @@ async function CarsResults({
     listFilterBrands(db),
     getFavoriteIds(),
   ]);
+  const specs = await listCardSpecs(
+    db,
+    items.map((car) => car.id),
+  );
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[16rem_1fr]">
-      <aside>
+    <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12">
+      <aside className="max-lg:contents">
         <CarFilterForm filters={filters} brands={brands} />
       </aside>
 
-      <section className="flex flex-col gap-6" aria-live="polite">
-        <p className="text-muted-foreground text-sm">
-          {t("count", { count: total })}
-        </p>
+      <section className="flex flex-col gap-5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+          <p className="mr-auto" role="status">
+            {t("count", { count: total })}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            popoverTarget={FILTERS_ID}
+            className="lg:hidden"
+          >
+            <IconAdjustmentsHorizontal aria-hidden="true" />
+            {t("filters.open")}
+          </Button>
+          <SortSelect
+            form={FILTERS_ID}
+            name="sort"
+            aria-label={t("filters.sort")}
+            defaultValue={filters.sort}
+            className="w-auto"
+          >
+            {CAR_SORTS.map((v) => (
+              <option key={v} value={v}>
+                {t(`filters.sorts.${v}`)}
+              </option>
+            ))}
+          </SortSelect>
+        </div>
+        <FilterChips filters={filters} brands={brands} />
 
         {items.length === 0 ? (
-          <div className="flex flex-col items-start gap-2 rounded-xl border border-dashed p-8">
-            <p className="font-medium">
+          <div className="flex flex-col items-start gap-3 py-14">
+            <h2 className="text-xl">
               {total > 0 ? t("emptyPage") : t("empty")}
-            </p>
+            </h2>
+            {total > 0 ? null : (
+              <p className="text-muted-foreground">{t("emptyHint")}</p>
+            )}
             <Link
               href={
                 total > 0
                   ? hrefFor(toSearchParams(filters, { page: 1 }))
                   : "/cars"
               }
-              className="text-sm underline"
+              className={buttonVariants({ size: "lg" })}
             >
               {total > 0 ? t("firstPage") : t("filters.clear")}
             </Link>
           </div>
         ) : (
-          <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-x-7 gap-y-10 sm:grid-cols-2">
             {items.map((car) => (
               <li key={car.id}>
-                <CarCard car={car} favorited={favoriteIds.has(car.id)} />
+                <CarCard
+                  car={car}
+                  specs={specs.get(car.id)}
+                  favorited={favoriteIds.has(car.id)}
+                />
               </li>
             ))}
           </ul>
@@ -97,7 +143,7 @@ async function CarsResults({
                   toSearchParams(filters, { page: filters.page - 1 }),
                 )}
                 rel="prev"
-                className="underline"
+                className={buttonVariants({ variant: "outline", size: "lg" })}
               >
                 {t("pagination.prev")}
               </Link>
@@ -111,7 +157,7 @@ async function CarsResults({
                   toSearchParams(filters, { page: filters.page + 1 }),
                 )}
                 rel="next"
-                className="underline"
+                className={buttonVariants({ variant: "outline", size: "lg" })}
               >
                 {t("pagination.next")}
               </Link>
@@ -132,7 +178,7 @@ export default async function CarsPage({
       <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>
       <Suspense
         fallback={
-          <CarGridSkeleton label={t("loading")} className="lg:pl-[18rem]" />
+          <CarGridSkeleton label={t("loading")} className="lg:pl-[20rem]" />
         }
       >
         <CarsResults searchParams={searchParams} />

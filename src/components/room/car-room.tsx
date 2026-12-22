@@ -388,7 +388,7 @@ export function CarRoom({
       aria-labelledby="room-heading"
       data-testid="car-room"
       data-room-load={quality === "none" ? "unsupported" : load.status}
-      className="flex h-[calc(100svh-3.5rem)] min-h-[36rem] flex-col"
+      className="flex h-[calc(100svh-var(--header-height))] min-h-[36rem] flex-col"
     >
       <div
         // `light` or its absence picks the colours that read on the scene.

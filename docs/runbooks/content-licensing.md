@@ -46,6 +46,10 @@ Hai ảnh trong `public/scenes/` lấy từ Poly Haven, [giấy phép CC0](https
 
 Thêm hoặc đổi cảnh: đặt tệp `.hdr` gốc vào `Models/scenes/` (không commit), sửa danh sách trong `scripts/scenes/build.mjs` rồi chạy `npm run scenes:build`.
 
+### Bản đồ ở chân trang
+
+`src/assets/showroom-map.webp` là ảnh tĩnh dựng ngày 2026-12-22 từ kiểu bản đồ tối của [OpenFreeMap](https://openfreemap.org), đổi màu theo web, tâm 11.9399, 108.4593. Dữ liệu của OpenStreetMap theo giấy phép ODbL, nên dòng ghi nguồn trên ảnh (OpenFreeMap, OpenMapTiles, OpenStreetMap) **bắt buộc giữ**. Đổi địa chỉ thì sửa `src/lib/showroom.ts`, phần `Footer` trong `messages/` và dựng lại ảnh.
+
 ### Phông chữ
 
 Sáu tệp trong `src/app/fonts-archivo/` là phông Archivo do Google Fonts chia sẵn, © 2020 The Archivo Project Authors (<https://github.com/Omnibus-Type/Archivo>), theo [SIL Open Font License 1.1](https://openfontlicense.org). Ghi chú bản quyền có sẵn trong từng tệp. Các tệp đã được cắt gọn bằng `fontTools` để tải nhanh: chữ thường giữ độ đậm 400 đến 700 ở bề rộng thường, tiêu đề (`wide-*`) chỉ giữ độ đậm 600 ở bề rộng 118%, bỏ hinting. Giấy phép cho phép sửa như vậy, tên phông này không bị giữ riêng. Không bán riêng phông.

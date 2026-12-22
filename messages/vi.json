@@ -103,12 +103,24 @@
     "disclaimer": "Dữ liệu minh hoạ, không liên kết với các hãng xe.",
     "legal": "Thông tin pháp lý",
     "terms": "Điều khoản sử dụng",
-    "privacy": "Chính sách quyền riêng tư"
+    "privacy": "Chính sách quyền riêng tư",
+    "visit": "Ghé showroom",
+    "address": "Địa chỉ",
+    "addressText": "Số 5 Khe Sanh, Phường Xuân Hương, TP. Đà Lạt",
+    "phone": "Điện thoại",
+    "email": "Email",
+    "hours": "Giờ mở cửa",
+    "hoursText": "Thứ hai đến thứ bảy, 8:00 đến 17:00. Nghỉ chủ nhật.",
+    "directions": "Chỉ đường",
+    "sendEmail": "Gửi email",
+    "mapAlt": "Bản đồ đầu đường Khe Sanh, gần vòng xoay Hùng Vương và Trần Hưng Đạo, Đà Lạt",
+    "mapCredit": "Bản đồ: OpenFreeMap, © OpenMapTiles, dữ liệu từ <link>OpenStreetMap</link>"
   },
   "NotFound": {
     "title": "Không tìm thấy trang",
     "description": "Trang bạn tìm không tồn tại hoặc đã bị chuyển đi.",
-    "home": "Về trang chủ"
+    "home": "Về trang chủ",
+    "cars": "Xem xe đang bán"
   },
   "Header": {
     "brand": "Showroom 3D",
@@ -116,7 +128,14 @@
     "account": "Tài khoản",
     "admin": "Quản trị",
     "logout": "Đăng xuất",
-    "cars": "Xe"
+    "cars": "Xe đang bán",
+    "nav": "Chính",
+    "hall": "Sảnh 3D",
+    "contact": "Liên hệ",
+    "find": "Tìm xe",
+    "menu": "Menu",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu"
   },
   "Auth": {
     "email": "Email",

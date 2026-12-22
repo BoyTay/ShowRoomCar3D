@@ -470,7 +470,9 @@ test("chọn xe: bảng thông tin, URL và lịch sử", async ({ page }) => {
   await expect(listButton(page, next)).toBeFocused();
 
   // The header's logo links to the hall: it closes the panel as well.
-  const logo = page.getByRole("banner").locator('a[href="/"]');
+  const logo = page
+    .getByRole("banner")
+    .getByRole("link", { name: "Showroom 3D" });
   await tabToCar(page, SOLVANE);
   await page.keyboard.press("Enter");
   await expect(panel(page, SOLVANE_NAME)).toBeVisible();
@@ -531,7 +533,10 @@ test("Esc đóng bảng, đổi ngôn ngữ khi bảng đóng và khi bảng m�
   ).toBeVisible();
 
   // The logo closes the panel under /en too.
-  await page.getByRole("banner").locator('a[href="/en"]').click();
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "3D Showroom" })
+    .click();
   await expect(panel(page)).toHaveCount(0);
   await expect(page).toHaveURL(/:\d+\/en$/);
   await tabToCar(page, SOLVANE, "3D showroom hall");

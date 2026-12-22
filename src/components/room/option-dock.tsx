@@ -26,7 +26,7 @@ export function OptionDock({ groups, selection, onChoose }: Props) {
       : t("included");
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-x-10 gap-y-2 px-4 py-3 sm:px-6 md:flex-row md:flex-wrap">
+    <div className="mx-auto flex w-full max-w-[85rem] flex-col gap-x-10 gap-y-2 px-5 py-3 md:flex-row md:flex-wrap lg:px-10">
       {groups.map((group) => {
         const chosen = chosenOption(group, selection);
         return (
@@ -49,7 +49,7 @@ export function OptionDock({ groups, selection, onChoose }: Props) {
                 <label
                   key={option.id}
                   title={option.name}
-                  className="relative block h-9 w-14 cursor-pointer"
+                  className="relative block h-11 w-14 cursor-pointer lg:h-9"
                 >
                   <input
                     type="radio"

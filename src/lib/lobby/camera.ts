@@ -4,20 +4,53 @@ const VIEW_ANGLE = (35 * Math.PI) / 180;
 const VIEW_DISTANCE = 5.5;
 const VIEW_HEIGHT = 1.4;
 const TARGET_HEIGHT = 0.6;
+/** On a screen narrower than this over the distance, the car would be cut off. */
+const FIT_WIDTH = 6.2;
+/** With the row of cars below it, the car needs a little more air. */
+const FRAMED_DISTANCE = 6.8;
+/** How far below the car to aim, per metre: above the row of cars, or above a sheet. */
+const ROW_DROP = 0.05;
+const SHEET_DROP = 0.17;
+/** Width of the view per metre of distance and unit of aspect (40 degree lens). */
+const VIEW_WIDTH = 2 * Math.tan((20 * Math.PI) / 180);
 const OVERVIEW_HEIGHT = 7;
 const OVERVIEW_MIN_DISTANCE = 14;
 const BOUNDS_MIN_Y = 0.5;
 const BOUNDS_MAX_Y = 12;
 
-/** Camera pose for looking at a car: 5.5 m away, 35 degrees off its nose (+Z before rotY). */
-export function carViewPose(slot: Slot): Pose {
+/**
+ * What the car has to fit in: the canvas' width over its height, whether the
+ * open car's panel is a sheet over its lower half (phones), and otherwise the
+ * share of the width that panel covers on the right (0 when closed).
+ */
+export type CarFrame = { aspect: number; sheet: boolean; covered: number };
+
+/**
+ * Camera pose for looking at a car: 5.5 m away, 35 degrees off its nose (+Z
+ * before rotY). On an upright screen it steps back, along the same line, until
+ * the whole car fits. It aims off the car to keep it clear of the panel.
+ */
+export function carViewPose(slot: Slot, frame?: CarFrame): Pose {
   const a = slot.rotY + VIEW_ANGLE;
+  const distance = frame
+    ? Math.max(FRAMED_DISTANCE, FIT_WIDTH / frame.aspect)
+    : VIEW_DISTANCE;
+  const height = VIEW_HEIGHT * (distance / VIEW_DISTANCE);
+  const drop = frame ? (frame.sheet ? SHEET_DROP : ROW_DROP) : 0;
+  const aim = TARGET_HEIGHT - distance * drop;
+  const side = frame
+    ? (frame.covered / 2) * VIEW_WIDTH * distance * frame.aspect * slot.scale
+    : 0;
   return {
-    target: [slot.x, slot.y + TARGET_HEIGHT * slot.scale, slot.z],
+    target: [
+      slot.x + Math.cos(a) * side,
+      slot.y + aim * slot.scale,
+      slot.z - Math.sin(a) * side,
+    ],
     position: [
-      slot.x + Math.sin(a) * VIEW_DISTANCE * slot.scale,
-      slot.y + VIEW_HEIGHT * slot.scale,
-      slot.z + Math.cos(a) * VIEW_DISTANCE * slot.scale,
+      slot.x + Math.sin(a) * distance * slot.scale,
+      slot.y + height * slot.scale,
+      slot.z + Math.cos(a) * distance * slot.scale,
     ],
   };
 }

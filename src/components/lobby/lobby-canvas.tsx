@@ -92,6 +92,8 @@ export default function LobbyCanvas() {
           {fps ? <FpsCounter output={fpsRef} /> : null}
         </Canvas>
       </LabelLayerContext.Provider>
+      {/* Keeps the names below readable over the lit podiums. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-linear-to-t from-black/90 via-black/70 to-transparent" />
       {/* isolate: the labels' z-index stays inside this layer. */}
       <div
         ref={overlayRef}

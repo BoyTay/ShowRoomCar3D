@@ -6,6 +6,7 @@
   "Lobby": {
     "title": "Showroom siêu xe 3D",
     "subtitle": "Dạo quanh sảnh, bấm vào xe để xem chi tiết.",
+    "overview": "Toàn cảnh sảnh",
     "mode2d": "Chế độ 2D",
     "mode3d": "Chế độ 3D",
     "noWebgl": "Thiết bị của bạn không hỗ trợ 3D.",

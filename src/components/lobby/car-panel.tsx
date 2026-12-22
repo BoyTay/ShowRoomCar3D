@@ -12,6 +12,7 @@ import { statusBadge } from "@/lib/catalog/status";
 import { carTitle } from "@/lib/lobby/label";
 import { lobbyPrice } from "@/lib/lobby/price";
 import type { LobbyCar } from "@/lib/lobby/types";
+import { cn } from "@/lib/utils";
 import { CAR_PANEL_HEADING_ID } from "./ids";
 import { useLobby } from "./lobby-store";
 import { useHallActions } from "./use-hall-actions";
@@ -92,7 +93,7 @@ function CarPanelBody({ car }: { car: LobbyCar }) {
       aria-modal="false"
       aria-labelledby={CAR_PANEL_HEADING_ID}
       data-testid="lobby-car-panel"
-      className="bg-background text-foreground absolute inset-x-0 bottom-0 z-30 flex h-[55svh] flex-col gap-4 overflow-y-auto rounded-t-2xl border p-5 shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none md:inset-x-auto md:top-16 md:right-4 md:bottom-4 md:h-auto md:w-[380px] md:rounded-2xl max-md:starting:translate-y-full md:starting:translate-x-[calc(100%+1rem)]"
+      className="bg-background text-foreground absolute inset-x-0 bottom-0 z-30 flex h-[55svh] flex-col gap-4 overflow-y-auto rounded-t-2xl border p-5 shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none md:inset-x-auto md:top-16 md:right-[max(2.5rem,calc(50%-40rem))] md:bottom-4 md:h-auto md:w-[380px] md:rounded-2xl max-md:starting:translate-y-full md:starting:translate-x-[calc(100%+1rem)]"
     >
       <Button
         type="button"
@@ -112,7 +113,11 @@ function CarPanelBody({ car }: { car: LobbyCar }) {
           width={340}
           height={191}
           unoptimized
-          className="bg-muted aspect-video w-full shrink-0 rounded-lg object-cover"
+          // On phones the 3D car itself stands right above the sheet.
+          className={cn(
+            "bg-muted aspect-video w-full shrink-0 rounded-lg object-cover",
+            car.glbUrl && !failed && "max-md:hidden",
+          )}
         />
       ) : null}
 

@@ -23,10 +23,10 @@ export function LobbyShell({
   const t = useTranslations("Lobby");
   return (
     <main className="flex w-full flex-1 flex-col">
-      <section className="relative isolate flex min-h-[calc(100svh-var(--header-height))] flex-col overflow-hidden bg-[radial-gradient(120%_80%_at_50%_15%,#2a3142_0%,#141821_45%,#07080b_100%)] text-white">
+      <section className="group/hall relative isolate flex min-h-[calc(100svh-var(--header-height))] flex-col overflow-hidden bg-[radial-gradient(120%_80%_at_50%_15%,#2a3142_0%,#141821_45%,#07080b_100%)] text-white">
         {empty ? null : island}
         {/* Above the canvas but click-through, so the hall stays draggable. */}
-        <div className="pointer-events-none relative z-[1] mx-auto flex w-full max-w-[85rem] flex-col gap-3 px-5 pt-16 lg:px-10">
+        <div className="pointer-events-none relative z-[1] mx-auto flex w-full max-w-[85rem] flex-col gap-3 px-5 pt-16 transition-opacity max-md:group-has-[[role=dialog]]/hall:opacity-0 lg:px-10">
           <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             {t("title")}
           </h1>

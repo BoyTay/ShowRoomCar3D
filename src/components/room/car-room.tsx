@@ -79,10 +79,11 @@ type Props = {
   pricing: Promise<RoomPricing>;
 };
 
-/** Buttons over the scene: the pressed one stays marked while hovered. */
+/** Same side edges as the header, at any width. */
+const EDGES = "px-5 lg:px-[max(2.5rem,calc(50%-40rem))]";
 /** One line of buttons to swipe on a phone, so that they do not hide the car. */
 const SCENE_ROW =
-  "flex gap-1 max-sm:-mx-3 max-sm:w-screen max-sm:[scrollbar-width:none] max-sm:overflow-x-auto max-sm:px-3 max-sm:py-1 sm:flex-wrap";
+  "flex gap-1 max-sm:-mx-5 max-sm:w-screen max-sm:[scrollbar-width:none] max-sm:overflow-x-auto max-sm:px-5 max-sm:py-1 max-sm:*:px-3 sm:flex-wrap";
 
 const LOADING: RoomLoad = { status: "loading", percent: null };
 const NO_MODEL: RoomModel = { materials: [], doors: false, seats: [] };
@@ -440,15 +441,20 @@ export function CarRoom({
           )}
         />
 
-        <div className="from-background/70 via-background/40 pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-3 bg-linear-to-b to-transparent p-4 pb-14 [text-shadow:0_0_10px_var(--background)] sm:p-6 sm:pb-16">
+        <div
+          className={cn(
+            "from-background/70 via-background/40 pointer-events-none absolute inset-x-0 top-0 flex flex-col bg-linear-to-b to-transparent pt-2 pb-14 [text-shadow:0_0_10px_var(--background)] sm:pb-16",
+            EDGES,
+          )}
+        >
           <Link
             href={`/cars/${slug}`}
-            className="pointer-events-auto inline-flex w-fit items-center gap-1 text-sm underline-offset-4 hover:underline"
+            className="pointer-events-auto inline-flex min-h-11 w-fit items-center gap-1 text-sm underline-offset-4 hover:underline"
           >
             <IconChevronLeft aria-hidden="true" className="size-4" />
             {t("back")}
           </Link>
-          <div>
+          <div className="max-sm:pr-14">
             <h1
               id="room-heading"
               className="text-2xl font-semibold tracking-tight sm:text-4xl"
@@ -477,6 +483,48 @@ export function CarRoom({
           </div>
         </div>
 
+        {ready && !opening ? (
+          // Out of the rows below, where a phone would hide them off screen.
+          <div className="absolute top-4 right-5 flex gap-1 max-sm:flex-col lg:right-[max(2.5rem,calc(50%-40rem))]">
+            <Button
+              type="button"
+              variant="scene"
+              size="icon"
+              aria-label={t("photo")}
+              title={t("photo")}
+              onClick={takePhoto}
+            >
+              <IconCamera aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              variant="scene"
+              size="icon"
+              aria-label={t("share")}
+              title={t("share")}
+              onClick={share}
+            >
+              <IconShare2 aria-hidden="true" />
+            </Button>
+            {canFullscreen ? (
+              <Button
+                type="button"
+                variant="scene"
+                size="icon"
+                aria-label={t(fullscreen ? "exitFullscreen" : "fullscreen")}
+                title={t(fullscreen ? "exitFullscreen" : "fullscreen")}
+                onClick={toggleFullscreen}
+              >
+                {fullscreen ? (
+                  <IconMinimize aria-hidden="true" />
+                ) : (
+                  <IconMaximize aria-hidden="true" />
+                )}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+
         <p
           role="status"
           className="pointer-events-none absolute inset-x-0 bottom-36 z-10 px-6 text-center text-sm [text-shadow:0_0_10px_var(--background)] sm:bottom-28 xl:bottom-20"
@@ -502,7 +550,7 @@ export function CarRoom({
             {t("noWebgl")}
           </p>
         ) : ready && opening ? (
-          <div className="absolute right-0 bottom-0 p-3 sm:px-6">
+          <div className={cn("absolute right-0 bottom-0 py-3", EDGES)}>
             <Button type="button" variant="scene" onClick={onOpened}>
               {t("skip")}
             </Button>
@@ -510,7 +558,8 @@ export function CarRoom({
         ) : ready ? (
           <div
             className={cn(
-              "from-background/70 absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-linear-to-t to-transparent p-3 pt-10 sm:px-6",
+              "from-background/70 absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-linear-to-t to-transparent pt-10 pb-3",
+              EDGES,
               // Light leather may lie right behind the buttons.
               seat && "from-background/85 via-background/60 pt-16",
             )}
@@ -563,7 +612,7 @@ export function CarRoom({
                     setScene(e.target.value as RoomScene);
                   }}
                   // Safari draws its own light box behind a native select.
-                  className="-mr-5 h-full cursor-pointer appearance-none rounded-lg bg-transparent pr-6 outline-none"
+                  className="-mr-5 field-sizing-content h-full cursor-pointer appearance-none rounded-lg bg-transparent pr-6 outline-none"
                 >
                   {ROOM_SCENES.map((s) => (
                     <option
@@ -632,42 +681,6 @@ export function CarRoom({
                   {t("seats.sit")}
                 </Button>
               ) : null}
-              <Button
-                type="button"
-                variant="scene"
-                size="icon"
-                aria-label={t("photo")}
-                title={t("photo")}
-                onClick={takePhoto}
-              >
-                <IconCamera aria-hidden="true" />
-              </Button>
-              <Button
-                type="button"
-                variant="scene"
-                size="icon"
-                aria-label={t("share")}
-                title={t("share")}
-                onClick={share}
-              >
-                <IconShare2 aria-hidden="true" />
-              </Button>
-              {canFullscreen ? (
-                <Button
-                  type="button"
-                  variant="scene"
-                  size="icon"
-                  aria-label={t(fullscreen ? "exitFullscreen" : "fullscreen")}
-                  title={t(fullscreen ? "exitFullscreen" : "fullscreen")}
-                  onClick={toggleFullscreen}
-                >
-                  {fullscreen ? (
-                    <IconMinimize aria-hidden="true" />
-                  ) : (
-                    <IconMaximize aria-hidden="true" />
-                  )}
-                </Button>
-              ) : null}
             </div>
           </div>
         ) : (
@@ -683,11 +696,19 @@ export function CarRoom({
                 </Button>
               </>
             ) : (
-              <p>
-                {load.percent === null
-                  ? t("loading")
-                  : t("progress", { percent: load.percent })}
-              </p>
+              <>
+                <p>
+                  {load.percent === null
+                    ? t("loading")
+                    : t("progress", { percent: load.percent })}
+                </p>
+                <div className="bg-foreground/15 h-1 w-64 overflow-hidden rounded-full">
+                  <div
+                    className="bg-selected h-full transition-[width] duration-150"
+                    style={{ width: `${load.percent ?? 0}%` }}
+                  />
+                </div>
+              </>
             )}
           </div>
         )}

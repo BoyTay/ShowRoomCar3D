@@ -5,7 +5,11 @@ import { useEffect } from "react";
 import type { StoreApi } from "zustand/vanilla";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { carViewPose, lobbyOverviewPose } from "@/lib/lobby/camera";
+import {
+  carViewPose,
+  lobbyOverviewPose,
+  type CarFrame,
+} from "@/lib/lobby/camera";
 import { readLobbyState } from "@/lib/lobby/history";
 import { stepFocus } from "@/lib/lobby/nav";
 import {
@@ -14,7 +18,7 @@ import {
   useHallUrlGuard,
   writeHallEntry,
 } from "./hall-url";
-import { carButtonId } from "./ids";
+import { carButtonId, LOBBY_HALL_ID } from "./ids";
 import { useLobbyStore, type LobbyState } from "./lobby-store";
 import { usePrefersReducedMotion } from "./use-reduced-motion";
 
@@ -31,6 +35,21 @@ function hallPath(locale: Locale): string {
   return getPathname({ href: "/", locale });
 }
 
+/** The room the camera has for a car; `open`: with the car's panel over it. */
+export function carFrame(open: boolean): CarFrame {
+  const hall = document.getElementById(LOBBY_HALL_ID);
+  const width = hall?.clientWidth || innerWidth;
+  const height = hall?.clientHeight || innerHeight;
+  // The panel (see car-panel.tsx) is a sheet under 768 px, else 380 px wide.
+  const sheet = open && innerWidth < 768;
+  const inset = Math.max(40, (width - 1360) / 2 + 40);
+  return {
+    aspect: width / height,
+    sheet,
+    covered: open && !sheet ? (380 + inset) / width : 0,
+  };
+}
+
 /** Opens `slug`: focus, selection and the camera flight. False for an unknown car. */
 function showCar(
   store: StoreApi<LobbyState>,
@@ -43,7 +62,7 @@ function showCar(
   if (!car) return false;
   s.focus(index);
   s.select(slug);
-  s.flyTo(carViewPose(car.slot), smooth);
+  s.flyTo(carViewPose(car.slot, carFrame(true)), smooth);
   return true;
 }
 
@@ -95,7 +114,7 @@ export function useHallActions() {
       // An open car follows the visitor to the next one (and its URL with it).
       if (s.selectedSlug !== null) return openCar(car.slug);
       s.focus(index);
-      s.flyTo(carViewPose(car.slot), smooth);
+      s.flyTo(carViewPose(car.slot, carFrame(false)), smooth);
     },
     open() {
       const s = store.getState();

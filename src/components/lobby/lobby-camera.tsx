@@ -11,6 +11,7 @@ import {
 } from "@/lib/lobby/camera";
 import type { Pose } from "@/lib/lobby/types";
 import { useLobby, useLobbyStore, type CameraRig } from "./lobby-store";
+import { carFrame } from "./use-hall-actions";
 
 const MIN_DISTANCE = 3;
 const MAX_DISTANCE = 25;
@@ -60,7 +61,7 @@ export function LobbyCamera() {
     // detail page) starts the camera at that car instead of the overview.
     const { selectedSlug } = store.getState();
     const open = cars.find((c) => c.slug === selectedSlug);
-    const pose = open ? carViewPose(open.slot) : overview;
+    const pose = open ? carViewPose(open.slot, carFrame(true)) : overview;
     void controls.setLookAt(...pose.position, ...pose.target, false);
     invalidate();
   }, [boundary, overview, invalidate, store, cars]);

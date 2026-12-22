@@ -193,7 +193,7 @@
     }
   },
   "Legal": {
-    "draft": "Draft – not legally binding. The final text will be published before the site accepts real payments.",
+    "draft": "Draft, not legally binding. The final text will be published before the site accepts real payments.",
     "terms": {
       "title": "Terms of use",
       "body": "This website showcases cars and takes online deposits. Car details, prices and availability are valid only as shown by the system at the time you view them. The deposit and refund policy will be published before real payments open."
@@ -210,7 +210,7 @@
       "email": "Email",
       "fullName": "Full name",
       "phone": "Phone number",
-      "phoneHint": "9–15 digits, may start with +. Leave empty if you prefer not to share it.",
+      "phoneHint": "9 to 15 digits, may start with +. Leave empty if you prefer not to share it.",
       "locale": "Preferred language",
       "save": "Save changes",
       "saved": "Your details were saved."
@@ -414,7 +414,7 @@
       "torqueValue": "{value, number} Nm",
       "topSpeed": "Top speed",
       "topSpeedValue": "{value, number} km/h",
-      "accel": "0–100 km/h",
+      "accel": "0 to 100 km/h",
       "accelValue": "{value, number, ::.0} s",
       "transmission": "Transmission",
       "lead": "Key figures"
@@ -611,7 +611,7 @@
       "horsepower": "Power (hp)",
       "torqueNm": "Torque (Nm)",
       "topSpeedKmh": "Top speed (km/h)",
-      "accel0100": "0–100 km/h (seconds)",
+      "accel0100": "0 to 100 km/h (seconds)",
       "accelHint": "From 0.1 to 99.99. May be left empty.",
       "transmission": "Transmission",
       "blankHint": "Empty fields are not shown on the car page."

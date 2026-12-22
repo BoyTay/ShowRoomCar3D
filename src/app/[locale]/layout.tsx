@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { preconnect } from "react-dom";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/i18n/routing";
+import { publicEnv } from "@/lib/env";
 import { fontMono, fontSans } from "../fonts";
 import "../globals.css";
 
@@ -27,6 +29,11 @@ export default async function LocaleLayout({
 }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  // Photos and 3D models come from here; fetched models need their own (CORS)
+  // connection.
+  const storage = publicEnv().NEXT_PUBLIC_SUPABASE_URL;
+  preconnect(storage);
+  preconnect(storage, { crossOrigin: "anonymous" });
 
   return (
     <html

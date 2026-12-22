@@ -25,16 +25,16 @@ async function ProfileSections() {
 
   return (
     <>
-      <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-medium">{t("avatar.title")}</h2>
+      <section className="grid gap-4 border-t pt-8 md:grid-cols-[16rem_minmax(0,28rem)] md:gap-10">
+        <h2 className="text-lg font-semibold">{t("avatar.title")}</h2>
         <AvatarUpload
           userId={user.id}
           avatarUrl={profile.avatar_url}
           initials={initialsOf(profile.full_name, user.email)}
         />
       </section>
-      <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-medium">{t("profile.title")}</h2>
+      <section className="grid gap-4 border-t pt-8 md:grid-cols-[16rem_minmax(0,28rem)] md:gap-10">
+        <h2 className="text-lg font-semibold">{t("profile.title")}</h2>
         <ProfileForm
           email={user.email}
           fullName={profile.full_name ?? ""}
@@ -42,8 +42,8 @@ async function ProfileSections() {
           locale={profile.locale}
         />
       </section>
-      <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-medium">{t("password.title")}</h2>
+      <section className="grid gap-4 border-t pt-8 md:grid-cols-[16rem_minmax(0,28rem)] md:gap-10">
+        <h2 className="text-lg font-semibold">{t("password.title")}</h2>
         <PasswordForm />
       </section>
     </>
@@ -53,7 +53,7 @@ async function ProfileSections() {
 export default async function ProfilePage() {
   const t = await getTranslations("Account");
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-10 px-6 py-12">
+    <main className="mx-auto flex w-full max-w-[85rem] flex-col gap-8 px-5 py-8 lg:px-10 lg:py-10">
       <h1 className="text-3xl font-semibold">{t("title")}</h1>
       <Suspense>
         <ProfileSections />

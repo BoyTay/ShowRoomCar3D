@@ -16,6 +16,7 @@ import type { I18nText } from "@/lib/i18n-text";
 import { MODEL_LICENSES } from "@/lib/validation/catalog";
 import { Constants, type Enums } from "@/types/database";
 import {
+  FORM_GRID,
   SaveStatus,
   SelectField,
   TextAreaField,
@@ -117,7 +118,7 @@ export function CarForm({
   const p = `car-${car?.id ?? "new"}`;
 
   return (
-    <form action={action} className="flex max-w-xl flex-col gap-3">
+    <form action={action} className={FORM_GRID}>
       {car ? (
         <>
           <input type="hidden" name="id" value={car.id} />
@@ -226,7 +227,7 @@ export function CarDescriptionForm({ car }: { car: CarValues }) {
     null,
   );
   return (
-    <form action={action} className="flex max-w-xl flex-col gap-3">
+    <form action={action} className={FORM_GRID}>
       <input type="hidden" name="id" value={car.id} />
       <input type="hidden" name="part" value="description" />
       <DescriptionFields
@@ -257,7 +258,7 @@ export function SpecsForm({
   );
   const p = `specs-${carId}`;
   return (
-    <form action={action} className="flex max-w-xl flex-col gap-3">
+    <form action={action} className={FORM_GRID}>
       <input type="hidden" name="carId" value={carId} />
       <p className="text-muted-foreground text-sm">{t("specs.blankHint")}</p>
       <TextField
@@ -332,7 +333,7 @@ export function LicenseForm({
   );
   const p = `license-${carId}`;
   return (
-    <form action={action} className="flex max-w-xl flex-col gap-3">
+    <form action={action} className={FORM_GRID}>
       <input type="hidden" name="carId" value={carId} />
       <p className="text-muted-foreground text-sm">{t("license.hint")}</p>
       <SelectField
@@ -405,7 +406,7 @@ export function SlotForm({
     maxLength: 20,
   } as const;
   return (
-    <form action={action} className="flex max-w-xl flex-col gap-3">
+    <form action={action} className={FORM_GRID}>
       <input type="hidden" name="carId" value={carId} />
       <p className="text-muted-foreground text-sm">{t("slot.hint")}</p>
       <TextField

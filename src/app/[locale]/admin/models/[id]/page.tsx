@@ -1,10 +1,10 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BackLink } from "@/components/admin/parts";
 import { z } from "zod";
 import { ModelForm } from "@/components/admin/model-form";
 import { DeleteOptionForm, OptionForm } from "@/components/admin/option-form";
-import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
@@ -57,9 +57,7 @@ async function ModelEditor({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <Link href="/admin/models" className="text-sm underline">
-        {t("models.back")}
-      </Link>
+      <BackLink href="/admin/models">{t("models.back")}</BackLink>
       <h1 className="text-2xl font-semibold">{m.name}</h1>
 
       <section aria-labelledby="model-details" className="flex flex-col gap-3">

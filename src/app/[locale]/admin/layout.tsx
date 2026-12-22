@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Link } from "@/i18n/navigation";
+import { SectionNav } from "@/components/section-nav";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
 
@@ -14,35 +14,24 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
   if (!user || !hasRole(user.role, "staff")) notFound();
   const isAdmin = hasRole(user.role, "admin");
 
+  const items = [
+    { href: "/admin", label: t("nav.home") },
+    { href: "/admin/cars", label: t("nav.cars") },
+    { href: "/admin/models", label: t("nav.models") },
+    { href: "/admin/brands", label: t("nav.brands") },
+    ...(isAdmin ? [{ href: "/admin/users", label: t("nav.users") }] : []),
+    { href: "/admin/components", label: t("nav.components") },
+  ];
+
   return (
     <div
       data-area="admin"
       className="light bg-background text-foreground flex flex-1 flex-col"
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-6 py-8">
-        <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b pb-3 text-sm whitespace-nowrap">
-          <span className="font-semibold">{t("title")}</span>
-          <Link href="/admin" className="underline">
-            {t("nav.home")}
-          </Link>
-          <Link href="/admin/brands" className="underline">
-            {t("nav.brands")}
-          </Link>
-          <Link href="/admin/models" className="underline">
-            {t("nav.models")}
-          </Link>
-          <Link href="/admin/cars" className="underline">
-            {t("nav.cars")}
-          </Link>
-          <Link href="/admin/components" className="underline">
-            {t("nav.components")}
-          </Link>
-          {isAdmin ? (
-            <Link href="/admin/users" className="underline">
-              {t("nav.users")}
-            </Link>
-          ) : null}
-        </nav>
+      <div className="mx-auto grid w-full max-w-[85rem] flex-1 grid-cols-[minmax(0,1fr)] content-start gap-6 px-5 pt-2 pb-12 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-10 lg:px-10 lg:pt-8">
+        <div className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start">
+          <SectionNav label={t("title")} items={items} side />
+        </div>
         {children}
       </div>
     </div>

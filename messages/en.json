@@ -255,7 +255,16 @@
       "components": "Components"
     },
     "home": {
-      "welcome": "Welcome to the admin area. Cars, orders and appointments arrive in later phases."
+      "total": "Cars in total",
+      "published": "Shown on the site",
+      "hidden": "Hidden",
+      "unfinished": "Unfinished cars",
+      "missing": "Still missing",
+      "noCover": "No cover photo",
+      "noModel": "No 3D model",
+      "allDone": "Every car is on the site with a cover photo and a 3D model.",
+      "noCars": "No cars yet. Add one under Cars.",
+      "more": "{count} more under Cars."
     },
     "users": {
       "title": "Users",

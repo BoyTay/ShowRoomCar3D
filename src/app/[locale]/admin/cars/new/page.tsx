@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BackLink } from "@/components/admin/parts";
 import { CarForm } from "@/components/admin/car-forms";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -24,9 +25,7 @@ async function NewCar() {
 
   return (
     <>
-      <Link href="/admin/cars" className="text-sm underline">
-        {t("edit.back")}
-      </Link>
+      <BackLink href="/admin/cars">{t("edit.back")}</BackLink>
       <h1 className="text-2xl font-semibold">{t("new.title")}</h1>
       {models.length === 0 ? (
         <p className="text-muted-foreground text-sm">

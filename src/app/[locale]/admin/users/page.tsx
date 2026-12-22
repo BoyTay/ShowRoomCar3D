@@ -1,10 +1,10 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AdminTable, Pager } from "@/components/admin/parts";
 import { RoleForm } from "@/components/admin/role-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Link } from "@/i18n/navigation";
 import { ilikeAnyFilter } from "@/lib/admin/ilike-filter";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
@@ -64,67 +64,59 @@ async function UsersTable({ searchParams }: { searchParams: Promise<Search> }) {
       {rows.length === 0 ? (
         <p className="text-muted-foreground">{t("users.empty")}</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="text-muted-foreground border-b">
-              <tr>
-                <th className="py-2 pr-4 font-medium">{t("users.email")}</th>
-                <th className="py-2 pr-4 font-medium">{t("users.fullName")}</th>
-                <th className="py-2 pr-4 font-medium">
-                  {t("users.createdAt")}
-                </th>
-                <th className="py-2 font-medium">{t("users.role")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => {
-                const isSelf = row.id === user.id;
-                return (
-                  <tr key={row.id} className="border-b last:border-0">
-                    <td className="py-2 pr-4">
-                      {row.email}
-                      {isSelf ? (
-                        <span className="text-muted-foreground">
-                          {" "}
-                          ({t("users.you")})
-                        </span>
-                      ) : null}
-                    </td>
-                    <td className="py-2 pr-4">{row.full_name}</td>
-                    <td className="py-2 pr-4 whitespace-nowrap">
-                      {format.dateTime(new Date(row.created_at), DATE_FORMAT)}
-                    </td>
-                    <td className="py-2">
-                      <RoleForm
-                        userId={row.id}
-                        email={row.email}
-                        role={row.role}
-                        disabled={isSelf}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <AdminTable>
+          <thead>
+            <tr>
+              <th>{t("users.email")}</th>
+              <th>{t("users.fullName")}</th>
+              <th>{t("users.createdAt")}</th>
+              <th>{t("users.role")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const isSelf = row.id === user.id;
+              return (
+                <tr key={row.id}>
+                  <td>
+                    {row.email}
+                    {isSelf ? (
+                      <span className="text-muted-foreground">
+                        {" "}
+                        ({t("users.you")})
+                      </span>
+                    ) : null}
+                  </td>
+                  <td>{row.full_name}</td>
+                  <td className="whitespace-nowrap">
+                    {format.dateTime(new Date(row.created_at), DATE_FORMAT)}
+                  </td>
+                  <td>
+                    <RoleForm
+                      userId={row.id}
+                      email={row.email}
+                      role={row.role}
+                      disabled={isSelf}
+                    />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </AdminTable>
       )}
 
-      <nav className="flex items-center gap-4 text-sm">
-        {page > 1 ? (
-          <Link href={pageHref(page - 1)} className="underline">
-            {t("users.prev")}
-          </Link>
-        ) : null}
-        <span className="text-muted-foreground">
-          {t("users.pageOf", { page, pages, total })}
-        </span>
-        {page < pages ? (
-          <Link href={pageHref(page + 1)} className="underline">
-            {t("users.next")}
-          </Link>
-        ) : null}
-      </nav>
+      <Pager
+        label={t("users.pageOf", { page, pages, total })}
+        prev={
+          page > 1 ? { href: pageHref(page - 1), label: t("users.prev") } : null
+        }
+        next={
+          page < pages
+            ? { href: pageHref(page + 1), label: t("users.next") }
+            : null
+        }
+      />
     </>
   );
 }

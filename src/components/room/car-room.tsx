@@ -3,6 +3,7 @@
 import {
   Armchair,
   Camera,
+  ChevronDown,
   ChevronLeft,
   DoorClosed,
   DoorOpen,
@@ -567,7 +568,8 @@ export function CarRoom({
                     setSceneFailed(false);
                     setScene(e.target.value as RoomScene);
                   }}
-                  className="h-full cursor-pointer rounded-lg bg-transparent pr-1 outline-none"
+                  // Safari draws its own light box behind a native select.
+                  className="-mr-5 h-full cursor-pointer appearance-none rounded-lg bg-transparent pr-6 outline-none"
                 >
                   {ROOM_SCENES.map((s) => (
                     <option
@@ -579,6 +581,10 @@ export function CarRoom({
                     </option>
                   ))}
                 </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none size-4"
+                />
               </label>
               {model.materials.some(isLamp) ? (
                 <Button

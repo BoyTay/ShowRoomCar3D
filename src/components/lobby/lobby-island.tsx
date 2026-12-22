@@ -15,15 +15,23 @@ import {
   LobbyStoreProvider,
   MODE_STORAGE_KEY,
   useLobby,
+  useLobbyStore,
   type LobbyState,
 } from "./lobby-store";
 import { CarPanel } from "./car-panel";
+import { FallbackBoundary } from "./fallback-boundary";
 import { LOBBY_GRID_ID, LOBBY_HALL_ID } from "./ids";
 import { LobbyControls, LobbyHall } from "./lobby-controls";
+import { applyContextLost } from "./performance";
 import { useLobbyHistorySync } from "./use-hall-actions";
 
-// The only door to three/R3F on `/`: loaded in the browser, after idle, in 3D mode.
-const LobbyCanvas = dynamic(() => import("./lobby-canvas"), { ssr: false });
+/**
+ * The only door to three/R3F on `/`: loaded in the browser, after idle, in 3D
+ * mode. Made anew for every attempt, because React.lazy (inside next/dynamic)
+ * remembers a failed import for good, while a new import() asks again.
+ */
+const newLobbyCanvas = () =>
+  dynamic(() => import("./lobby-canvas"), { ssr: false });
 
 type IslandProps = {
   cars: LobbyCar[];
@@ -144,11 +152,16 @@ function LobbyIslandMounted({
 
 function LobbyStage() {
   const t = useTranslations("Lobby");
+  const store = useLobbyStore();
   const mode = useLobby((s) => s.mode);
   const reason = useLobby((s) => s.modeReason);
   const setMode = useLobby((s) => s.setMode);
   const retry3d = useLobby((s) => s.retry3d);
   const [idle, setIdle] = useState(false);
+  const [{ attempt, LobbyCanvas }, setCanvas] = useState(() => ({
+    attempt: 0,
+    LobbyCanvas: newLobbyCanvas(),
+  }));
   // "Try 3D again" removes the button that had focus: put it on the hall.
   const focusHall = useRef(false);
   useLobbyHistorySync();
@@ -165,10 +178,29 @@ function LobbyStage() {
     return whenIdle(() => setIdle(true));
   }, [mode, idle]);
 
+  // The 3D chunk did not load, or the scene threw (e.g. no WebGL context):
+  // show the 2D notice, and have a fresh canvas ready for "Try 3D again".
+  function onCanvasError(error: unknown) {
+    console.error("lobby: 3D hall failed", error);
+    applyContextLost(store);
+    setCanvas((c) => ({
+      attempt: c.attempt + 1,
+      LobbyCanvas: newLobbyCanvas(),
+    }));
+  }
+
   return (
     <>
       <LobbyHall active={mode === "3d"}>
-        {mode === "3d" && idle ? <LobbyCanvas /> : null}
+        {mode === "3d" && idle ? (
+          <FallbackBoundary
+            key={attempt}
+            fallback={null}
+            onError={onCanvasError}
+          >
+            <LobbyCanvas />
+          </FallbackBoundary>
+        ) : null}
         <LobbyControls />
         <CarPanel />
       </LobbyHall>

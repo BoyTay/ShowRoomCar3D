@@ -750,19 +750,52 @@ test("?debug=fps hiện bộ đếm FPS và sảnh vẫn ở 3D", async ({ page 
   await expect(page.getByText("Máy chạy sảnh 3D chưa mượt")).toHaveCount(0);
 });
 
+const FPS_NOTICE = "Máy chạy sảnh 3D chưa mượt nên đã chuyển sang 2D.";
+
+/**
+ * Records, from the page's first moment, each data-quality the hall takes and
+ * "notice" when the 2D notice appears, in order. Low quality lasts a second or
+ * two, and software WebGL blocks the page for most of it, so polling from the
+ * test can miss it; a MutationObserver runs with the change itself.
+ */
+async function recordQualitySteps(page: Page) {
+  await page.addInitScript((notice) => {
+    const steps: string[] = [];
+    (window as unknown as { __quality: string[] }).__quality = steps;
+    const add = (step: string | null | undefined) => {
+      if (step && steps.at(-1) !== step) steps.push(step);
+    };
+    new MutationObserver(() => {
+      add(
+        document.querySelector("[data-quality]")?.getAttribute("data-quality"),
+      );
+      const shown = [...document.querySelectorAll('[role="status"]')].some(
+        (el) => el.textContent?.includes(notice),
+      );
+      if (shown) add("notice");
+    }).observe(document, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-quality"],
+    });
+  }, FPS_NOTICE);
+}
+
+const qualitySteps = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __quality: string[] }).__quality);
+
 test("FPS thấp kéo dài → 2D có thông báo, thử lại 3D ở chất lượng thấp", async ({
   page,
 }) => {
   const names = await hallCarNames();
+  await recordQualitySteps(page);
   // ?adapt=force-decline plays a steady decline instead of measuring one.
   await page.goto("/?adapt=force-decline");
-  // The first step drops the quality, the second leaves 3D.
-  await expect(page.locator('[data-quality="low"]')).toHaveCount(1);
-
-  const notice = page.getByRole("status").filter({
-    hasText: "Máy chạy sảnh 3D chưa mượt nên đã chuyển sang 2D.",
-  });
+  const notice = page.getByRole("status").filter({ hasText: FPS_NOTICE });
   await expect(notice).toBeVisible({ timeout: 15_000 });
+  // The first step dropped the quality, the second left 3D.
+  expect(await qualitySteps(page)).toEqual(["high", "low", "notice"]);
   await expect(page.getByTestId("lobby-canvas")).toHaveCount(0);
   await expect(grid(page)).toHaveCount(names.length);
   await expectNoViolations(page);

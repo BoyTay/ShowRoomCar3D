@@ -6,6 +6,7 @@ import { useStore } from "zustand";
 import { gate } from "@/lib/lobby/gate";
 import type { Quality } from "@/lib/lobby/types";
 import { usePrefersReducedMotion } from "@/lib/reduced-motion";
+import { releaseLater } from "../three/release-later";
 import { CanvasGuard } from "./canvas-guard";
 import { CarDots } from "./car-dots";
 import { CarLabel } from "./car-label";
@@ -111,7 +112,10 @@ export default function LobbyCanvas() {
           inset: 0,
           touchAction: "pan-y",
         }}
-        onCreated={() => performance.mark("lobby-first-frame")}
+        onCreated={(state) => {
+          performance.mark("lobby-first-frame");
+          releaseLater(state);
+        }}
       >
         <CanvasGuard forceDecline={forced} />
         <Cars>

@@ -14,6 +14,7 @@ import {
 } from "@/lib/lobby/stage-view";
 import type { LoadStatus, Vec3 } from "@/lib/lobby/types";
 import { useCarModel } from "./use-car-model";
+import { releaseLater } from "./release-later";
 
 const MIN_POLAR = MathUtils.degToRad(15);
 const MAX_POLAR = MathUtils.degToRad(88);
@@ -90,6 +91,7 @@ export default function CarStage({ glbUrl, name, onStatusChange }: Props) {
             shadows={false}
             camera={{ fov: 40, position: [6, 2.5, 6] }}
             style={{ position: "absolute", inset: 0 }}
+            onCreated={releaseLater}
           >
             <StageCamera size={loaded?.size ?? null} />
             <HallEnvironment quality="low" />

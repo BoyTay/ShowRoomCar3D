@@ -49,6 +49,7 @@ import { LightStudio } from "./light-studio";
 import { Opening } from "./opening";
 import { PhotoSurroundings, useScenery } from "./photo-scene";
 import { PhotoShutter, type Shutter } from "./photo-shutter";
+import { releaseLater } from "@/components/three/release-later";
 
 const MIN_POLAR = MathUtils.degToRad(8);
 const MAX_POLAR = MathUtils.degToRad(88);
@@ -392,6 +393,7 @@ export default function RoomCanvas({
         shadows={false}
         camera={{ fov: ROOM_FOV, position: [6, 2.5, 6] }}
         style={{ position: "absolute", inset: 0 }}
+        onCreated={releaseLater}
       >
         <RoomCamera
           size={size}

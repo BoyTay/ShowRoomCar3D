@@ -4,7 +4,7 @@ import { hasLocale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { BuyDock } from "@/components/catalog/buy-dock";
 import { CarGridSkeleton } from "@/components/catalog/car-grid-skeleton";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
@@ -21,6 +21,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { publicAssetUrl } from "@/lib/assets";
 import { getFavoriteIds } from "@/lib/catalog/favorites";
 import { carStaticParams, loadAnyCar } from "@/lib/catalog/load-car";
+import { carPhotoName } from "@/lib/catalog/photo-name";
 import type { CarDetail, CarMedia } from "@/lib/catalog/queries";
 import { canDeposit, statusBadge } from "@/lib/catalog/status";
 import { pickLocale, type I18nText } from "@/lib/i18n-text";
@@ -247,20 +248,28 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
         <div className="flex min-w-0 flex-col gap-2.5">
           <figure className="flex flex-col gap-2 max-sm:-mx-5 max-sm:[&>figcaption]:px-5">
             {/* Not next/image: it cannot offer the small copy with `unoptimized`. */}
-            <picture>
-              {coverSmall ? (
-                <source media="(max-width: 47.99rem)" srcSet={coverSmall} />
-              ) : null}
-              <img
-                src={hero ? publicAssetUrl("car-media", hero.url) : PLACEHOLDER}
-                alt={hero ? altFor(hero, 0) : t("heroPlaceholderAlt")}
-                width={1280}
-                height={720}
-                decoding="async"
-                fetchPriority="high"
-                className="bg-card aspect-video w-full object-cover sm:rounded-sm"
-              />
-            </picture>
+            <ViewTransition
+              name={carPhotoName(car.slug)}
+              share="photo"
+              default="none"
+            >
+              <picture className="block">
+                {coverSmall ? (
+                  <source media="(max-width: 47.99rem)" srcSet={coverSmall} />
+                ) : null}
+                <img
+                  src={
+                    hero ? publicAssetUrl("car-media", hero.url) : PLACEHOLDER
+                  }
+                  alt={hero ? altFor(hero, 0) : t("heroPlaceholderAlt")}
+                  width={1280}
+                  height={720}
+                  decoding="async"
+                  fetchPriority="high"
+                  className="bg-card aspect-video w-full object-cover sm:rounded-sm"
+                />
+              </picture>
+            </ViewTransition>
             {hero?.credit ? (
               <figcaption className="text-muted-foreground text-xs">
                 {hero.license
@@ -301,6 +310,7 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
             {car.glb_url ? (
               <Link
                 href={`/cars/${car.slug}/3d`}
+                transitionTypes={["room"]}
                 className={buttonVariants({ size: "lg" })}
               >
                 <IconCube aria-hidden />
@@ -441,6 +451,7 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
             </p>
             <Link
               href={`/cars/${car.slug}/3d`}
+              transitionTypes={["room"]}
               className={buttonVariants({ size: "lg" })}
             >
               {t("view3d")}

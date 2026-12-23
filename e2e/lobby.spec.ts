@@ -6,6 +6,7 @@ import {
   lowPreloadUrls,
   THREE_MARKER,
 } from "./helpers/chunks";
+import { chooseCurrency, chooseLanguage } from "./helpers/settings";
 import { adminClient, GUEST_A, signIn } from "./helpers/supabase";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -333,7 +334,7 @@ test("nhãn xe khi focus, đổi tiền tệ và rê chuột", async ({ page }) 
   await expectNoViolations(page);
 
   // Switch the display currency; the hall keeps its canvas.
-  await page.getByLabel("Tiền tệ hiển thị").selectOption("USD");
+  await chooseCurrency(page, "USD");
   await button.focus();
   await expect(label).toContainText(/≈ .*US\$.*\(tham khảo\)/);
   await expect(label).toContainText(price);
@@ -472,7 +473,7 @@ test("chọn xe: bảng thông tin, URL và lịch sử", async ({ page }) => {
   // The header's logo links to the hall: it closes the panel as well.
   const logo = page
     .getByRole("banner")
-    .getByRole("link", { name: "Showroom 3D" });
+    .getByRole("link", { name: "Hiếu Phan" });
   await tabToCar(page, SOLVANE);
   await page.keyboard.press("Enter");
   await expect(panel(page, SOLVANE_NAME)).toBeVisible();
@@ -513,7 +514,7 @@ test("Esc đóng bảng, đổi ngôn ngữ khi bảng đóng và khi bảng m�
   await expect(listButton(page, SOLVANE)).toBeFocused();
 
   // Panel closed: the hall itself in English.
-  await page.getByLabel("Ngôn ngữ").selectOption("en");
+  await chooseLanguage(page, "English");
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
     timeout: 15_000,
@@ -535,7 +536,7 @@ test("Esc đóng bảng, đổi ngôn ngữ khi bảng đóng và khi bảng m�
   // The logo closes the panel under /en too.
   await page
     .getByRole("banner")
-    .getByRole("link", { name: "3D Showroom" })
+    .getByRole("link", { name: "Hiếu Phan" })
     .click();
   await expect(panel(page)).toHaveCount(0);
   await expect(page).toHaveURL(/:\d+\/en$/);
@@ -544,7 +545,7 @@ test("Esc đóng bảng, đổi ngôn ngữ khi bảng đóng và khi bảng m�
   await expect(page).toHaveURL(/\/en\/cars\/solvane-aria-gt-2025$/);
 
   // Panel open: the URL is the car's page, so the switch lands on its detail page.
-  await page.getByLabel("Language").selectOption("vi");
+  await chooseLanguage(page, "Tiếng Việt");
   await expect(page).toHaveURL(/\/cars\/solvane-aria-gt-2025$/);
   await expect(page).not.toHaveURL(/\/en\//);
   await expect(
@@ -562,7 +563,7 @@ test("đổi tiền tệ khi bảng đang mở giữ nguyên sảnh", async ({ p
   await expect(open).toBeVisible();
   await expect(open).not.toContainText("tham khảo");
 
-  await page.getByLabel("Tiền tệ hiển thị").selectOption("USD");
+  await chooseCurrency(page, "USD");
   await expect(open).toContainText(/≈ .*US\$.*\(tham khảo\)/);
   await expect(page).toHaveURL(/\/cars\/solvane-aria-gt-2025$/);
   await expect(open).toBeVisible();

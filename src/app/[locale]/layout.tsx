@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { Suspense, ViewTransition } from "react";
+import { SettingsPanel } from "@/components/settings";
+import { SiteEffects } from "@/components/site-effects";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/i18n/routing";
@@ -19,7 +22,10 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "Metadata" });
-  return { title: t("title"), description: t("description") };
+  return {
+    title: { default: t("title"), template: `%s | ${t("name")}` },
+    description: t("description"),
+  };
 }
 
 export default async function LocaleLayout({
@@ -38,8 +44,18 @@ export default async function LocaleLayout({
       <body className="group/site flex min-h-full flex-col">
         <NextIntlClientProvider messages={messages}>
           <SiteHeader />
-          {children}
+          {/* Pages come in one after the other; the header stays where it is. */}
+          <ViewTransition
+            update={{ page: "page", room: "room", default: "none" }}
+            default="none"
+          >
+            {children}
+          </ViewTransition>
           <SiteFooter />
+          <Suspense fallback={null}>
+            <SettingsPanel />
+          </Suspense>
+          <SiteEffects />
         </NextIntlClientProvider>
       </body>
     </html>

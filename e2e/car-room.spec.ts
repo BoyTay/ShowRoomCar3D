@@ -8,6 +8,7 @@ import {
   initialScriptUrls,
   THREE_MARKER,
 } from "./helpers/chunks";
+import { chooseCurrency } from "./helpers/settings";
 import { adminClient, randomToken, SOLVANE_MODEL_ID } from "./helpers/supabase";
 
 const FIXTURES = path.join(__dirname, "..", "tests", "fixtures", "glb");
@@ -88,7 +89,7 @@ test("phòng 3D: đổi màu cập nhật giá tổng, đổi tiền tệ vẫn 
     .check();
   await expect(total).toHaveText(/12\.900\.000\.000/);
 
-  await page.locator("header").getByRole("combobox").last().selectOption("USD");
+  await chooseCurrency(page, "USD");
   await expect(room(page).getByText(/\$/)).toBeVisible();
   await expect(total).toHaveText(/12\.900\.000\.000/);
   // The refresh streams the metadata again: the title can be gone for a moment.

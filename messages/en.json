@@ -1,7 +1,8 @@
 {
   "Metadata": {
-    "title": "3D Supercar Showroom",
-    "description": "Walk a 3D supercar showroom, explore every car and reserve it online."
+    "title": "Hiếu Phan | 3D Supercar Showroom",
+    "description": "Walk a 3D supercar showroom, explore every car and reserve it online.",
+    "name": "Hiếu Phan"
   },
   "Lobby": {
     "title": "3D Supercar Showroom",
@@ -98,7 +99,15 @@
     "label": "Display currency",
     "apply": "Apply",
     "approx": "≈ {amount} (approx.)",
-    "rateCredit": "Rates updated {time} · <link>Rates By Exchange Rate API</link>"
+    "rateCredit": "Rates updated {time} · <link>Rates By Exchange Rate API</link>",
+    "note": "Converted prices are a guide. Cars are sold in VND."
+  },
+  "Settings": {
+    "title": "Settings",
+    "openAccount": "{initials}, account and settings",
+    "motion": "Reduce motion",
+    "motionHint": "No page effects and no camera flights in 3D",
+    "motionDevice": "Your device already asks for this"
   },
   "Footer": {
     "disclaimer": "Illustrative data, not affiliated with any car maker.",
@@ -124,7 +133,7 @@
     "cars": "See cars for sale"
   },
   "Header": {
-    "brand": "3D Showroom",
+    "brand": "Hiếu Phan",
     "login": "Sign in",
     "account": "Account",
     "admin": "Admin",
@@ -136,7 +145,8 @@
     "find": "Find a car",
     "menu": "Menu",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "favorites": "Favorite cars"
   },
   "Auth": {
     "email": "Email",

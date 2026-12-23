@@ -3,6 +3,7 @@
 import { IconMenu2, IconX } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import { Suspense, useRef, useState, type ReactNode } from "react";
+import { HpMark } from "@/components/hp-mark";
 import { SiteLinks, SiteNav } from "@/components/site-nav";
 import { Button } from "@/components/ui/button";
 
@@ -13,11 +14,10 @@ import { Button } from "@/components/ui/button";
  * pickers are not on the page twice.
  */
 export function SiteMenu({
-  settings,
-  account,
+  children,
 }: {
-  settings: ReactNode;
-  account: ReactNode;
+  /** Settings and account, at the foot of the menu. */
+  children: ReactNode;
 }) {
   const t = useTranslations("Header");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -43,12 +43,13 @@ export function SiteMenu({
         ref={dialog}
         aria-label={t("menu")}
         onClose={() => setOpen(false)}
-        className="bg-background text-foreground m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto"
+        className="bg-background text-foreground open:animate-from-right m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto"
       >
         {open ? (
           <div className="flex min-h-full flex-col px-5 pb-6">
             <div className="flex h-(--header-height) shrink-0 items-center justify-between">
-              <span className="font-heading text-[1.0625rem] font-semibold">
+              <span className="font-heading flex items-center gap-2.5 text-[1.0625rem] font-semibold">
+                <HpMark className="h-6 shrink-0" />
                 {t("brand")}
               </span>
               <Button
@@ -68,15 +69,14 @@ export function SiteMenu({
                 <SiteNav place="menu" onNavigate={close} />
               </Suspense>
             </div>
-            <div className="mt-auto flex flex-wrap gap-3">{settings}</div>
             {/* A link in here leads to another page: close the menu with it. */}
             <div
-              className="mt-4"
+              className="mt-auto"
               onClick={(e) => {
                 if ((e.target as Element).closest("a")) close();
               }}
             >
-              {account}
+              {children}
             </div>
           </div>
         ) : null}

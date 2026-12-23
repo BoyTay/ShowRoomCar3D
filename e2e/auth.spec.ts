@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { getLatestEmailLink } from "./helpers/mailpit";
+import { chooseLanguage, openSettings } from "./helpers/settings";
 
 test("đăng ký, xác minh email, đăng nhập, sửa hồ sơ", async ({ page }) => {
   const email = `e2e-${Date.now()}@showroom.test`;
@@ -33,7 +34,7 @@ test("đổi ngôn ngữ giữ đường dẫn", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Đăng nhập" })).toBeVisible();
 
-  await page.getByRole("banner").getByLabel("Ngôn ngữ").selectOption("en");
+  await chooseLanguage(page, "English");
   await expect(page).toHaveURL(/\/en\/login$/);
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
@@ -51,7 +52,11 @@ test("quên mật khẩu: liên kết trong email mở trang đặt mật khẩu
   await page.getByRole("button", { name: "Đăng ký" }).click();
   await page.goto(await getLatestEmailLink(email));
   await expect(page).toHaveURL(/\/account\/profile$/);
-  await page.getByRole("button", { name: "Đăng xuất" }).click();
+  await (
+    await openSettings(page)
+  )
+    .getByRole("button", { name: "Đăng xuất" })
+    .click();
   await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
 
   const requestedAt = new Date(Date.now() - 1000);

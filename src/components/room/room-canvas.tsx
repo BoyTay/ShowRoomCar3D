@@ -13,7 +13,7 @@ import {
 import { MathUtils, PerspectiveCamera } from "three";
 import { FallbackBoundary } from "@/components/lobby/fallback-boundary";
 import { HallEnvironment, SHADOW_Y } from "@/components/lobby/hall-environment";
-import { usePrefersReducedMotion } from "@/components/lobby/use-reduced-motion";
+import { usePrefersReducedMotion } from "@/lib/reduced-motion";
 import {
   doorsOpenSize,
   findDoors,

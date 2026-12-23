@@ -1,7 +1,8 @@
 {
   "Metadata": {
-    "title": "Showroom siêu xe 3D",
-    "description": "Dạo sảnh trưng bày siêu xe ba chiều, xem chi tiết và đặt cọc trực tuyến."
+    "title": "Hiếu Phan | Showroom siêu xe 3D",
+    "description": "Dạo sảnh trưng bày siêu xe ba chiều, xem chi tiết và đặt cọc trực tuyến.",
+    "name": "Hiếu Phan"
   },
   "Lobby": {
     "title": "Showroom siêu xe 3D",
@@ -98,7 +99,15 @@
     "label": "Tiền tệ hiển thị",
     "apply": "Áp dụng",
     "approx": "≈ {amount} (tham khảo)",
-    "rateCredit": "Tỷ giá cập nhật {time} · <link>Rates By Exchange Rate API</link>"
+    "rateCredit": "Tỷ giá cập nhật {time} · <link>Rates By Exchange Rate API</link>",
+    "note": "Giá quy đổi để tham khảo. Giá bán tính bằng VND."
+  },
+  "Settings": {
+    "title": "Cài đặt",
+    "openAccount": "{initials}, tài khoản và cài đặt",
+    "motion": "Giảm chuyển động",
+    "motionHint": "Bỏ hiệu ứng chuyển trang và camera bay trong 3D",
+    "motionDevice": "Thiết bị của bạn đang bật chế độ này"
   },
   "Footer": {
     "disclaimer": "Dữ liệu minh hoạ, không liên kết với các hãng xe.",
@@ -124,7 +133,7 @@
     "cars": "Xem xe đang bán"
   },
   "Header": {
-    "brand": "Showroom 3D",
+    "brand": "Hiếu Phan",
     "login": "Đăng nhập",
     "account": "Tài khoản",
     "admin": "Quản trị",
@@ -136,7 +145,8 @@
     "find": "Tìm xe",
     "menu": "Menu",
     "openMenu": "Mở menu",
-    "closeMenu": "Đóng menu"
+    "closeMenu": "Đóng menu",
+    "favorites": "Xe yêu thích"
   },
   "Auth": {
     "email": "Email",

@@ -15,6 +15,7 @@ import {
 } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { brandsOf } from "@/lib/lobby/brands";
 import { isTypingTarget, readSwipe } from "@/lib/lobby/nav";
 import type { Mode } from "@/lib/lobby/types";
 import { floorOfView } from "@/lib/lobby/view";
@@ -22,6 +23,7 @@ import { LOBBY_HALL_ID, LOBBY_KEYS_ID } from "./ids";
 import { cn } from "@/lib/utils";
 import { LobbyCarList } from "./lobby-car-list";
 import { useLobby, useLobbyStore } from "./lobby-store";
+import { SoundButton } from "./sound-button";
 import { useHallActions } from "./use-hall-actions";
 
 type Gesture = {
@@ -60,7 +62,9 @@ export function LobbyHall({
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (isTypingTarget(e.target)) return;
+    // The paints are radio buttons: the arrows are theirs, Escape is not.
+    const radio = (e.target as HTMLInputElement).type === "radio";
+    if (isTypingTarget(e.target) && !(radio && e.key === "Escape")) return;
     switch (e.key) {
       case "ArrowRight":
         if (e.shiftKey) actions.turn(1);
@@ -99,7 +103,7 @@ export function LobbyHall({
     touches.current.add(e.pointerId);
     // Controls and the info panel are not swipe surfaces.
     const onControl = (e.target as Element).closest?.(
-      "a, button, [role=dialog]",
+      "a, button, select, [role=dialog]",
     );
     if (touches.current.size === 1 && !onControl) {
       gesture.current = {
@@ -157,9 +161,32 @@ export function LobbyHall({
   );
 }
 
+/** One brand's cars or all of them; nothing to choose in a hall of one brand. */
+function BrandFilter() {
+  const t = useTranslations("Lobby");
+  const cars = useLobby((s) => s.cars);
+  const brand = useLobby((s) => s.brand);
+  const actions = useHallActions();
+  const brands = brandsOf(cars);
+  if (brands.length < 2) return null;
+  return (
+    <select
+      aria-label={t("brandFilter")}
+      value={brand ?? ""}
+      onChange={(e) => actions.filterBrand(e.currentTarget.value || null)}
+      className="border-foreground/25 bg-scene text-foreground hover:border-foreground focus-visible:ring-ring h-11 max-w-36 min-w-0 cursor-pointer rounded-lg border px-2.5 text-[0.9375rem] font-medium transition-colors outline-none focus-visible:ring-2 md:max-w-48 lg:h-10"
+    >
+      <option value="">{t("allBrands")}</option>
+      {brands.map((name) => (
+        <option key={name}>{name}</option>
+      ))}
+    </select>
+  );
+}
+
 /**
  * The lobby's on-screen controls: the 3D/2D switch and "Find a car" in both
- * modes; in 3D also a bar at the foot with the floors, the way back to the
+ * modes; in 3D also the brand filter, the sound, a bar at the foot with the floors, the way back to the
  * first view, ‹ › and the cars, and the key help the hall points to.
  */
 export function LobbyControls() {
@@ -188,6 +215,12 @@ export function LobbyControls() {
           <IconSearch aria-hidden="true" />
           {t("search")}
         </Link>
+        {mode === "3d" ? (
+          <>
+            <BrandFilter />
+            <SoundButton />
+          </>
+        ) : null}
         <Button
           type="button"
           variant="scene"

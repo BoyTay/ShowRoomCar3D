@@ -54,6 +54,17 @@ Thêm hoặc đổi cảnh: đặt tệp `.hdr` gốc vào `Models/scenes/` (kh�
 
 Sáu tệp trong `src/app/fonts-archivo/` là phông Archivo do Google Fonts chia sẵn, © 2020 The Archivo Project Authors (<https://github.com/Omnibus-Type/Archivo>), theo [SIL Open Font License 1.1](https://openfontlicense.org). Ghi chú bản quyền có sẵn trong từng tệp. Các tệp đã được cắt gọn bằng `fontTools` để tải nhanh: chữ thường giữ độ đậm 400 đến 700 ở bề rộng thường, tiêu đề (`wide-*`) chỉ giữ độ đậm 600 ở bề rộng 118%, bỏ hinting. Giấy phép cho phép sửa như vậy, tên phông này không bị giữ riêng. Không bán riêng phông.
 
+### Âm thanh trong sảnh
+
+Bốn tệp âm thanh do chủ dự án chọn và tải từ Pixabay, theo [Pixabay Content License](https://pixabay.com/service/license-summary/): dùng thương mại được, không bắt buộc ghi nguồn, nhưng **không được phân phối lại riêng tệp âm thanh**. Kho mã này công khai nên **không commit các tệp này**. Chúng nằm trong bucket `site-sound` của Supabase, mỗi dự án (dev, demo) một bản, tải lên bằng tay ở trang quản trị Supabase với đúng tên tệp dưới đây. Bản gốc để tải lên nằm ở `local-assets/sound/` trên máy của chủ dự án (đã có trong `.gitignore`). Thiếu tệp nào thì tiếng đó im lặng, trang vẫn chạy bình thường. Âm lượng chỉnh trong `src/components/lobby/hall-sound.ts`. Tiếng gió khi chuyển cảnh và tiếng của xe điện do mã tạo ra, không có tệp.
+
+| Tệp | Mã trên Pixabay |
+| --- | --- |
+| `music.mp3` | 347074 (có đăng ký Content ID: video quay lại trang có thể bị YouTube nhận diện nhạc) |
+| `door.mp3` | 102141 |
+| `engine.mp3` | 521106 |
+| `click.mp3` | 124476 |
+
 ### Biểu tượng
 
 Biểu tượng lấy từ [Tabler Icons](https://tabler.io/icons), giấy phép MIT, không bắt buộc ghi nguồn trên trang.

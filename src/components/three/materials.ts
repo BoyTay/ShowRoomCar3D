@@ -30,13 +30,15 @@ export function materialNames(root: Object3D): string[] {
 const ownColors = new WeakMap<Material, Color>();
 
 /**
- * Recolours every material whose name is a key of `colors` (GLTFLoader may
- * make several instances of one). Null gives the model's own colour back.
+ * The colour of every material whose name is a key of `colors` (GLTFLoader may
+ * make several instances of one), and what it should become. Null stands for
+ * the model's own colour.
  */
-export function applyColors(
+export function colorChanges(
   root: Object3D,
   colors: Record<string, string | null>,
-): void {
+): { color: Color; to: Color }[] {
+  const changes: { color: Color; to: Color }[] = [];
   eachMaterial(root, (m) => {
     const color = colors[m.name];
     if (color === undefined || !("color" in m)) return;
@@ -46,7 +48,18 @@ export function applyColors(
       own = material.color.clone();
       ownColors.set(m, own);
     }
-    if (color === null) material.color.copy(own);
-    else material.color.set(color);
+    changes.push({
+      color: material.color,
+      to: color === null ? own : new Color(color),
+    });
   });
+  return changes;
+}
+
+/** Recolours a model at once (see colorChanges). */
+export function applyColors(
+  root: Object3D,
+  colors: Record<string, string | null>,
+): void {
+  for (const { color, to } of colorChanges(root, colors)) color.copy(to);
 }

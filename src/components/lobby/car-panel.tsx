@@ -5,13 +5,16 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Suspense, useEffect, useRef } from "react";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
+import { PaintSample } from "@/components/paint-sample";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { getPathname, Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { statusBadge } from "@/lib/catalog/status";
+import { pickLocale } from "@/lib/i18n-text";
 import { carTitle } from "@/lib/lobby/label";
 import { lobbyPrice } from "@/lib/lobby/price";
 import type { LobbyCar } from "@/lib/lobby/types";
+import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { CAR_PANEL_HEADING_ID } from "./ids";
 import { useLobby } from "./lobby-store";
@@ -43,6 +46,62 @@ function useSpecRows(car: LobbyCar): { label: string; value: string }[] {
 }
 
 /**
+ * The model's paints, tried on the car in the hall. None is chosen at first:
+ * the car stands there in its own colour, which need not be one on offer.
+ */
+function Paints({ car }: { car: LobbyCar }) {
+  const t = useTranslations("Lobby");
+  const locale = useLocale() as Locale;
+  const load = useLobby((s) => s.load[car.slug]);
+  const chosenId = useLobby((s) => s.paint[car.slug]);
+  const setPaint = useLobby((s) => s.setPaint);
+  const flat = useLobby((s) => s.mode === "2d");
+  // Only paints that change something: the model must have come with a part
+  // of that name (until it has come, take it that it does).
+  const paints = car.paints.filter(
+    (p) => load?.materials?.includes(p.materialKey) ?? true,
+  );
+  if (flat || !car.glbUrl || load?.status === "error" || paints.length < 2)
+    return null;
+  const price = (vnd: number) =>
+    vnd > 0
+      ? t("paintExtra", { amount: formatMoney(vnd, "VND", locale) })
+      : t("paintIncluded");
+  const chosen = paints.find((p) => p.id === chosenId);
+  return (
+    <fieldset className="min-w-0">
+      <legend className="sr-only">{t("paint")}</legend>
+      <p aria-live="polite" className="mb-2 text-sm">
+        {chosen ? (
+          <>
+            <span className="font-medium">
+              {pickLocale(chosen.name, locale)}
+            </span>
+            , {price(chosen.priceDelta)}
+          </>
+        ) : (
+          t("paintHint")
+        )}
+      </p>
+      <div className="flex flex-wrap gap-2.5">
+        {paints.map((p) => (
+          <PaintSample
+            key={p.id}
+            group={`paint-${car.slug}`}
+            id={p.id}
+            name={pickLocale(p.name, locale)}
+            price={price(p.priceDelta)}
+            hex={p.hex}
+            checked={p.id === chosenId}
+            onChoose={(id) => setPaint(car.slug, id)}
+          />
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/**
  * Info panel of the open car (`selectedSlug`): a non-modal dialog sliding in
  * from the right (a bottom sheet under 768 px; no slide with reduced motion).
  * Opening a car moves focus to its heading; closing it is the hall's job
@@ -69,6 +128,7 @@ function CarPanelBody({ car }: { car: LobbyCar }) {
   const rates = useLobby((s) => s.rates);
   const favorited = useLobby((s) => s.favoriteIds.includes(car.id));
   const failed = useLobby((s) => s.load[car.slug]?.status === "error");
+  const paint = useLobby((s) => s.paint[car.slug]);
   const actions = useHallActions();
   const heading = useRef<HTMLHeadingElement>(null);
   const specs = useSpecRows(car);
@@ -162,6 +222,8 @@ function CarPanelBody({ car }: { car: LobbyCar }) {
         <p className="text-destructive text-sm">{t("modelError")}</p>
       ) : null}
 
+      <Paints car={car} />
+
       {specs.length > 0 ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
           {specs.map((row) => (
@@ -176,7 +238,7 @@ function CarPanelBody({ car }: { car: LobbyCar }) {
       <div className="mt-auto flex flex-col gap-2">
         {car.glbUrl ? (
           <Link
-            href={`/cars/${car.slug}/3d`}
+            href={`/cars/${car.slug}/3d${paint ? `?paint=${paint}` : ""}`}
             transitionTypes={["room"]}
             className={buttonVariants({ className: "w-full" })}
           >

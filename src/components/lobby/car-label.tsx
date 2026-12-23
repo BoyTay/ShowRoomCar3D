@@ -2,12 +2,34 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import type { Ref } from "react";
+import type { StoreApi } from "zustand/vanilla";
+import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { statusBadge } from "@/lib/catalog/status";
 import { carTitle } from "@/lib/lobby/label";
 import { lobbyPrice } from "@/lib/lobby/price";
 import type { LobbyCar } from "@/lib/lobby/types";
-import { useLobby } from "./lobby-store";
+import { useLobby, useLobbyStore, type LobbyState } from "./lobby-store";
+
+/** The label stays this long, so that the mouse can get from the car to it. */
+const LINGER_MS = 350;
+let leaving: ReturnType<typeof setTimeout> | undefined;
+
+/** The mouse is on a car, its dot or its label. */
+export function showLabel(store: StoreApi<LobbyState>, slug: string) {
+  clearTimeout(leaving);
+  store.getState().hover(slug);
+}
+
+/** The mouse has left them. */
+export function hideLabel(store: StoreApi<LobbyState>, slug: string) {
+  clearTimeout(leaving);
+  leaving = setTimeout(() => {
+    const s = store.getState();
+    if (s.hoveredSlug === slug) s.hover(null);
+  }, LINGER_MS);
+}
 
 type LabelText = {
   title: string;
@@ -46,11 +68,15 @@ function useLabelText(car: LobbyCar): LabelText {
 }
 
 function LabelCard({ car }: { car: LobbyCar }) {
+  const t = useTranslations("Lobby");
+  const store = useLobbyStore();
   const text = useLabelText(car);
   return (
     <div
       data-testid="lobby-label"
-      className="flex flex-col gap-0.5 rounded-lg bg-black/80 px-3 py-2 text-sm whitespace-nowrap text-white shadow-lg"
+      className="pointer-events-auto flex flex-col gap-0.5 rounded-lg bg-black/80 px-3 py-2 text-sm whitespace-nowrap text-white shadow-lg"
+      onPointerEnter={() => showLabel(store, car.slug)}
+      onPointerLeave={() => hideLabel(store, car.slug)}
     >
       <span className="font-semibold">{text.title}</span>
       <span className="text-white/80">{text.year}</span>
@@ -66,6 +92,15 @@ function LabelCard({ car }: { car: LobbyCar }) {
       {text.error ? (
         <span className="text-xs text-red-300">{text.error}</span>
       ) : null}
+      {/* For the mouse: with the keyboard, Enter opens the car's panel, which
+          has the same link. */}
+      <Link
+        href={`/cars/${car.slug}`}
+        tabIndex={-1}
+        className={buttonVariants({ size: "sm", className: "mt-2" })}
+      >
+        {t("details")}
+      </Link>
     </div>
   );
 }

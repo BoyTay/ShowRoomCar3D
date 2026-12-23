@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { publicAssetUrl } from "@/lib/assets";
 import { LOBBY_TAG } from "@/lib/catalog/cache";
+import { toI18nText } from "@/lib/i18n-text";
 import { byWalk, isSpotId, slotOf } from "@/lib/lobby/spots";
 import type { LobbyCar } from "@/lib/lobby/types";
 import { createPublicSupabase } from "@/lib/supabase/public";
@@ -13,11 +14,29 @@ type Tables = Database["public"]["Tables"];
 /** A car with what the lobby needs, as the select in getLobbyCars returns it. */
 export type LobbyRow = Pick<
   Tables["cars"]["Row"],
-  "id" | "slug" | "year" | "price" | "status" | "thumbnail_url" | "glb_url"
+  | "id"
+  | "slug"
+  | "year"
+  | "price"
+  | "status"
+  | "fuel_type"
+  | "thumbnail_url"
+  | "glb_url"
 > & {
   car_models: {
     name: string;
     brands: { name: string } | null;
+    config_options: Pick<
+      Tables["config_options"]["Row"],
+      | "id"
+      | "type"
+      | "name"
+      | "price_delta"
+      | "value_hex"
+      | "material_key"
+      | "is_default"
+      | "sort_order"
+    >[];
   } | null;
   car_specs: Pick<
     Tables["car_specs"]["Row"],
@@ -28,7 +47,7 @@ export type LobbyRow = Pick<
 
 // One literal, so supabase-js can check the shape against the schema.
 const SELECT =
-  "id, slug, year, price, status, thumbnail_url, glb_url, car_models(name, brands(name)), car_specs(horsepower, accel_0_100, top_speed_kmh), showroom_slots!inner(spot)" as const;
+  "id, slug, year, price, status, fuel_type, thumbnail_url, glb_url, car_models(name, brands(name), config_options(id, type, name, price_delta, value_hex, material_key, is_default, sort_order)), car_specs(horsepower, accel_0_100, top_speed_kmh), showroom_slots!inner(spot)" as const;
 
 /** Maps one row to a lobby car; null when the car has no place in the hall. */
 export function toLobbyCar(row: LobbyRow): LobbyCar | null {
@@ -51,6 +70,18 @@ export function toLobbyCar(row: LobbyRow): LobbyCar | null {
       accel0100: row.car_specs?.accel_0_100 ?? null,
       topSpeedKmh: row.car_specs?.top_speed_kmh ?? null,
     },
+    electric: row.fuel_type === "electric",
+    paints: (row.car_models?.config_options ?? [])
+      .filter((o) => o.type === "paint")
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((o) => ({
+        id: o.id,
+        name: toI18nText(o.name),
+        priceDelta: Number(o.price_delta),
+        hex: o.value_hex,
+        materialKey: o.material_key,
+        isDefault: o.is_default,
+      })),
     spot,
     slot: slotOf(spot),
   };

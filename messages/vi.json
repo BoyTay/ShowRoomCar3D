@@ -37,7 +37,16 @@
     "list": "Danh sách xe trong sảnh",
     "modelError": "Không tải được mô hình",
     "details": "Xem chi tiết",
-    "back": "Về sảnh"
+    "back": "Về sảnh",
+    "brandFilter": "Lọc xe theo hãng",
+    "allBrands": "Tất cả hãng",
+    "sound": "Âm thanh",
+    "soundOn": "Bật âm thanh",
+    "soundOff": "Tắt âm thanh",
+    "paint": "Màu sơn",
+    "paintHint": "Chọn màu sơn để xem ngay trên xe",
+    "paintExtra": "tính thêm {amount}",
+    "paintIncluded": "đã gồm trong giá xe"
   },
   "Room": {
     "title": "Trải nghiệm 3D: {name}",
@@ -116,7 +125,9 @@
     "openAccount": "{initials}, tài khoản và cài đặt",
     "motion": "Giảm chuyển động",
     "motionHint": "Bỏ hiệu ứng chuyển trang và camera bay trong 3D",
-    "motionDevice": "Thiết bị của bạn đang bật chế độ này"
+    "motionDevice": "Thiết bị của bạn đang bật chế độ này",
+    "sound": "Âm thanh sảnh",
+    "soundHint": "Nhạc nền, tiếng cửa, tiếng động cơ và tiếng bấm nút"
   },
   "Footer": {
     "disclaimer": "Dữ liệu minh hoạ, không liên kết với các hãng xe.",

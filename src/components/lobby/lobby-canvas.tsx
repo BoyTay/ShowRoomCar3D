@@ -7,6 +7,7 @@ import { gate } from "@/lib/lobby/gate";
 import type { Quality } from "@/lib/lobby/types";
 import { usePrefersReducedMotion } from "@/lib/reduced-motion";
 import { CanvasGuard } from "./canvas-guard";
+import { CarDots } from "./car-dots";
 import { CarLabel } from "./car-label";
 import { Facade } from "./facade/facade";
 import { FpsCounter, FpsMeter } from "./fps-meter";
@@ -69,6 +70,7 @@ export default function LobbyCanvas() {
   const [forced] = useState(() => hasFlag("adapt", "force-decline"));
   const fpsRef = useRef<HTMLOutputElement>(null);
   const label = useRef<HTMLDivElement>(null);
+  const dots = useRef<HTMLDivElement>(null);
   // Changes only if this component mounts again (lets tests spot a remount).
   const [canvasId] = useState(() => Math.random().toString(36).slice(2));
 
@@ -117,6 +119,7 @@ export default function LobbyCanvas() {
             measure={!fps && !forced}
             still={still}
             labelRef={label}
+            dotsRef={dots}
             onSlow={() => {
               if (ratio <= LEAST_RATIO) return false;
               setScale((s) => s * 0.8);
@@ -132,6 +135,7 @@ export default function LobbyCanvas() {
           {/* Keeps the names below readable over the lit floor. */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-linear-to-t from-black/85 via-black/55 to-transparent" />
           <div className="pointer-events-none absolute inset-0 isolate overflow-hidden">
+            <CarDots ref={dots} />
             <CarLabel ref={label} />
           </div>
           <LoadingOverlay />

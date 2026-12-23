@@ -26,6 +26,8 @@ import { LobbyControls, LobbyHall } from "./lobby-controls";
 import { useLoadProgress } from "./use-load-progress";
 import { applyContextLost } from "./performance";
 import { readDevice } from "./read-device";
+import { SoundButton } from "./sound-button";
+import { useHallSound } from "./use-hall-sound";
 import { useLobbyHistorySync } from "./use-hall-actions";
 
 /**
@@ -142,6 +144,7 @@ function LobbyStage() {
   const inside = mode === "3d" && phase === "inside";
   useLobbyHistorySync();
   useLoadProgress();
+  useHallSound();
 
   // In 2D nobody stands on the forecourt: back to 3D leads into the hall.
   useEffect(() => {
@@ -193,6 +196,12 @@ function LobbyStage() {
         {mode === "2d" || inside ? <LobbyControls /> : null}
         <CarPanel />
       </LobbyHall>
+      {mode === "3d" && phase === "outside" ? (
+        <SoundButton
+          wide
+          className="absolute top-5 right-5 z-10 md:top-auto md:bottom-10 lg:right-[max(2.5rem,calc(50%-40rem))]"
+        />
+      ) : null}
       {mode === "3d" && phase === "entering" ? (
         <Button
           type="button"

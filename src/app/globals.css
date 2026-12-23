@@ -106,7 +106,7 @@
   --input: #6d7481;
   --ring: #e9ebee;
   /* Behind controls that lie on a 3D scene. */
-  --scene: rgb(13 15 20 / 78%);
+  --scene: rgb(13 15 20 / 88%);
   --radius: 0.5rem;
 }
 
@@ -142,7 +142,7 @@
   --border: #d9dde3;
   --input: #868d99;
   --ring: #14171d;
-  --scene: rgb(255 255 255 / 82%);
+  --scene: rgb(255 255 255 / 90%);
 }
 
 /* Shared by every button and every field. One class name instead of 600
@@ -361,6 +361,32 @@
   }
   .hall-canvas canvas {
     animation: vt-in 0.8s both;
+  }
+  /* A point of light over a car in the hall; the scene puts it in place. */
+  .hall-dot {
+    position: absolute;
+    top: -1.375rem;
+    left: -1.375rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+    pointer-events: auto;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0.9375rem;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 0 0.3125rem
+        color-mix(in oklab, var(--gold) 32%, transparent);
+      transition: scale 0.18s;
+    }
+    &:hover::before {
+      scale: 1.25;
+    }
+    &[hidden] {
+      display: none;
+    }
   }
   .hall-veil {
     position: absolute;

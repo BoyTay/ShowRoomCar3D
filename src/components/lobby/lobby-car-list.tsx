@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef } from "react";
 import type { Locale } from "@/i18n/routing";
 import { statusBadge } from "@/lib/catalog/status";
+import { ofBrand } from "@/lib/lobby/brands";
 import { carTitle } from "@/lib/lobby/label";
 import { walkOrder } from "@/lib/lobby/nav";
 import { lobbyPrice } from "@/lib/lobby/price";
@@ -27,6 +28,7 @@ export function LobbyCarList() {
   const store = useLobbyStore();
   const actions = useHallActions();
   const cars = useLobby((s) => s.cars);
+  const brand = useLobby((s) => s.brand);
   const load = useLobby((s) => s.load);
   const focusedIndex = useLobby((s) => s.focusedIndex);
   const list = useRef<HTMLUListElement>(null);
@@ -36,8 +38,14 @@ export function LobbyCarList() {
     const ul = list.current;
     const item = ul?.querySelector("[aria-current]")?.parentElement;
     if (ul && item) ul.scrollTo({ left: item.offsetLeft - ul.offsetLeft - 20 });
-  }, [focusedIndex]);
-  const order = useMemo(() => walkOrder(cars.map((c) => c.slot)), [cars]);
+  }, [focusedIndex, brand]);
+  const order = useMemo(
+    () =>
+      walkOrder(cars.map((c) => c.slot)).filter((i) =>
+        ofBrand(cars[i]!, brand),
+      ),
+    [cars, brand],
+  );
 
   return (
     // The explicit role keeps the list in Safari, which drops it for list-style: none.

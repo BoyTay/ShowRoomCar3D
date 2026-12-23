@@ -139,7 +139,10 @@ export async function loadGlb(
   return { scene, bytes: buf.byteLength };
 }
 
-/** Dispose geometry, every material and every texture held by a material. */
+/**
+ * Dispose geometry, every material and every texture held by a material, but
+ * not what it mirrors: that belongs to the hall and is shared by all cars.
+ */
 export function disposeObject(root: Object3D): void {
   const done = new Set<{ dispose(): void }>();
   const once = (res: { dispose(): void }) => {
@@ -155,8 +158,9 @@ export function disposeObject(root: Object3D): void {
         ? mesh.material
         : [mesh.material];
       for (const mat of mats) {
-        for (const value of Object.values(mat)) {
-          if ((value as Texture | null)?.isTexture) once(value as Texture);
+        for (const [key, value] of Object.entries(mat)) {
+          if (key !== "envMap" && (value as Texture | null)?.isTexture)
+            once(value as Texture);
         }
         once(mat);
       }

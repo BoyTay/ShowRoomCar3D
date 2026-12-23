@@ -20,6 +20,8 @@ export type CameraRig = {
   turn(dx: number): void;
   /** Closer (1) or wider (-1). */
   zoom(dir: 1 | -1): void;
+  /** Whether a car is in the picture. */
+  sees(slug: string): boolean;
 };
 
 export type LobbyState = {
@@ -37,6 +39,10 @@ export type LobbyState = {
   currency: Currency;
   rates: Partial<Record<ForeignCurrency, number>>;
   favoriteIds: string[];
+  /** Only this brand's cars are lit and listed; null: all. */
+  brand: string | null;
+  /** The paint the visitor tries on a car: slug to paint id. */
+  paint: Record<string, string>;
   /** Where the visitor stands, or is going. */
   view: HallView;
   /** Registered by the scene while the visitor is in the 3D hall. */
@@ -53,6 +59,8 @@ export type LobbyState = {
   focus(index: number): void;
   hover(slug: string | null): void;
   select(slug: string | null): void;
+  filter(brand: string | null): void;
+  setPaint(slug: string, id: string): void;
   setLoad(slug: string, patch: Partial<LoadState>): void;
   addAutoBytes(n: number): void;
   allowNeighbours(): void;
@@ -98,6 +106,8 @@ export function createLobbyStore(
     autoBytes: 0,
     neighboursAllowed: false,
     ready: false,
+    brand: null,
+    paint: {},
     view: { floor: 1 },
     camera: null,
     cameraMoving: false,
@@ -122,6 +132,8 @@ export function createLobbyStore(
     focus: (focusedIndex) => set({ focusedIndex }),
     hover: (hoveredSlug) => set({ hoveredSlug }),
     select: (selectedSlug) => set({ selectedSlug }),
+    filter: (brand) => set({ brand }),
+    setPaint: (slug, id) => set((s) => ({ paint: { ...s.paint, [slug]: id } })),
     setLoad: (slug, patch) =>
       set((s) => ({
         load: {

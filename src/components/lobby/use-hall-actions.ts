@@ -6,6 +6,7 @@ import type { StoreApi } from "zustand/vanilla";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { readLobbyState } from "@/lib/lobby/history";
+import { ofBrand } from "@/lib/lobby/brands";
 import { stepFocus } from "@/lib/lobby/nav";
 import { bySight, floorOf, type Floor } from "@/lib/lobby/spots";
 import { floorOfView, type CarFrame } from "@/lib/lobby/view";
@@ -60,6 +61,8 @@ function showCar(
   const index = s.cars.findIndex((c) => c.slug === slug);
   const car = s.cars[index];
   if (!car) return false;
+  // The visitor asked for this very car: the filter must not hide it.
+  if (!ofBrand(car, s.brand)) s.filter(null);
   s.focus(index);
   s.select(slug);
   s.go({ car: car.spot, open: true }, smooth);
@@ -82,7 +85,9 @@ function showHall(
   s.select(null);
   const focused = s.cars[s.focusedIndex];
   if (focused && floorOf(focused.slot) !== floor) {
-    const here = s.cars.filter((c) => floorOf(c.slot) === floor);
+    const here = s.cars.filter(
+      (c) => floorOf(c.slot) === floor && ofBrand(c, s.brand),
+    );
     const first = bySight(here)[0];
     if (first) s.focus(s.cars.indexOf(first));
   }
@@ -129,17 +134,44 @@ export function useHallActions() {
     openCar,
     step(dir: 1 | -1) {
       const s = store.getState();
-      const index = stepFocus(
-        s.cars.map((c) => c.slot),
-        s.focusedIndex,
-        dir,
-      );
-      const car = s.cars[index];
+      const shown = s.cars.filter((c) => ofBrand(c, s.brand));
+      const from = s.cars[s.focusedIndex];
+      const car =
+        shown[
+          stepFocus(
+            shown.map((c) => c.slot),
+            from ? shown.indexOf(from) : -1,
+            dir,
+          )
+        ];
       if (!car) return;
       // An open car follows the visitor to the next one (and its URL with it).
       if (s.selectedSlug !== null) return openCar(car.slug);
-      s.focus(index);
+      s.focus(s.cars.indexOf(car));
       s.go({ car: car.spot, open: false }, smooth);
+    },
+    /**
+     * Shows one brand's cars, or all again. The visitor stays when one of them
+     * is in the picture, and is taken to the first one otherwise.
+     */
+    filterBrand(brand: string | null) {
+      const s = store.getState();
+      s.filter(brand);
+      if (brand === null) return;
+      const mine = bySight(s.cars.filter((c) => ofBrand(c, brand)));
+      const first = mine[0];
+      if (!first) return;
+      const open = s.cars.find((c) => c.slug === s.selectedSlug);
+      if (open) {
+        if (!mine.includes(open)) openCar(first.slug);
+        return;
+      }
+      const near =
+        "car" in s.view
+          ? mine.find((c) => "car" in s.view && c.spot === s.view.car)
+          : mine.find((c) => s.camera?.sees(c.slug));
+      s.focus(s.cars.indexOf(near ?? first));
+      if (!near) s.go({ car: first.spot, open: false }, smooth);
     },
     open() {
       const s = store.getState();

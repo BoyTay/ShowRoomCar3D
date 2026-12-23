@@ -12,6 +12,7 @@ import type { PerspectiveCamera } from "three";
 import { useStore } from "zustand";
 import type { StoreApi } from "zustand/vanilla";
 import { gate } from "@/lib/lobby/gate";
+import { ofBrand } from "@/lib/lobby/brands";
 import { bySight, floorOf, type Floor } from "@/lib/lobby/spots";
 import type { LoadState } from "@/lib/lobby/types";
 import {
@@ -25,6 +26,7 @@ import {
 import { WALK_SECONDS } from "@/lib/lobby/walk";
 import { usePrefersReducedMotion } from "@/lib/reduced-motion";
 import { progressRatio } from "../glb-loader";
+import { hideLabel, showLabel } from "../car-label";
 import { useLobby, useLobbyStore, type LobbyState } from "../lobby-store";
 import { applyPerformanceFallback } from "../performance";
 import { RegistryContext } from "../registry";
@@ -42,6 +44,8 @@ const ZOOM_STEP = 6;
 const PINCH = 0.09;
 /** Phones pin the label above the row of cars: this far from the bottom. */
 const DOCK = 220;
+/** The label stands this far above the car's dot. */
+const DOT_GAP = 26;
 
 /** `loading` for as long as a model may still come, "none" when none will. */
 function progressOf(load: LoadState | undefined, glb: string | null) {
@@ -58,13 +62,14 @@ function pointAt(
   slug: string | null,
 ) {
   if (slug === pointed.current) return;
-  const s = store.getState();
-  if (slug) s.hover(slug);
-  // A car that has the keyboard's focus keeps its label.
-  else if (s.hoveredSlug === pointed.current) s.hover(null);
+  if (slug) showLabel(store, slug);
+  else if (pointed.current) hideLabel(store, pointed.current);
   pointed.current = slug;
   document.body.style.cursor = slug ? "pointer" : "";
 }
+
+/** The part of the picture where a car's dot is shown: this far from the edge. */
+const DOT_EDGE = 24;
 
 /**
  * The showroom: the building the visitor sees first, the walk into it, and the
@@ -75,6 +80,7 @@ export function Facade({
   measure,
   still,
   labelRef,
+  dotsRef,
   onSlow,
   onStill,
 }: {
@@ -84,6 +90,8 @@ export function Facade({
   still: boolean;
   /** Follows the car that is pointed at. */
   labelRef: RefObject<HTMLDivElement | null>;
+  /** One dot for each car, kept over its roof. */
+  dotsRef: RefObject<HTMLDivElement | null>;
   /** Fewer pixels, please. False: already at the least. */
   onSlow: () => boolean;
   /** Too slow to move at all. */
@@ -99,6 +107,8 @@ export function Facade({
   const invalidate = useThree((s) => s.invalidate);
   const quality = useLobby((s) => s.quality);
   const cars = useLobby((s) => s.cars);
+  const brand = useLobby((s) => s.brand);
+  const paint = useLobby((s) => s.paint);
   const load = useLobby((s) => s.load);
   const hovered = useLobby((s) =>
     s.hoveredSlug === s.selectedSlug ? null : s.hoveredSlug,
@@ -186,6 +196,24 @@ export function Facade({
   }, [load, registry, quality, cars, gl, invalidate]);
 
   useEffect(() => {
+    scene.current?.only(
+      brand === null
+        ? null
+        : cars.filter((c) => ofBrand(c, brand)).map((c) => c.slug),
+    );
+    invalidate();
+  }, [brand, quality, cars, gl, invalidate]);
+
+  useEffect(() => {
+    for (const car of cars) {
+      const chosen = car.paints.find((p) => p.id === paint[car.slug]);
+      if (chosen)
+        scene.current?.paint(car.slug, { [chosen.materialKey]: chosen.hex });
+    }
+    invalidate();
+  }, [paint, quality, cars, gl, invalidate]);
+
+  useEffect(() => {
     if (phase === "entering") {
       if (still) gate.getState().skip();
       else scene.current?.walk();
@@ -203,6 +231,7 @@ export function Facade({
         scene.current?.zoom(dir * ZOOM_STEP);
         invalidate();
       },
+      sees: (slug: string) => Boolean(scene.current?.above(slug)),
     };
     s.setCamera(rig);
     return () => {
@@ -285,12 +314,18 @@ export function Facade({
       const { x, y } = at(e);
       click(x, y);
     };
+    // A dot that slides from under a mouse at rest leaves it over the picture.
+    const onEnter = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") mouse.current = at(e);
+      invalidate();
+    };
     const onLeave = () => {
       mouse.current = null;
       pointAt(store, pointed, null);
       invalidate();
     };
     const listeners = [
+      ["pointerenter", onEnter],
       ["pointerdown", onDown],
       ["pointermove", onMove],
       ["pointerup", onUp],
@@ -315,8 +350,31 @@ export function Facade({
     const x = at
       ? Math.min(size.width - 130, Math.max(130, at[0]))
       : size.width / 2;
-    const y = at ? Math.max(130, at[1]) : size.height - DOCK;
+    const y = at ? Math.max(190, at[1] - DOT_GAP) : size.height - DOCK;
     box.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+  }
+
+  /** A dot over each car in sight, but not over the one the visitor is at. */
+  function followDots(facade: Scene) {
+    const { view, brand } = store.getState();
+    for (const dot of dotsRef.current?.children ?? []) {
+      const { car: slug } = (dot as HTMLElement).dataset;
+      const car = cars.find((c) => c.slug === slug);
+      const here = car && "car" in view && view.car === car.spot;
+      const at =
+        car && !here && ofBrand(car, brand) ? facade.above(car.slug) : null;
+      const seen =
+        at !== null &&
+        at[0] > DOT_EDGE &&
+        at[0] < size.width - DOT_EDGE &&
+        at[1] > DOT_EDGE;
+      dot.toggleAttribute("hidden", !seen);
+      if (seen)
+        (dot as HTMLElement).style.setProperty(
+          "transform",
+          `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px)`,
+        );
+    }
   }
 
   useFrame((_, delta) => {
@@ -335,6 +393,7 @@ export function Facade({
       if (mouse.current && !dragging.current)
         pointAt(store, pointed, facade.carAt(mouse.current.x, mouse.current.y));
       followLabel(facade);
+      followDots(facade);
     }
     const walked = facade.walked();
     if (walked !== null && !facade.inside()) {

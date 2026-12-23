@@ -1,7 +1,7 @@
 /** Length of the walk from the forecourt into the hall, in seconds. */
 export const WALK_SECONDS = 5.6;
 /** When the glass doors start to open. */
-const DOOR_AT = 2.15;
+export const DOOR_AT = 2.15;
 export const LAMP_ROWS = 7;
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));

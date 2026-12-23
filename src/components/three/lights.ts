@@ -55,6 +55,29 @@ export function setLights(root: Object3D, on: boolean): void {
 }
 
 /**
+ * Fades the lamps of a model between how it came (0) and lit (1), for the hall,
+ * where cars at rest keep the glow of their own.
+ */
+export function lampFader(root: Object3D): (strength: number) => void {
+  const lamps: { lamp: MeshStandardMaterial; rest: Color; lit: Color }[] = [];
+  eachMaterial(root, (m) => {
+    if (!isLight(m.name) || !("emissive" in m)) return;
+    const lamp = m as MeshStandardMaterial;
+    const rest = lamp.emissive.clone().multiplyScalar(lamp.emissiveIntensity);
+    const lit = lamp.emissive.clone();
+    if (lit.getHex() === 0) lit.set(LIGHT_COLORS[m.name]);
+    lit.multiplyScalar(INTENSITY[m.name]);
+    lamp.emissiveIntensity = 1;
+    lamp.emissive.copy(rest);
+    lamps.push({ lamp, rest, lit });
+  });
+  return (strength) => {
+    for (const { lamp, rest, lit } of lamps)
+      lamp.emissive.lerpColors(rest, lit, strength);
+  };
+}
+
+/**
  * Where to draw the glow of the lamps called `name`, in world space: points
  * spread evenly over them, whatever their shape, so a long bar glows along its
  * whole length.

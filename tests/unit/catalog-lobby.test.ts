@@ -54,6 +54,22 @@ import {
 } from "@/lib/catalog/lobby";
 import { slotOf } from "@/lib/lobby/spots";
 
+const option = (
+  id: string,
+  type: "paint" | "wheel",
+  sort_order: number,
+  price_delta: number,
+) => ({
+  id,
+  type,
+  name: { vi: `vi ${id}`, en: `en ${id}` },
+  price_delta,
+  value_hex: "#0B0B0D",
+  material_key: "body_paint",
+  is_default: price_delta === 0,
+  sort_order,
+});
+
 function row(over: Record<string, unknown> = {}): LobbyRow {
   return {
     id: "c1",
@@ -63,7 +79,16 @@ function row(over: Record<string, unknown> = {}): LobbyRow {
     status: "available" as const,
     thumbnail_url: "cars/c1/cover/a.webp",
     glb_url: "cars/c1/model.glb",
-    car_models: { name: "Roma", brands: { name: "Ferrari" } },
+    fuel_type: "petrol" as const,
+    car_models: {
+      name: "Roma",
+      brands: { name: "Ferrari" },
+      config_options: [
+        option("p2", "paint", 2, 150000000),
+        option("w1", "wheel", 1, 0),
+        option("p1", "paint", 1, 0),
+      ],
+    },
     car_specs: { horsepower: 620, accel_0_100: 3.4, top_speed_kmh: 320 },
     showroom_slots: { spot: "L4" },
     ...over,
@@ -93,6 +118,25 @@ describe("toLobbyCar", () => {
       glbUrl:
         "http://127.0.0.1:54321/storage/v1/object/public/car-models/cars/c1/model.glb",
       specs: { horsepower: 620, accel0100: 3.4, topSpeedKmh: 320 },
+      electric: false,
+      paints: [
+        {
+          id: "p1",
+          name: { vi: "vi p1", en: "en p1" },
+          priceDelta: 0,
+          hex: "#0B0B0D",
+          materialKey: "body_paint",
+          isDefault: true,
+        },
+        {
+          id: "p2",
+          name: { vi: "vi p2", en: "en p2" },
+          priceDelta: 150000000,
+          hex: "#0B0B0D",
+          materialKey: "body_paint",
+          isDefault: false,
+        },
+      ],
       spot: "L4",
       slot: slotOf("L4"),
     });
@@ -106,6 +150,10 @@ describe("toLobbyCar", () => {
   it("keeps a missing model file and thumbnail as null", () => {
     const car = toLobbyCar(row({ glb_url: null, thumbnail_url: null }));
     expect(car).toMatchObject({ glbUrl: null, thumbnailUrl: null });
+  });
+
+  it("tells an electric car", () => {
+    expect(toLobbyCar(row({ fuel_type: "electric" }))?.electric).toBe(true);
   });
 
   it("falls back to null specs when the car has none", () => {

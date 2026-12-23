@@ -81,6 +81,9 @@ function LabelCard({ car }: { car: LobbyCar }) {
       className="pointer-events-auto flex cursor-pointer flex-col gap-0.5 rounded-lg bg-black/80 px-3 py-2 text-sm whitespace-nowrap text-white shadow-lg"
       onPointerEnter={() => showLabel(store, car.slug)}
       onPointerLeave={() => hideLabel(store, car.slug)}
+      // The list button keeps the focus: losing it would take the label away
+      // before the press became a click.
+      onMouseDown={(e) => e.preventDefault()}
       onClick={() => openCar(car.slug)}
     >
       <span className="font-semibold">{text.title}</span>

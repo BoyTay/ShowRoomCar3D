@@ -381,7 +381,7 @@ export function createFacade(
       return gl.compileAsync(object, camera, scene);
     });
     gl.setRenderTarget(null);
-    return Promise.all(waits);
+    return Promise.all(waits).then(() => caughtUp(gl));
   }
   let ready = false;
   const start = () => {
@@ -394,11 +394,10 @@ export function createFacade(
   gl.setRenderTarget(night);
   const forNight = scenery.map((part) => gl.compileAsync(part, camera, scene));
   scene.fog = fog;
-  void Promise.all([
-    ...forNight,
-    prepare(scene),
-    gl.compileAsync(passes, camera),
-  ]).then(start, start);
+  // The glow is drawn into textures, never straight to the screen.
+  if (composer) gl.setRenderTarget(composer.readBuffer);
+  const forGlow = gl.compileAsync(passes, camera);
+  void Promise.all([...forNight, forGlow, prepare(scene)]).then(start, start);
 
   const ray = new Raycaster();
   const point = new Vector3();
@@ -619,6 +618,24 @@ export function createFacade(
       for (const material of Object.values(materials)) material.dispose();
     },
   };
+}
+
+/**
+ * Resolves when the graphics card has done what it was told so far. Where it
+ * cannot say that a material is ready (no KHR_parallel_shader_compile), the
+ * first drawing would otherwise freeze the page until all of them are.
+ */
+async function caughtUp(gl: WebGLRenderer) {
+  const context = gl.getContext() as WebGL2RenderingContext;
+  const fence = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!fence) return;
+  context.flush();
+  while (
+    !context.isContextLost() &&
+    context.getSyncParameter(fence, context.SYNC_STATUS) !== context.SIGNALED
+  )
+    await new Promise((done) => setTimeout(done, 16));
+  context.deleteSync(fence);
 }
 
 /** Gives a model back, and covers the place again. */

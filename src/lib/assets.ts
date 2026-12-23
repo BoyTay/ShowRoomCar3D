@@ -1,6 +1,6 @@
 import { publicEnv } from "@/lib/env";
 
-export type AssetBucket = "car-models" | "car-media";
+export type AssetBucket = "car-models" | "car-media" | "site-sound";
 
 const IMAGE = /\.(?:avif|jpe?g|png|webp)$/i;
 

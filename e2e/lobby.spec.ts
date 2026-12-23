@@ -414,14 +414,17 @@ test("nhãn xe khi focus, đổi tiền tệ và rê chuột", async ({ page }) 
 
   const box = await canvas.boundingBox();
   if (!box) throw new Error("canvas has no box");
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
-    steps: 4,
-  });
+  const centre = [box.x + box.width / 2, box.y + box.height / 2] as const;
+  await page.mouse.move(...centre, { steps: 4 });
   await expect(label).toBeVisible();
   await expect(label).toContainText(middleName.brandModel);
-  await expect
-    .poll(() => page.evaluate(() => document.body.style.cursor))
-    .toBe("pointer");
+  // The hand, over the car itself as over its dot.
+  const cursor = () =>
+    page.evaluate(
+      ([x, y]) => getComputedStyle(document.elementFromPoint(x, y)!).cursor,
+      centre,
+    );
+  await expect.poll(cursor).toBe("pointer");
 
   // Leaving the cars clears the hover.
   await page.mouse.move(box.x + 4, box.y + box.height - 4);

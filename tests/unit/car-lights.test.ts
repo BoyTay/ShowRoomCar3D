@@ -11,6 +11,7 @@ import {
   beams,
   glowPoints,
   hasLights,
+  lampFader,
   setLights,
 } from "@/components/three/lights";
 
@@ -54,6 +55,20 @@ describe("car lights", () => {
     expect([front.emissive.getHex(), rear.emissive.getHex()]).toEqual([0, 0]);
     setLights(scene, true);
     expect(rear.emissive.getHexString()).toBe("ff2200");
+  });
+
+  it("fades from the model's own glow to lit and back", () => {
+    const { scene, front, rear, paint } = car();
+    const own = rear.emissive.clone().multiplyScalar(0.5);
+    const fade = lampFader(scene);
+    expect(rear.emissive.r).toBeCloseTo(own.r);
+    fade(1);
+    expect(front.emissive.r).toBeGreaterThan(1);
+    expect(rear.emissive.r).toBeGreaterThan(own.r);
+    expect(paint.emissive.getHex()).toBe(0);
+    fade(0);
+    expect(rear.emissive.r).toBeCloseTo(own.r);
+    expect(front.emissive.getHex()).toBe(0);
   });
 
   it("is independent of the paint", () => {

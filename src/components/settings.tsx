@@ -11,6 +11,7 @@ import { CurrencySwitcher } from "@/components/currency-switcher";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { MotionSwitch } from "@/components/motion-switch";
 import { SettingsPopover } from "@/components/settings-popover";
+import { SoundSwitch } from "@/components/sound-switch";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -173,6 +174,7 @@ export async function Settings() {
           <CurrencyMenu />
         </Suspense>
         <MotionSwitch />
+        <SoundSwitch />
       </div>
       <Suspense>
         <SignOut />

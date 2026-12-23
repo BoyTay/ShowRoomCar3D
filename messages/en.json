@@ -37,7 +37,16 @@
     "list": "Cars in the hall",
     "modelError": "Model failed to load",
     "details": "View details",
-    "back": "Back to the hall"
+    "back": "Back to the hall",
+    "brandFilter": "Filter cars by brand",
+    "allBrands": "All brands",
+    "sound": "Sound",
+    "soundOn": "Turn sound on",
+    "soundOff": "Turn sound off",
+    "paint": "Paint",
+    "paintHint": "Pick a paint to see it on the car",
+    "paintExtra": "{amount} extra",
+    "paintIncluded": "included in the price"
   },
   "Room": {
     "title": "3D experience: {name}",
@@ -116,7 +125,9 @@
     "openAccount": "{initials}, account and settings",
     "motion": "Reduce motion",
     "motionHint": "No page effects and no camera flights in 3D",
-    "motionDevice": "Your device already asks for this"
+    "motionDevice": "Your device already asks for this",
+    "sound": "Showroom sound",
+    "soundHint": "Music, doors, engines and button clicks"
   },
   "Footer": {
     "disclaimer": "Illustrative data, not affiliated with any car maker.",

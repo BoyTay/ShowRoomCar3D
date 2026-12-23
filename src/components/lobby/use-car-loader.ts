@@ -4,6 +4,7 @@ import { useThree } from "@react-three/fiber";
 import { useEffect, useState } from "react";
 import type { StoreApi } from "zustand/vanilla";
 import { planLoads } from "@/lib/lobby/load-plan";
+import { materialNames } from "@/components/three/materials";
 import type { Vec3 } from "@/lib/lobby/types";
 import { floorOfView } from "@/lib/lobby/view";
 import { disposeObject, loadGlb, ModelRegistry } from "./glb-loader";
@@ -94,7 +95,12 @@ export function createCarLoader(deps: CarLoaderDeps) {
         }
         controllers.delete(slug);
         registry.set(slug, scene);
-        setLoad(slug, { status: "ready", loaded: bytes, total: bytes });
+        setLoad(slug, {
+          status: "ready",
+          loaded: bytes,
+          total: bytes,
+          materials: materialNames(scene),
+        });
         if (auto) store.getState().addAutoBytes(bytes);
         invalidate();
       },

@@ -16,6 +16,8 @@ const car = (slug: string, spot: SpotId = "T7"): LobbyCar => ({
   status: "available",
   thumbnailUrl: null,
   glbUrl: null,
+  electric: false,
+  paints: [],
   specs: { horsepower: null, accel0100: null, topSpeedKmh: null },
   spot,
   slot: slotOf(spot),
@@ -118,7 +120,7 @@ describe("camera rig in the store", () => {
 
   test("go reaches the registered rig", () => {
     const store = init([car("a")]);
-    const rig = { go: vi.fn(), turn: vi.fn(), zoom: vi.fn() };
+    const rig = { go: vi.fn(), turn: vi.fn(), zoom: vi.fn(), sees: vi.fn() };
     store.getState().setCamera(rig);
     store.getState().go({ car: "L4", open: true }, false);
     expect(rig.go).toHaveBeenCalledWith({ car: "L4", open: true }, false);

@@ -21,6 +21,7 @@ export default defineConfig({
     locale: "vi-VN",
     timezoneId: "Asia/Ho_Chi_Minh",
     trace: "off",
+    screenshot: "only-on-failure",
   },
   projects: [
     {

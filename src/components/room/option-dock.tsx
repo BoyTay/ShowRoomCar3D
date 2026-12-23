@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { PaintSample } from "@/components/paint-sample";
 import type { Locale } from "@/i18n/routing";
 import {
   chosenOption,
@@ -46,28 +47,16 @@ export function OptionDock({ groups, selection, onChoose }: Props) {
             </legend>
             <div className="flex flex-wrap gap-2.5">
               {group.options.map((option) => (
-                <label
+                <PaintSample
                   key={option.id}
-                  title={option.name}
-                  className="relative block h-11 w-14 cursor-pointer lg:h-9"
-                >
-                  <input
-                    type="radio"
-                    name={`room-${group.type}`}
-                    value={option.id}
-                    checked={option.id === selection[group.type]}
-                    onChange={() => onChoose(group.type, option.id)}
-                    aria-label={`${option.name}, ${delta(option.priceDelta)}`}
-                    className="peer absolute inset-0 z-10 cursor-pointer opacity-0"
-                  />
-                  {/* A lacquered sample: the light band is what tells a gloss
-                      black from the dark dock behind it. */}
-                  <span
-                    aria-hidden="true"
-                    style={{ backgroundColor: option.hex ?? "#6b6e75" }}
-                    className="ring-offset-background peer-checked:ring-selected block h-full w-full rounded-md border border-white/25 bg-[linear-gradient(160deg,rgb(255_255_255/0.38)_0%,rgb(255_255_255/0.05)_42%,rgb(0_0_0/0.28)_100%)] peer-checked:ring-2 peer-checked:ring-offset-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-white"
-                  />
-                </label>
+                  group={`room-${group.type}`}
+                  id={option.id}
+                  name={option.name}
+                  price={delta(option.priceDelta)}
+                  hex={option.hex}
+                  checked={option.id === selection[group.type]}
+                  onChoose={(id) => onChoose(group.type, id)}
+                />
               ))}
             </div>
           </fieldset>

@@ -15,6 +15,8 @@ const car = (slug: string, x: number, glb: boolean): LobbyCar => ({
   status: "available",
   thumbnailUrl: null,
   glbUrl: glb ? `https://assets.test/${slug}.glb` : null,
+  electric: false,
+  paints: [],
   specs: { horsepower: null, accel0100: null, topSpeedKmh: null },
   spot: x < 0 ? "T4" : x > 0 ? "T5" : "T1",
   slot: { x, y: 0, z: 0 },

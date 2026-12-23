@@ -26,3 +26,6 @@ playwright-report/
 test-results/
 *.dump*
 *.gpg
+
+# Files whose licence keeps them out of a public repository (see docs/runbooks/content-licensing.md)
+/local-assets/

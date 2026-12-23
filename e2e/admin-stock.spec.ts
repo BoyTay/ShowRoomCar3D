@@ -26,7 +26,7 @@ test.describe("ẩn hiện xe", () => {
     const db = adminClient();
     const car = await db
       .from("cars")
-      .update({ thumbnail_url: url })
+      .update({ thumbnail_url: url, is_published: true })
       .eq("slug", "merovic-nox-2024")
       .select("id")
       .single();

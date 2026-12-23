@@ -44,26 +44,62 @@ export function PageHead({
 }
 
 /**
- * A table that scrolls sideways on its own on narrow screens. From the desktop
- * width up its header row stays in sight under the admin's bar.
+ * A list with a form next to it: beside it on a wide screen, above it
+ * elsewhere, where the form is what was just asked for.
  */
-export function AdminTable({ children }: { children: ReactNode }) {
+export function ListWithPanel({
+  panel,
+  children,
+}: {
+  panel: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <div className="relative overflow-x-auto rounded-lg border lg:overflow-visible">
-      <table className="[&_thead_th]:bg-muted [&_thead_th]:text-muted-foreground [&_tbody_tr:hover]:bg-muted/50 w-full text-left text-sm [&_tbody_tr]:border-t [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_thead_th]:h-10 [&_thead_th]:font-medium [&_thead_th]:whitespace-nowrap lg:[&_thead_th]:sticky lg:[&_thead_th]:top-(--header-height) lg:[&_thead_th]:z-10">
-        {children}
-      </table>
+    <div
+      className={cn(
+        "grid items-start gap-6",
+        panel && "xl:grid-cols-[minmax(0,1fr)_25rem]",
+      )}
+    >
+      {panel ? <div className="min-w-0 xl:order-last">{panel}</div> : null}
+      <div className="min-w-0">{children}</div>
     </div>
+  );
+}
+
+/** Rows between hairlines in one frame. */
+export function RowList({ children }: { children: ReactNode }) {
+  return (
+    <ul className="divide-y overflow-hidden rounded-lg border">{children}</ul>
+  );
+}
+
+/** One row; `current` while the form beside the list is about it. */
+export function Row({
+  current,
+  children,
+}: {
+  current?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <li
+      aria-current={current || undefined}
+      className="hover:bg-muted/50 aria-[current]:bg-muted flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors"
+    >
+      {children}
+    </li>
   );
 }
 
 const TONES = {
   good: "border-success/40 bg-success/10 text-success",
   missing: "border-warning/40 bg-warning/10 text-warning",
+  strong: "border-foreground/40 bg-background text-foreground",
   plain: "border-border bg-muted text-muted-foreground",
 } as const;
 
-/** A short state in a table: done, still missing, or neither. */
+/** A short state in a table: done, still missing, or a plain fact. */
 export function Pill({
   tone,
   children,

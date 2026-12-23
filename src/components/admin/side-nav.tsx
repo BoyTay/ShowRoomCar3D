@@ -60,6 +60,8 @@ export function SideNav({
     >
       <Link
         href="/"
+        // No prefetch of the hall from the admin (see site-nav.tsx).
+        prefetch={false}
         aria-label={t("toSite")}
         title={t("toSite")}
         className={cn(

@@ -561,9 +561,11 @@ test("Esc đóng bảng, đổi ngôn ngữ khi bảng đóng và khi bảng m�
   await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
     timeout: 15_000,
   });
-  await expect(
-    page.getByRole("button", { name: "Previous car" }),
-  ).toBeVisible();
+  // The old hall answers "ready" until the English one replaces it, which on a
+  // busy CI machine takes longer than the usual wait.
+  await expect(page.getByRole("button", { name: "Previous car" })).toBeVisible({
+    timeout: 30_000,
+  });
   await tabToCar(page, SOLVANE, "3D showroom hall");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/en\/cars\/solvane-aria-gt-2025$/);

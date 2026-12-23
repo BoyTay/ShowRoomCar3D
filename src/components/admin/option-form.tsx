@@ -1,7 +1,8 @@
 "use client";
 
+import { IconTrash } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import {
   type CatalogFormState,
   deleteOption,
@@ -15,6 +16,8 @@ import { Label } from "@/components/ui/label";
 import { MATERIAL_KEY_BY_TYPE, OPTION_TYPES } from "@/lib/validation/catalog";
 import type { Enums } from "@/types/database";
 import { SaveStatus, TextField } from "./catalog-fields";
+import { Confirm } from "./confirm";
+import { useToast } from "./toaster";
 
 export type OptionValues = {
   id: string;
@@ -126,32 +129,40 @@ export function OptionForm({
   );
 }
 
-export function DeleteOptionForm({ id, name }: { id: string; name: string }) {
+export function DeleteOption({ id, name }: { id: string; name: string }) {
   const t = useTranslations("AdminCatalog");
-  const [state, action, pending] = useActionState<CatalogFormState, FormData>(
-    deleteOption,
-    null,
-  );
+  const say = useToast();
+  const [asking, setAsking] = useState(false);
+  const [pending, startTransition] = useTransition();
   return (
-    <form
-      action={action}
-      onSubmit={(e) => {
-        if (!window.confirm(t("options.confirmDelete", { name })))
-          e.preventDefault();
-      }}
-      className="flex flex-col gap-2"
-    >
-      <input type="hidden" name="id" value={id} />
+    <div className="mt-5 border-t pt-4">
       <Button
-        type="submit"
         variant="destructive"
         size="sm"
         loading={pending}
-        className="self-start"
+        onClick={() => setAsking(true)}
       >
-        {t("common.delete")}
+        <IconTrash aria-hidden="true" />
+        {t("options.delete")}
       </Button>
-      {state && !state.ok ? <SaveStatus state={state} success="" /> : null}
-    </form>
+      <Confirm
+        open={asking}
+        title={t("options.confirmDelete", { name })}
+        text={t("options.deleteText")}
+        action={t("common.delete")}
+        danger
+        onClose={() => setAsking(false)}
+        onConfirm={() =>
+          startTransition(async () => {
+            const data = new FormData();
+            data.set("id", id);
+            const result = await deleteOption(null, data);
+            if (result?.ok) say({ text: t("common.deleted") });
+            else if (result)
+              say({ error: true, text: t(`common.errors.${result.error}`) });
+          })
+        }
+      />
+    </div>
   );
 }

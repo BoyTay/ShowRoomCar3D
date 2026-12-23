@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 /** Local/CI only (supabase/seeds/90_test_users.sql). */
 export const SEED_PASSWORD = "Showroom!Test2026";
 export const STAFF = "staff@showroom.test";
+export const ADMIN = "admin@showroom.test";
 export const GUEST_A = "khach.a@showroom.test";
 
 /** Seeded Solvane Aria GT model (supabase/seeds/02_catalog.sql). */

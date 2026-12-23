@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BackLink } from "@/components/admin/parts";
-import { CarForm } from "@/components/admin/car-forms";
+import { BackLink, PageHead } from "@/components/admin/parts";
+import { NewCarForm } from "@/components/admin/car-forms";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
@@ -26,7 +26,7 @@ async function NewCar() {
   return (
     <>
       <BackLink href="/admin/cars">{t("edit.back")}</BackLink>
-      <h1 className="text-2xl font-semibold">{t("new.title")}</h1>
+      <PageHead title={t("new.title")}>{t("new.hint")}</PageHead>
       {models.length === 0 ? (
         <p className="text-muted-foreground text-sm">
           {t("new.noModels")}{" "}
@@ -35,15 +35,12 @@ async function NewCar() {
           </Link>
         </p>
       ) : (
-        <>
-          <p className="text-muted-foreground text-sm">{t("new.hint")}</p>
-          <CarForm
-            models={models.map((m) => ({
-              id: m.id,
-              label: `${m.brands?.name ?? ""} ${m.name}`.trim(),
-            }))}
-          />
-        </>
+        <NewCarForm
+          models={models.map((m) => ({
+            id: m.id,
+            label: `${m.brands?.name ?? ""} ${m.name}`.trim(),
+          }))}
+        />
       )}
     </>
   );

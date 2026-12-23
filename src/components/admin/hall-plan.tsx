@@ -99,7 +99,11 @@ export function HallPlan({ cars }: { cars: HallCar[] }) {
     <>
       <PageHead title={t("title")}>
         {t("summary", { used, free: SPOT_IDS.length - used })}{" "}
-        <Link href="/" className="underline underline-offset-4">
+        <Link
+          href="/"
+          prefetch={false}
+          className="underline underline-offset-4"
+        >
           {t("see")}
         </Link>
       </PageHead>

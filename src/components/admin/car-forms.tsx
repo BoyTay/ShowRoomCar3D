@@ -1,14 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState } from "react";
 import {
   type CarFormState,
   createCar,
-  saveModelLicense,
-  saveSpecs,
-  setCarPublished,
-  updateCar,
 } from "@/app/[locale]/admin/cars/actions";
 import { Button } from "@/components/ui/button";
 import type { I18nText } from "@/lib/i18n-text";
@@ -53,8 +49,8 @@ export type LicenseValues = {
 const blank = (v: number | string | null | undefined) =>
   v === null || v === undefined ? "" : String(v);
 
-/** Description inputs, shared by the create form and the description section. */
-function DescriptionFields({
+/** Description inputs, shared by the new-car form and the editor. */
+export function DescriptionFields({
   p,
   state,
   description,
@@ -87,14 +83,15 @@ function DescriptionFields({
   );
 }
 
-/**
- * Creates a car (with its description), or edits the general information of
- * `car` when given.
- */
-export function CarForm({
+/** Model, price and the other general facts of a car; blank without `car`. */
+export function GeneralFields({
+  p,
+  state,
   models,
   car,
 }: {
+  p: string;
+  state: CarFormState;
   models: { id: string; label: string }[];
   car?: CarValues;
 }) {
@@ -102,20 +99,8 @@ export function CarForm({
   const tf = useTranslations("AdminCars.fields");
   const tCond = useTranslations("Cars.filters.conditions");
   const tFuel = useTranslations("Cars.filters.fuels");
-  const [state, action, pending] = useActionState<CarFormState, FormData>(
-    car ? updateCar : createCar,
-    null,
-  );
-  const p = `car-${car?.id ?? "new"}`;
-
   return (
-    <form action={action} className={FORM_GRID}>
-      {car ? (
-        <>
-          <input type="hidden" name="id" value={car.id} />
-          <input type="hidden" name="part" value="general" />
-        </>
-      ) : null}
+    <>
       <SelectField
         id={`${p}-modelId`}
         name="modelId"
@@ -199,58 +184,45 @@ export function CarForm({
         pattern="[0-9]+"
         maxLength={10}
       />
-      {car ? null : (
-        <DescriptionFields p={p} state={state} description={null} />
-      )}
-      <SaveStatus state={state} success={t("saved")} />
-      <Button type="submit" loading={pending} className="self-start">
-        {car ? t("save") : t("create")}
-      </Button>
-    </form>
+    </>
   );
 }
 
-/** The description section of an existing car. */
-export function CarDescriptionForm({ car }: { car: CarValues }) {
+/** Adds a car, hidden at first, and goes on to its page. */
+export function NewCarForm({
+  models,
+}: {
+  models: { id: string; label: string }[];
+}) {
   const t = useTranslations("AdminCatalog.common");
   const [state, action, pending] = useActionState<CarFormState, FormData>(
-    updateCar,
+    createCar,
     null,
   );
   return (
     <form action={action} className={FORM_GRID}>
-      <input type="hidden" name="id" value={car.id} />
-      <input type="hidden" name="part" value="description" />
-      <DescriptionFields
-        p={`car-desc-${car.id}`}
-        state={state}
-        description={car.description}
-      />
+      <GeneralFields p="car-new" state={state} models={models} />
+      <DescriptionFields p="car-new" state={state} description={null} />
       <SaveStatus state={state} success={t("saved")} />
-      <Button type="submit" loading={pending} className="self-start">
-        {t("save")}
+      <Button type="submit" loading={pending}>
+        {t("create")}
       </Button>
     </form>
   );
 }
 
-export function SpecsForm({
-  carId,
+export function SpecsFields({
+  p,
+  state,
   specs,
 }: {
-  carId: string;
+  p: string;
+  state: CarFormState;
   specs: SpecsValues | null;
 }) {
-  const tc = useTranslations("AdminCatalog.common");
   const t = useTranslations("AdminCars");
-  const [state, action, pending] = useActionState<CarFormState, FormData>(
-    saveSpecs,
-    null,
-  );
-  const p = `specs-${carId}`;
   return (
-    <form action={action} className={FORM_GRID}>
-      <input type="hidden" name="carId" value={carId} />
+    <>
       <p className="text-muted-foreground text-sm">{t("specs.blankHint")}</p>
       <TextField
         id={`${p}-horsepower`}
@@ -301,31 +273,23 @@ export function SpecsForm({
         saved={specs?.transmission ?? ""}
         maxLength={100}
       />
-      <SaveStatus state={state} success={tc("saved")} />
-      <Button type="submit" loading={pending} className="self-start">
-        {t("save")}
-      </Button>
-    </form>
+    </>
   );
 }
 
-export function LicenseForm({
-  carId,
+/** The licence and credit of the car's 3D model. */
+export function LicenseFields({
+  p,
+  state,
   license,
 }: {
-  carId: string;
+  p: string;
+  state: CarFormState;
   license: LicenseValues;
 }) {
-  const tc = useTranslations("AdminCatalog.common");
   const t = useTranslations("AdminCars");
-  const [state, action, pending] = useActionState<CarFormState, FormData>(
-    saveModelLicense,
-    null,
-  );
-  const p = `license-${carId}`;
   return (
-    <form action={action} className={FORM_GRID}>
-      <input type="hidden" name="carId" value={carId} />
+    <>
       <p className="text-muted-foreground text-sm">{t("license.hint")}</p>
       <SelectField
         id={`${p}-modelLicense`}
@@ -334,7 +298,9 @@ export function LicenseForm({
         state={state}
         saved={license.modelLicense ?? ""}
         options={[
-          ...(license.modelLicense ? [] : [{ value: "", label: "—" }]),
+          ...(license.modelLicense
+            ? []
+            : [{ value: "", label: t("license.pick") }]),
           ...MODEL_LICENSES.map((v) => ({ value: v, label: v })),
         ]}
       />
@@ -368,46 +334,6 @@ export function LicenseForm({
         required
         type="date"
       />
-      <SaveStatus state={state} success={tc("saved")} />
-      <Button type="submit" loading={pending} className="self-start">
-        {t("save")}
-      </Button>
-    </form>
-  );
-}
-
-/** Shows or hides a car; the server refuses a car that is not ready to show. */
-export function PublishToggle({
-  carId,
-  published,
-}: {
-  carId: string;
-  published: boolean;
-}) {
-  const tc = useTranslations("AdminCatalog.common");
-  const t = useTranslations("AdminCars");
-  const [state, setState] = useState<CarFormState>(null);
-  const [pending, startTransition] = useTransition();
-
-  return (
-    <div className="flex max-w-xl flex-col gap-3">
-      <p className="text-muted-foreground text-sm">
-        {published ? t("publish.hintShown") : t("publish.hintHidden")}
-      </p>
-      <SaveStatus state={state} success={tc("saved")} />
-      <Button
-        type="button"
-        variant={published ? "outline" : "default"}
-        disabled={pending}
-        className="self-start"
-        onClick={() =>
-          startTransition(async () => {
-            setState(await setCarPublished({ carId, published: !published }));
-          })
-        }
-      >
-        {published ? t("publish.hide") : t("publish.show")}
-      </Button>
-    </div>
+    </>
   );
 }

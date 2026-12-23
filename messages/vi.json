@@ -320,19 +320,26 @@
       "title": "Người dùng",
       "search": "Tìm",
       "searchLabel": "Tìm theo email hoặc họ tên",
-      "email": "Email",
-      "fullName": "Họ tên",
       "role": "Vai trò",
-      "createdAt": "Ngày tạo",
-      "change": "Đổi vai trò",
-      "save": "Lưu",
-      "saved": "Đã đổi vai trò.",
-      "confirm": "Đổi vai trò của {email} thành {role}?",
+      "change": "Đổi quyền",
+      "saved": "{name} giờ là {role}.",
+      "confirm": "Quyền mới có hiệu lực ngay khi bạn xác nhận.",
       "empty": "Không có người dùng nào khớp.",
       "prev": "Trang trước",
       "next": "Trang sau",
-      "pageOf": "Trang {page}/{pages} · {total} người dùng",
-      "you": "bạn"
+      "pageOf": "Trang {page}/{pages}, {total} người dùng",
+      "you": "bạn",
+      "intro": "Mỗi người có một vai trò. Đổi vai trò có hiệu lực ngay.",
+      "changeFor": "Đổi quyền của {name}",
+      "apply": "Đổi thành {role}",
+      "now": "{role} (hiện tại)",
+      "pick": "{role}",
+      "since": "Tham gia {date}",
+      "may": {
+        "customer": "Xem xe và lưu xe yêu thích. Không vào được trang quản trị.",
+        "staff": "Thêm, sửa, ẩn hiện xe và xếp xe trong sảnh.",
+        "admin": "Mọi việc của nhân viên, thêm quyền đổi vai trò người khác."
+      }
     },
     "roles": {
       "customer": "Khách hàng",
@@ -345,7 +352,8 @@
       "last_admin": "Phải còn ít nhất một quản trị viên. Hãy cấp quyền cho người khác trước.",
       "not_found": "Không tìm thấy người dùng này.",
       "invalid": "Yêu cầu không hợp lệ."
-    }
+    },
+    "cancel": "Huỷ"
   },
   "Cars": {
     "title": "Xe đang bán",
@@ -539,7 +547,6 @@
       "descriptionHint": "Để trống cả hai nếu chưa có mô tả. Nếu nhập thì tiếng Việt là bắt buộc.",
       "fieldInvalid": "Giá trị không hợp lệ.",
       "empty": "Chưa có dữ liệu.",
-      "yes": "Có",
       "errors": {
         "forbidden": "Bạn không có quyền làm việc này.",
         "invalid": "Vui lòng kiểm tra lại các trường được đánh dấu.",
@@ -552,13 +559,15 @@
         "license_required": "Giấy phép mô hình không hợp lệ: cần giấy phép cho phép dùng thương mại, tác giả và trang nguồn.",
         "spot_taken": "Chỗ này vừa có xe khác. Hãy chọn chỗ còn trống.",
         "spot_changed": "Chỗ này vừa được đổi xe ở nơi khác. Sơ đồ đã cập nhật, hãy chọn lại."
-      }
+      },
+      "editName": "Sửa {name}"
     },
     "brands": {
       "title": "Hãng xe",
       "add": "Thêm hãng",
       "country": "Quốc gia",
-      "models": "Mẫu xe"
+      "intro": "Đổi tên hãng thì tên mới hiện ở mọi xe của hãng.",
+      "uses": "{models} mẫu, {cars} xe"
     },
     "models": {
       "title": "Mẫu xe",
@@ -566,10 +575,10 @@
       "brand": "Hãng",
       "bodyType": "Kiểu thân xe",
       "back": "Về danh sách mẫu xe",
-      "manage": "Quản lý",
       "noBrands": "Hãy thêm ít nhất một hãng trước khi thêm mẫu xe.",
       "addBrand": "Đến trang hãng",
-      "details": "Thông tin mẫu xe"
+      "intro": "Mỗi xe thuộc một mẫu. Màu sơn, mâm và nội thất đặt theo mẫu.",
+      "uses": "{cars} xe"
     },
     "options": {
       "title": "Tuỳ chọn cấu hình",
@@ -589,7 +598,13 @@
       "valueHexHint": "Dạng #RRGGBB, ví dụ #B3121B. Có thể để trống.",
       "isDefault": "Tuỳ chọn mặc định của loại này",
       "default": "Mặc định",
-      "confirmDelete": "Xoá tuỳ chọn “{name}”?"
+      "confirmDelete": "Xoá tuỳ chọn “{name}”?",
+      "intro": "Màu sơn, mâm và nội thất khách chọn được trong phòng xem 3D.",
+      "count": "{count} tuỳ chọn",
+      "manage": "{count} tuỳ chọn của {name}",
+      "noExtra": "Không cộng tiền",
+      "delete": "Xoá tuỳ chọn",
+      "deleteText": "Khách sẽ không chọn được nữa. Không thể hoàn tác."
     }
   },
   "AdminCars": {
@@ -654,11 +669,18 @@
       "general": "Thông tin chung",
       "specs": "Thông số",
       "description": "Mô tả",
-      "media": "Ảnh và video",
       "model3d": "Mô hình 3D",
       "license": "Giấy phép mô hình",
       "slot": "Vị trí trong sảnh",
-      "publication": "Hiển thị với khách"
+      "view": "Xem trang xe",
+      "tabs": "Các mục của xe",
+      "tab": {
+        "info": "Thông tin",
+        "specs": "Thông số",
+        "photos": "Ảnh",
+        "model": "Mô hình 3D",
+        "hall": "Chỗ trong sảnh"
+      }
     },
     "fields": {
       "model": "Mẫu xe",
@@ -689,7 +711,8 @@
       "sourceUrl": "Trang nguồn của mô hình",
       "sourceUrlHint": "Địa chỉ https của trang mô hình, không phải link tải.",
       "downloadedAt": "Ngày tải về",
-      "hint": "Bắt buộc đủ bốn trường trước khi gắn mô hình 3D. Chỉ nhận giấy phép cho phép dùng thương mại."
+      "hint": "Bắt buộc đủ bốn trường trước khi gắn mô hình 3D. Chỉ nhận giấy phép cho phép dùng thương mại.",
+      "pick": "Chọn giấy phép"
     },
     "slot": {
       "legend": "Chọn chỗ cho xe",
@@ -707,15 +730,8 @@
       "full": "Chỗ đang có xe khác thì chưa chọn được, vì xe này chưa có chỗ để đổi.",
       "hint": "Cửa kính ở phía dưới sơ đồ. Khách đứng ngoài thấy rõ nhất chỗ T1, T4 và T5."
     },
-    "publish": {
-      "show": "Hiện xe",
-      "hide": "Ẩn xe",
-      "hintHidden": "Xe đang ẩn: khách không thấy trong danh sách và trang chi tiết.",
-      "hintShown": "Xe đang hiện với khách."
-    },
     "save": "Lưu",
     "upload": {
-      "fileLabel": "Tệp",
       "submit": "Tải lên",
       "metaTitle": "Ghi nguồn (không bắt buộc)",
       "altVi": "Mô tả ảnh (tiếng Việt)",
@@ -783,20 +799,27 @@
         "texture_unreadable": "Không đọc được kích thước texture: {detail}. Hãy nhúng texture PNG, JPEG hoặc WebP.",
         "external_resource": "Mô hình trỏ tới tệp bên ngoài (ảnh hoặc buffer dùng liên kết hay data: URI). Mọi thứ phải nằm trong tệp GLB.",
         "missing_material": "Thiếu material {detail}."
+      },
+      "add": "Thêm tệp mới",
+      "short": {
+        "cover": "Ảnh bìa",
+        "image": "Ảnh",
+        "panorama": "Toàn cảnh",
+        "video": "Video"
       }
     },
     "mediaList": {
-      "title": "Ảnh, toàn cảnh và video hiện có",
+      "title": "Ảnh, toàn cảnh và video",
       "empty": "Chưa có ảnh hoặc video nào.",
       "types": {
         "image": "Ảnh",
         "panorama": "Toàn cảnh",
         "video": "Video"
       },
-      "moveUp": "Chuyển mục {n} lên",
-      "moveDown": "Chuyển mục {n} xuống",
+      "moveUp": "Chuyển mục {n} lên trước",
+      "moveDown": "Chuyển mục {n} ra sau",
       "remove": "Xoá mục {n}",
-      "confirmRemove": "Xoá mục này và tệp của nó? Không thể hoàn tác.",
+      "confirmRemove": "Mục này và tệp của nó sẽ bị xoá. Không thể hoàn tác.",
       "open": "Mở tệp",
       "editMeta": "Sửa thông tin",
       "editMetaFor": "Thông tin mục {n}",
@@ -805,11 +828,9 @@
       "credit": "Tác giả",
       "license": "Giấy phép",
       "source": "Nguồn",
-      "bundleNote": "Mục đầu tiên là ảnh bìa của trang xe."
-    },
-    "mediaSection": {
-      "noCover": "Chưa có ảnh bìa: cần ảnh bìa để hiện xe với khách.",
-      "hasCover": "Xe đã có ảnh bìa."
+      "bundleNote": "Kéo ảnh để xếp thứ tự, hoặc dùng nút mũi tên. Mục đầu tiên hiện lớn nhất ở trang xe.",
+      "removeTitle": "Xoá mục {n}?",
+      "moved": "Đã đổi thứ tự ảnh."
     },
     "model": {
       "has": "Xe đã có mô hình 3D.",
@@ -820,6 +841,27 @@
     "condition": {
       "new": "xe mới",
       "used": "đã qua sử dụng"
+    },
+    "bar": {
+      "clean": "Không có thay đổi nào chưa lưu.",
+      "unsaved": "Có thay đổi chưa lưu",
+      "failed": "Có mục chưa lưu được. Xem lỗi trong mục đang mở.",
+      "leave": "Có thay đổi chưa lưu. Rời trang và bỏ các thay đổi đó?"
+    },
+    "preview": {
+      "title": "Khách sẽ thấy",
+      "cover": {
+        "has": "Đã có ảnh bìa",
+        "lacks": "Thiếu ảnh bìa"
+      },
+      "description": {
+        "has": "Đã có mô tả tiếng Việt",
+        "lacks": "Thiếu mô tả tiếng Việt"
+      },
+      "model": {
+        "has": "Đã có mô hình 3D",
+        "lacks": "Thiếu mô hình 3D"
+      }
     }
   },
   "AdminHall": {

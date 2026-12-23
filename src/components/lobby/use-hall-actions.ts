@@ -227,8 +227,10 @@ export function useLobbyHistorySync() {
   }, [store, reduced, hall]);
 
   // The guard cannot tell a link's push to the hall from a refresh's, and would
-  // keep the car. So close the car before the router sees the click (capture):
-  // its push then finds the hall's own entry.
+  // keep the car. So close the car here, before the router sees the click
+  // (capture), and leave the router out: the hall is already on the page. Its
+  // navigation would run a page transition, and React drops every click and key
+  // while the browser takes the picture for one, up to a second over the 3D hall.
   useEffect(() => {
     function onClick(e: MouseEvent) {
       if (store.getState().selectedSlug === null) return;
@@ -236,6 +238,8 @@ export function useLobbyHistorySync() {
       // Closed first, so the URL guard lets the hall's path through.
       showHall(store, !reduced);
       writeHallEntry("replace", null, hall);
+      e.preventDefault();
+      scrollTo({ top: 0 });
     }
     document.addEventListener("click", onClick, { capture: true });
     return () =>

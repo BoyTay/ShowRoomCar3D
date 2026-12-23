@@ -39,7 +39,7 @@ export function Toaster({ children }: { children: ReactNode }) {
       {children}
       <div
         role="status"
-        className="pointer-events-none fixed inset-x-4 bottom-6 z-50 flex justify-center"
+        className="pointer-events-none fixed inset-x-4 bottom-[calc(1.5rem+var(--savebar,0rem))] z-50 flex justify-center"
       >
         {toast ? (
           <div

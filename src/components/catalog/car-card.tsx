@@ -6,6 +6,7 @@ import { Price } from "@/components/catalog/price";
 import { StatusBadge } from "@/components/catalog/status-badge";
 import { Link } from "@/i18n/navigation";
 import { publicAssetUrl } from "@/lib/assets";
+import { cardFacts } from "@/lib/catalog/card-facts";
 import { carPhotoName } from "@/lib/catalog/photo-name";
 import type { CarCard as CarCardData, CardSpecs } from "@/lib/catalog/queries";
 
@@ -47,14 +48,12 @@ export function CarCard({
   const src = car.thumbnail_url
     ? publicAssetUrl("car-media", car.thumbnail_url)
     : PLACEHOLDER;
-  const facts = [
-    specs?.horsepower != null && t("horsepower", { value: specs.horsepower }),
-    specs?.accel_0_100 != null && t("accel", { value: specs.accel_0_100 }),
-    car.condition === "new" && t("new"),
-    car.condition === "used" &&
-      car.mileage_km != null &&
-      t("mileage", { value: car.mileage_km }),
-  ].filter((fact) => typeof fact === "string");
+  const facts = cardFacts(t, {
+    horsepower: specs?.horsepower,
+    accel: specs?.accel_0_100,
+    condition: car.condition,
+    mileageKm: car.mileage_km,
+  });
 
   return (
     <article className="car-card has-[h2_a:focus-visible]:outline-foreground relative grid grid-cols-[minmax(0,1fr)_auto] content-start gap-x-3 rounded-sm has-[h2_a:focus-visible]:outline-2 has-[h2_a:focus-visible]:outline-offset-6">

@@ -1219,7 +1219,7 @@ describe("updateMediaMeta", () => {
 describe("moveMedia", () => {
   it("is staff only", async () => {
     mocks.isStaff = false;
-    expect(await moveMedia({ mediaId: "m2", direction: "up" })).toEqual({
+    expect(await moveMedia({ mediaId: "m2", to: 0 })).toEqual({
       ok: false,
       error: "forbidden",
     });
@@ -1234,7 +1234,7 @@ describe("moveMedia", () => {
       ],
       mediaRow: { id: MEDIA_ID, car_id: CAR, type: "image", url: "" },
     });
-    const res = await moveMedia({ mediaId: MEDIA_ID, direction: "down" });
+    const res = await moveMedia({ mediaId: MEDIA_ID, to: 1 });
     expect(res).toEqual({ ok: true, data: null });
     expect(
       opsOf("update:car_media").map((o) => [o.filters, o.payload]),
@@ -1244,6 +1244,26 @@ describe("moveMedia", () => {
     ]);
     expect(mocks.audits[0]).toMatchObject({ action: "media.move" });
     expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses", "lobby"]);
+  });
+
+  it("moves an item over several others", async () => {
+    world({
+      media: ["m2", "m3", MEDIA_ID].map((id, sort_order) => ({
+        id,
+        sort_order,
+      })),
+      mediaRow: { id: MEDIA_ID, car_id: CAR, type: "image", url: "" },
+    });
+    expect(await moveMedia({ mediaId: MEDIA_ID, to: 0 })).toMatchObject({
+      ok: true,
+    });
+    expect(
+      opsOf("update:car_media").map((o) => [o.filters, o.payload]),
+    ).toEqual([
+      [[["id", MEDIA_ID]], { sort_order: 0 }],
+      [[["id", "m2"]], { sort_order: 1 }],
+      [[["id", "m3"]], { sort_order: 2 }],
+    ]);
   });
 
   it("still expires the public page when a reorder fails half way", async () => {
@@ -1256,14 +1276,14 @@ describe("moveMedia", () => {
       mediaRow: { id: MEDIA_ID, car_id: CAR, type: "image", url: "" },
       sortFailsFor: MEDIA_ID,
     });
-    const res = await moveMedia({ mediaId: MEDIA_ID, direction: "down" });
+    const res = await moveMedia({ mediaId: MEDIA_ID, to: 1 });
     expect(res).toMatchObject({ ok: false });
     // m2 was already moved up before the second write failed.
     expect(opsOf("update:car_media")).toHaveLength(2);
     expect(mocks.tags).toEqual([`car-id:${CAR}`, "car-misses", "lobby"]);
   });
 
-  it("does nothing at the edge of the list", async () => {
+  it("keeps a place outside the list inside it", async () => {
     world({
       media: [
         { id: MEDIA_ID, sort_order: 0 },
@@ -1271,21 +1291,22 @@ describe("moveMedia", () => {
       ],
       mediaRow: { id: MEDIA_ID, car_id: CAR, type: "image", url: "" },
     });
-    expect(await moveMedia({ mediaId: MEDIA_ID, direction: "up" })).toEqual({
+    expect(await moveMedia({ mediaId: MEDIA_ID, to: -1 })).toEqual({
       ok: true,
       data: null,
     });
     expect(opsOf("update:car_media")).toEqual([]);
   });
 
-  it("reports an unknown item and a bad direction", async () => {
+  it("reports an unknown item and a bad place", async () => {
     world({ mediaRow: null });
-    expect(await moveMedia({ mediaId: MEDIA_ID, direction: "up" })).toEqual({
+    expect(await moveMedia({ mediaId: MEDIA_ID, to: -1 })).toEqual({
       ok: false,
       error: "not_found",
     });
-    expect(
-      await moveMedia({ mediaId: MEDIA_ID, direction: "sideways" as "up" }),
-    ).toEqual({ ok: false, error: "not_found" });
+    expect(await moveMedia({ mediaId: MEDIA_ID, to: 0.5 })).toEqual({
+      ok: false,
+      error: "not_found",
+    });
   });
 });

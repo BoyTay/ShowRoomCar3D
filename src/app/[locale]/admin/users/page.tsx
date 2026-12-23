@@ -1,13 +1,15 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AdminTable, Pager } from "@/components/admin/parts";
-import { RoleForm } from "@/components/admin/role-form";
+import { PageHead, Pager, Pill, Row, RowList } from "@/components/admin/parts";
+import { RoleChange } from "@/components/admin/role-change";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ilikeAnyFilter } from "@/lib/admin/ilike-filter";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
+import { initials } from "@/lib/initials";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 const PAGE_SIZE = 20;
@@ -64,46 +66,53 @@ async function UsersTable({ searchParams }: { searchParams: Promise<Search> }) {
       {rows.length === 0 ? (
         <p className="text-muted-foreground">{t("users.empty")}</p>
       ) : (
-        <AdminTable>
-          <thead>
-            <tr>
-              <th>{t("users.email")}</th>
-              <th>{t("users.fullName")}</th>
-              <th>{t("users.createdAt")}</th>
-              <th>{t("users.role")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const isSelf = row.id === user.id;
-              return (
-                <tr key={row.id}>
-                  <td>
-                    {row.email}
-                    {isSelf ? (
-                      <span className="text-muted-foreground">
+        <RowList>
+          {rows.map((row) => {
+            const name = row.full_name || row.email;
+            return (
+              <Row key={row.id}>
+                <span
+                  aria-hidden="true"
+                  className="bg-muted grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold"
+                >
+                  {initials(name)}
+                </span>
+                <div className="min-w-0 flex-1 basis-48">
+                  <span className="block font-semibold break-words">
+                    {name}
+                    {row.id === user.id ? (
+                      <span className="text-muted-foreground font-normal">
                         {" "}
                         ({t("users.you")})
                       </span>
                     ) : null}
-                  </td>
-                  <td>{row.full_name}</td>
-                  <td className="whitespace-nowrap">
-                    {format.dateTime(new Date(row.created_at), DATE_FORMAT)}
-                  </td>
-                  <td>
-                    <RoleForm
-                      userId={row.id}
-                      email={row.email}
-                      role={row.role}
-                      disabled={isSelf}
-                    />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </AdminTable>
+                  </span>
+                  <span className="text-muted-foreground block text-sm break-all">
+                    {row.full_name ? row.email : null}
+                  </span>
+                </div>
+                <span className="text-muted-foreground text-sm whitespace-nowrap max-lg:hidden">
+                  {t("users.since", {
+                    date: format.dateTime(
+                      new Date(row.created_at),
+                      DATE_FORMAT,
+                    ),
+                  })}
+                </span>
+                <span className="lg:w-32">
+                  <Pill tone={row.role === "customer" ? "plain" : "strong"}>
+                    {t(`roles.${row.role}`)}
+                  </Pill>
+                </span>
+                <span className="flex justify-end max-sm:ml-auto sm:w-32">
+                  {row.id === user.id ? null : (
+                    <RoleChange userId={row.id} name={name} role={row.role} />
+                  )}
+                </span>
+              </Row>
+            );
+          })}
+        </RowList>
       )}
 
       <Pager
@@ -127,8 +136,8 @@ export default async function AdminUsersPage({
   const t = await getTranslations("Admin");
   return (
     <main className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t("users.title")}</h1>
-      <Suspense>
+      <PageHead title={t("users.title")}>{t("users.intro")}</PageHead>
+      <Suspense fallback={<Skeleton className="h-96 rounded-lg" />}>
         <UsersTable searchParams={searchParams as Promise<Search>} />
       </Suspense>
     </main>

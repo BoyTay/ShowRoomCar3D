@@ -109,9 +109,21 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   await page.getByLabel("Mô tả (tiếng Việt)").fill("Xe thử nghiệm E2E.");
   await page.getByRole("button", { name: "Thêm", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/cars\/[0-9a-f-]{36}$/);
-  await expect(page.getByRole("heading", { name: SLUG })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: `Merovic ${MODEL_NAME} 2025` }),
+  ).toBeVisible();
   const adminUrl = page.url();
+  const tab = (name: string) =>
+    page.getByRole("tab", { name: new RegExp(`^${name}`) }).click();
+  /** The one Save button, for whatever changed in any tab. */
+  const save = async () => {
+    await page.getByRole("button", { name: "Lưu", exact: true }).click();
+    await expect(
+      page.getByText("Không có thay đổi nào chưa lưu."),
+    ).toBeVisible();
+  };
 
+  await tab("Ảnh");
   // Cover image: re-encoded to WebP in the browser, then uploaded straight to Storage.
   const cover = page.locator("form").filter({
     has: page.getByLabel("Ảnh bìa", { exact: true }),
@@ -121,7 +133,9 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
     .setInputFiles(path.join(FIXTURES, "media", "tiny.jpg"));
   await cover.getByRole("button", { name: "Tải lên" }).click();
   await expect(cover.getByText("Đã tải lên.")).toBeVisible();
-  await expect(page.getByText("Xe đã có ảnh bìa.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Đã có ảnh bìa" }),
+  ).toBeVisible();
 
   // The credit can be corrected without uploading the image again.
   const item = page.getByRole("listitem").filter({ hasText: "1. Ảnh" });
@@ -132,7 +146,8 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   await expect(item.getByText("Tác giả: Tác giả đã sửa")).toBeVisible();
 
   // The model needs its licence on record first.
-  const license = page.getByRole("region", { name: "Giấy phép mô hình" });
+  await tab("Mô hình 3D");
+  const license = page.getByRole("form", { name: "Giấy phép mô hình" });
   await license
     .getByLabel("Giấy phép", { exact: true })
     .selectOption("CC-BY-4.0");
@@ -141,8 +156,7 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
     .getByLabel("Trang nguồn của mô hình")
     .fill("https://example.com/models/e2e");
   await license.getByLabel("Ngày tải về").fill("2026-12-01");
-  await license.getByRole("button", { name: "Lưu" }).click();
-  await expect(license.getByText("Đã lưu.")).toBeVisible();
+  await save();
   await expect(page.getByText(/^Cần nhập đủ giấy phép/)).toHaveCount(0);
 
   const model = page.locator("form").filter({
@@ -190,18 +204,16 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   );
   expect(morePhotosError).toBeNull();
 
-  await page.getByRole("button", { name: "Hiện xe" }).click();
-  await expect(page.getByRole("button", { name: "Ẩn xe" })).toBeVisible();
+  const shownSwitch = page.getByRole("switch", { name: /^Hiện Merovic/ });
+  await shownSwitch.check();
+  await expect(page.getByText(/^Đã hiện Merovic/)).toBeVisible();
 
   // Kịch bản 9: give the car a free place; the hall shows it there after a
   // reload.
   const slot = page.locator("form").filter({
     has: page.getByRole("group", { name: "Chọn chỗ cho xe" }),
   });
-  const save = async () => {
-    await slot.getByRole("button", { name: "Lưu" }).click();
-    await expect(slot.getByText("Đã lưu.")).toBeVisible();
-  };
+  await tab("Chỗ trong sảnh");
   // Without a place of its own it has none to trade.
   await expect(
     slot.getByRole("radio", { name: /, đang có / }).first(),
@@ -218,6 +230,7 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   // Now the two cars can trade places, there and back.
   for (const back of [false, true]) {
     await page.goto(adminUrl);
+    await tab("Chỗ trong sảnh");
     const target = back
       ? slot.locator(`input[value="${spot}"]`)
       : slot.getByRole("radio", { name: /, đang có / }).first();
@@ -226,6 +239,7 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
     await expect(slot.getByText(/^Khi lưu, .* sẽ chuyển sang/)).toBeVisible();
     await save();
     await page.reload();
+    await tab("Chỗ trong sảnh");
     await expect(slot.locator(`input[value="${to}"]`)).toBeChecked();
   }
 
@@ -305,8 +319,8 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
 
   // Hiding the car must reach guests at once, not when the cache entry expires.
   await page.goto(adminUrl);
-  await page.getByRole("button", { name: "Ẩn xe" }).click();
-  await expect(page.getByRole("button", { name: "Hiện xe" })).toBeVisible();
+  await shownSwitch.uncheck();
+  await expect(page.getByText(/^Đã ẩn Merovic/)).toBeVisible();
   const hidden = await (await request.get(`/cars/${SLUG}`)).text();
   expect(hidden).not.toContain(MODEL_NAME);
   expect(hidden).toMatch(/<meta name="robots" content="noindex/);

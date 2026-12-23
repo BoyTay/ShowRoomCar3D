@@ -569,20 +569,16 @@ export async function updateMediaMeta(input: {
   return { ok: true, data: null };
 }
 
-/** Moves a gallery item one place up or down. Staff only. */
+/** Moves a gallery item to place `to`, counted from 0. Staff only. */
 export async function moveMedia(input: {
   mediaId: string;
-  direction: "up" | "down";
+  to: number;
 }): Promise<ActionData<UploadError, null>> {
   const user = await staffOrNull();
   if (!user) return fail("forbidden");
 
   const mediaId = z.uuid().safeParse(input?.mediaId);
-  if (
-    !mediaId.success ||
-    (input.direction !== "up" && input.direction !== "down")
-  )
-    return fail("not_found");
+  if (!mediaId.success || !Number.isInteger(input.to)) return fail("not_found");
 
   const db = await createServerSupabase();
   const { data: row, error } = await db
@@ -596,9 +592,9 @@ export async function moveMedia(input: {
   const rows = await listMedia(db, row.car_id);
   if (isFail(rows)) return rows;
   const from = rows.findIndex((r) => r.id === row.id);
-  const to = input.direction === "up" ? from - 1 : from + 1;
   if (from < 0) return fail("not_found");
-  if (to < 0 || to >= rows.length) return { ok: true, data: null };
+  const to = Math.min(Math.max(input.to, 0), rows.length - 1);
+  if (to === from) return { ok: true, data: null };
 
   const order = rows.slice();
   order.splice(to, 0, order.splice(from, 1)[0]!);
@@ -619,7 +615,7 @@ export async function moveMedia(input: {
     action: "media.move",
     entity: "car_media",
     entityId: row.id,
-    details: { carId: row.car_id, direction: input.direction },
+    details: { carId: row.car_id, from, to },
   });
   if (audit) return audit;
   refresh();

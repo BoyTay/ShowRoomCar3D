@@ -40,7 +40,7 @@ export async function LobbyGrid({
               year: car.year,
               price: car.priceVnd,
               status: car.status,
-              // Already absolute; publicAssetUrl passes absolute URLs through.
+              // Already built by publicAssetUrl, which leaves such URLs alone.
               thumbnail_url: car.thumbnailUrl,
             }}
             specs={{

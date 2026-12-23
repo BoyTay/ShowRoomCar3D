@@ -20,7 +20,7 @@ export type LobbyCar = {
   /** Stored and computed in VND. */
   priceVnd: number;
   status: CarStatus;
-  /** Absolute URLs, built through publicAssetUrl. */
+  /** Built through publicAssetUrl. */
   thumbnailUrl: string | null;
   glbUrl: string | null;
   specs: {

@@ -1,4 +1,5 @@
-import { getTranslations } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SectionNav } from "@/components/section-nav";
@@ -7,9 +8,10 @@ import { hasRole } from "@/lib/auth/roles";
 
 // 404 rather than 403: customers should not learn that an admin area exists.
 async function AdminGate({ children }: { children: React.ReactNode }) {
-  const [user, t] = await Promise.all([
+  const [user, t, messages] = await Promise.all([
     getCurrentUser(),
     getTranslations("Admin"),
+    getMessages(),
   ]);
   if (!user || !hasRole(user.role, "staff")) notFound();
   const isAdmin = hasRole(user.role, "admin");
@@ -32,7 +34,9 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
         <div className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start">
           <SectionNav label={t("title")} items={items} side />
         </div>
-        {children}
+        <NextIntlClientProvider messages={messages}>
+          {children}
+        </NextIntlClientProvider>
       </div>
     </div>
   );

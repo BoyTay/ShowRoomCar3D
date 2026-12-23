@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { publicAssetUrl } from "@/lib/assets";
+import { storageUrl } from "@/lib/assets";
 
 const CAR = "00000000-0000-4000-8000-0000000000c1";
 const OTHER_CAR = "00000000-0000-4000-8000-0000000000c2";
@@ -432,7 +432,7 @@ describe("attachUpload: validation before and after download", () => {
   describe("a path that is already in use", () => {
     it("is refused for a model and nothing is deleted", async () => {
       const used = path("model", "live", "glb");
-      world({ car: { id: CAR, glb_url: publicAssetUrl("car-models", used) } });
+      world({ car: { id: CAR, glb_url: storageUrl("car-models", used) } });
       mocks.files.set(used, fixture("glb", "ok.glb"));
       const res = await attachUpload({ carId: CAR, kind: "model", path: used });
       expect(res).toEqual({ ok: false, error: "forbidden_path" });
@@ -447,7 +447,7 @@ describe("attachUpload: validation before and after download", () => {
           {
             id: "m1",
             sort_order: 0,
-            url: publicAssetUrl("car-media", path("image")),
+            url: storageUrl("car-media", path("image")),
           },
         ],
       });
@@ -469,7 +469,7 @@ describe("attachUpload: validation before and after download", () => {
           {
             id: "m1",
             sort_order: 0,
-            url: publicAssetUrl("car-media", path("cover", "big")),
+            url: storageUrl("car-media", path("cover", "big")),
           },
         ],
       });
@@ -489,7 +489,7 @@ describe("attachUpload: validation before and after download", () => {
         car: {
           id: CAR,
           glb_url: null,
-          thumbnail_url: publicAssetUrl("car-media", path("cover", "small")),
+          thumbnail_url: storageUrl("car-media", path("cover", "small")),
         },
       });
       const res = await attachUpload({
@@ -667,7 +667,7 @@ describe("attachUpload: success paths", () => {
     expect(opsOf("insert:car_media")[0]?.payload).toEqual({
       car_id: CAR,
       type: "image",
-      url: publicAssetUrl("car-media", path("image")),
+      url: storageUrl("car-media", path("image")),
       sort_order: 5,
       alt: { vi: "Mặt trước", en: "Front" },
       credit: "Ảnh showroom",
@@ -722,7 +722,7 @@ describe("attachUpload: success paths", () => {
     expect(res.ok).toBe(true);
     expect(opsOf("insert:car_media")[0]?.payload).toMatchObject({
       type: "video",
-      url: publicAssetUrl("car-media", path("video", "v", "mp4")),
+      url: storageUrl("car-media", path("video", "v", "mp4")),
     });
   });
 
@@ -746,7 +746,7 @@ describe("attachUpload: success paths", () => {
     expect(res).toEqual({ ok: true, data: { warnings: [] } });
     expect(opsOf("insert:car_media")[0]?.payload).toMatchObject({
       type: "image",
-      url: publicAssetUrl("car-media", big),
+      url: storageUrl("car-media", big),
       sort_order: 0,
     });
     const shifts = opsOf("update:car_media");
@@ -760,7 +760,7 @@ describe("attachUpload: success paths", () => {
       { bucket: "car-media", from: small, to: paired },
     ]);
     expect(opsOf("update:cars")[0]?.payload).toEqual({
-      thumbnail_url: publicAssetUrl("car-media", paired),
+      thumbnail_url: storageUrl("car-media", paired),
     });
     expect(mocks.removes).toEqual([]);
   });
@@ -771,7 +771,7 @@ describe("attachUpload: success paths", () => {
       car: {
         id: CAR,
         glb_url: null,
-        thumbnail_url: publicAssetUrl("car-media", old),
+        thumbnail_url: storageUrl("car-media", old),
       },
     });
     mocks.files.set(path("cover", "big"), fixture("media", "tiny.webp"));
@@ -906,7 +906,7 @@ describe("attachUpload: success paths", () => {
     });
     expect(res).toEqual({ ok: true, data: { warnings: [] } });
     expect(opsOf("update:cars")[0]?.payload).toEqual({
-      glb_url: publicAssetUrl("car-models", path("model", "m", "glb")),
+      glb_url: storageUrl("car-models", path("model", "m", "glb")),
     });
     expect(mocks.removes).toEqual([]);
     expect(mocks.audits[0]).toMatchObject({
@@ -932,7 +932,7 @@ describe("attachUpload: success paths", () => {
 
   it("deletes the previous GLB only after the update succeeded", async () => {
     const old = path("model", "old", "glb");
-    world({ car: { id: CAR, glb_url: publicAssetUrl("car-models", old) } });
+    world({ car: { id: CAR, glb_url: storageUrl("car-models", old) } });
     mocks.files.set(path("model", "new", "glb"), fixture("glb", "ok.glb"));
     const res = await attachUpload({
       carId: CAR,
@@ -951,7 +951,7 @@ describe("attachUpload: success paths", () => {
     world({
       car: {
         id: CAR,
-        glb_url: publicAssetUrl("car-models", `cars/${OTHER_CAR}/model/x.glb`),
+        glb_url: storageUrl("car-models", `cars/${OTHER_CAR}/model/x.glb`),
       },
     });
     mocks.files.set(path("model", "new", "glb"), fixture("glb", "ok.glb"));
@@ -966,7 +966,7 @@ describe("attachUpload: success paths", () => {
   it("keeps the old GLB and drops the new one when the licence is missing", async () => {
     const old = path("model", "old", "glb");
     world({
-      car: { id: CAR, glb_url: publicAssetUrl("car-models", old) },
+      car: { id: CAR, glb_url: storageUrl("car-models", old) },
       carUpdateError: {
         code: "23514",
         message:
@@ -1007,7 +1007,7 @@ describe("removeMedia", () => {
     id: MEDIA_ID,
     car_id: CAR,
     type: "image",
-    url: publicAssetUrl("car-media", path("image", "a")),
+    url: storageUrl("car-media", path("image", "a")),
   };
 
   it("is staff only", async () => {
@@ -1055,7 +1055,7 @@ describe("removeMedia", () => {
     const paired = path("cover", "big-640", "webp");
     const cover = {
       ...row,
-      url: publicAssetUrl("car-media", main),
+      url: storageUrl("car-media", main),
     };
 
     it("clears the thumbnail first, then removes both files", async () => {
@@ -1064,7 +1064,7 @@ describe("removeMedia", () => {
         car: {
           id: CAR,
           glb_url: null,
-          thumbnail_url: publicAssetUrl("car-media", paired),
+          thumbnail_url: storageUrl("car-media", paired),
         },
       });
       expect(await removeMedia({ mediaId: MEDIA_ID })).toEqual({
@@ -1088,7 +1088,7 @@ describe("removeMedia", () => {
         car: {
           id: CAR,
           glb_url: null,
-          thumbnail_url: publicAssetUrl(
+          thumbnail_url: storageUrl(
             "car-media",
             path("cover", "newer-640", "webp"),
           ),
@@ -1113,7 +1113,7 @@ describe("removeMedia", () => {
     world({
       mediaRow: {
         ...row,
-        url: publicAssetUrl("car-media", `cars/${OTHER_CAR}/image/a.webp`),
+        url: storageUrl("car-media", `cars/${OTHER_CAR}/image/a.webp`),
       },
     });
     expect(await removeMedia({ mediaId: MEDIA_ID })).toMatchObject({

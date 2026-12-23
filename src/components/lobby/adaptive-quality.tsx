@@ -4,11 +4,7 @@ import { PerformanceMonitor } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useState } from "react";
 import { useLobbyStore } from "./lobby-store";
-import {
-  applyContextLost,
-  applyPerformanceFallback,
-  FPS_THRESHOLD,
-} from "./performance";
+import { applyPerformanceFallback, FPS_THRESHOLD } from "./performance";
 
 const SAMPLE_MS = 250;
 /** Samples per verdict: two seconds of continuous motion. */
@@ -53,52 +49,17 @@ function useCameraMoving() {
   return { run, moving };
 }
 
-/** Test-only: plays a sustained decline, one step every `FORCED_STEP_MS`. */
-const FORCED_STEP_MS = 800;
-function ForcedDecline() {
-  const store = useLobbyStore();
-  useEffect(() => {
-    const id = setInterval(
-      () => applyPerformanceFallback(store),
-      FORCED_STEP_MS,
-    );
-    return () => clearInterval(id);
-  }, [store]);
-  return null;
-}
-
 /**
  * Inside the Canvas: watches the frame rate while the camera moves and steps
- * the hall down when it stays under 30 FPS (high → low quality → 2D), and
- * falls back to 2D when the WebGL context is really lost.
+ * the hall down when it stays under 30 FPS (high → low quality → 2D).
  *
  * `measure` is false for the `?debug=fps` Canvas: that one is a measuring
  * tool and must never change quality under the person reading the meter.
- * `forceDecline` (`?adapt=force-decline`) replaces the measurement with a
- * steady decline, so tests reach the fallback without depending on the
- * machine's speed; it changes nothing unless someone opts in with the flag.
  */
-export function AdaptiveQuality({
-  measure,
-  forceDecline,
-}: {
-  measure: boolean;
-  forceDecline: boolean;
-}) {
+export function AdaptiveQuality({ measure }: { measure: boolean }) {
   const store = useLobbyStore();
-  const gl = useThree((s) => s.gl);
   const { run, moving } = useCameraMoving();
 
-  // The browser's own event, while this Canvas is mounted: tearing the Canvas
-  // down on purpose removes the listener before R3F releases the context.
-  useEffect(() => {
-    const canvas = gl.domElement;
-    const lost = () => applyContextLost(store);
-    canvas.addEventListener("webglcontextlost", lost);
-    return () => canvas.removeEventListener("webglcontextlost", lost);
-  }, [gl, store]);
-
-  if (forceDecline) return <ForcedDecline />;
   if (!measure || !moving) return null;
   return (
     <PerformanceMonitor

@@ -2,17 +2,15 @@
 
 import { ContactShadows, useTexture } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
-import { createContext, Suspense, useContext, useEffect, useRef } from "react";
+import { Suspense, useContext, useEffect, useRef } from "react";
 import { Shape, SRGBColorSpace } from "three";
 import type { LobbyCar } from "@/lib/lobby/types";
 import { CarLabel } from "./car-label";
 import { FallbackBoundary } from "./fallback-boundary";
-import { progressRatio, type ModelRegistry } from "./glb-loader";
+import { progressRatio } from "./glb-loader";
 import { useLobby, useLobbyStore } from "./lobby-store";
+import { RegistryContext } from "./registry";
 import { useHallActions } from "./use-hall-actions";
-
-/** The registry useCarLoader fills; provided by LobbyScene. */
-export const RegistryContext = createContext<ModelRegistry | null>(null);
 
 const PODIUM_RADIUS = 2.6;
 const PODIUM_HEIGHT = 0.12;

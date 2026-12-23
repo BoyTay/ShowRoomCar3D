@@ -26,7 +26,7 @@ const GRID = <div data-testid="grid-marker" />;
 describe("LobbyShell", () => {
   test("empty lobby: message and a link to /cars, no island, no grid", () => {
     const html = render(<LobbyShell empty island={ISLAND} grid={GRID} />);
-    expect(html).toContain("Showroom siêu xe 3D");
+    expect(html).toContain("Nghệ thuật cầm lái.");
     expect(html).toContain("Sảnh chưa có xe.");
     expect(html).toMatch(/<a[^>]*href="\/cars"/);
     expect(html).not.toContain("island-marker");
@@ -41,7 +41,7 @@ describe("LobbyShell", () => {
     expect(html).toContain("grid-marker");
     expect(html).not.toContain("Sảnh chưa có xe.");
     expect(html).toContain("Xe trong sảnh");
-    expect(html).toMatch(/<a[^>]*href="\/cars"[^>]*>Xem tất cả xe</);
+    expect(html).toMatch(/<a[^>]*href="\/cars"[^>]*>Xem danh sách xe</);
   });
 });
 

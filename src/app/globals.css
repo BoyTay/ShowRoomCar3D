@@ -97,6 +97,8 @@
   /* Champagne marks the selected item and nothing else. */
   --selected: #d8c7a0;
   --selected-foreground: #14171d;
+  /* The showroom's own light: its sign, its LED lines, the button inside. */
+  --gold: #e3c78f;
   --warning: #ecc07a;
   --info: #a9c4ee;
   --success: #93d3ad;
@@ -170,6 +172,32 @@
       translate: 110%;
       transition: translate 0.65s var(--ease-strong);
     }
+  }
+}
+
+/* The button into the showroom: glows under the pointer, gives when pressed. */
+@utility button-gold {
+  background: var(--gold);
+  color: #17140d;
+  transition:
+    background-color 0.18s,
+    box-shadow 0.35s,
+    translate 0.15s,
+    scale 0.15s;
+  --glow: 0 0 34px 4px rgb(255 190 96 / 42%);
+  &:focus-visible {
+    box-shadow: var(--glow);
+  }
+  @media (hover: hover) {
+    &:hover {
+      background: #f0d9a8;
+      box-shadow: var(--glow);
+    }
+  }
+  &:active {
+    translate: 0 2px;
+    background: #cfb179;
+    box-shadow: 0 0 14px rgb(255 190 96 / 30%);
   }
 }
 
@@ -258,6 +286,178 @@
       &::after {
         opacity: 1;
       }
+    }
+  }
+}
+
+/* The first screen of the home page. `data-gate` (lobby-island.tsx) says where
+   the visitor is: outside, entering, inside, or flat for the page without 3D. */
+@layer components {
+  .hall {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: calc(100svh - var(--header-height));
+    overflow: hidden;
+    background: #0a0d15;
+    color: #fff;
+    & > picture > img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    /* Dark behind the text; never over the door. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity 0.5s;
+      background: linear-gradient(
+        rgb(9 11 16 / 86%),
+        rgb(9 11 16 / 55%) 34%,
+        transparent 50%
+      );
+      @media (width >= 48rem) {
+        background: linear-gradient(
+          90deg,
+          rgb(9 11 16 / 88%),
+          rgb(9 11 16 / 62%) 26%,
+          transparent 50%
+        );
+      }
+    }
+    &:has([data-gate="entering"], [data-gate="inside"]) {
+      &::after,
+      .hero {
+        opacity: 0;
+      }
+      .hero {
+        pointer-events: none;
+        translate: -24px;
+      }
+      .hero-acts {
+        visibility: hidden;
+      }
+    }
+    &:has([data-gate="inside"]) > picture {
+      display: none;
+    }
+    &:has([data-gate="flat"]) {
+      .hero-enter,
+      .hero-load,
+      .hero-bar {
+        /* The button's own display is a utility, which wins over this layer. */
+        display: none !important;
+      }
+      @media (width < 48rem) {
+        .hero {
+          padding-block: 5rem 8.5rem;
+        }
+      }
+    }
+  }
+  .hall-canvas canvas {
+    animation: vt-in 0.8s both;
+  }
+  .hall-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    background: var(--background);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s;
+    &[data-on] {
+      opacity: 1;
+      transition-duration: 0.35s;
+    }
+  }
+  .hero {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 85rem;
+    margin-inline: auto;
+    padding: 1.5rem 1.25rem;
+    pointer-events: none;
+    transition:
+      opacity 0.5s,
+      translate 0.5s;
+    @media (width >= 48rem) {
+      justify-content: center;
+      padding-bottom: 5vh;
+    }
+    @media (width >= 64rem) {
+      padding-inline: 2.5rem;
+    }
+    & h1 {
+      max-width: 31rem;
+      font-size: clamp(2.35rem, 1.2rem + 3.1vw, 3.9rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      & span {
+        display: block;
+        margin-top: 0.55em;
+        font-size: clamp(1.2rem, 1rem + 0.85vw, 1.65rem);
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+        color: var(--gold);
+      }
+    }
+  }
+  .hero-text {
+    max-width: 32ch;
+    margin-top: 0.875rem;
+    font-size: 1.0625rem;
+    color: #d3d7de;
+  }
+  .hero-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    & > * {
+      pointer-events: auto;
+    }
+    @media (width < 48rem) {
+      /* Text on top, the building in the middle, the buttons at the foot. */
+      margin-top: auto;
+      & > a,
+      & > button {
+        flex: 1 1 100%;
+      }
+    }
+  }
+  .hero-load {
+    flex-basis: 100%;
+    min-height: 1.5em;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    color: #d3d7de;
+    @media (width < 48rem) {
+      order: -1;
+      text-align: center;
+    }
+  }
+  .hero-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 100vw;
+    height: 2px;
+    margin-left: -50vw;
+    transform-origin: 0 50%;
+    background: var(--gold);
+    transition:
+      scale 0.3s,
+      opacity 0.5s;
+    &[data-done] {
+      opacity: 0;
     }
   }
 }

@@ -6,6 +6,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import type { StoreApi } from "zustand/vanilla";
 import { Button } from "@/components/ui/button";
+import { useStore } from "zustand";
+import { gate } from "@/lib/lobby/gate";
 import { readLobbyState } from "@/lib/lobby/history";
 import { pickInitialMode } from "@/lib/lobby/mode";
 import type { LobbyCar } from "@/lib/lobby/types";
@@ -21,6 +23,7 @@ import { CarPanel } from "./car-panel";
 import { FallbackBoundary } from "./fallback-boundary";
 import { LOBBY_GRID_ID, LOBBY_HALL_ID } from "./ids";
 import { LobbyControls, LobbyHall } from "./lobby-controls";
+import { useLoadProgress } from "./use-load-progress";
 import { applyContextLost } from "./performance";
 import { readDevice } from "./read-device";
 import { useLobbyHistorySync } from "./use-hall-actions";
@@ -88,6 +91,7 @@ function LobbyIslandMounted({
     if (slug && index !== -1) {
       next.getState().focus(index);
       next.getState().select(slug);
+      gate.getState().arrive();
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the store needs browser-only facts, so it can only be made after mount.
     setStore(next);
@@ -130,13 +134,26 @@ function LobbyStage() {
   }));
   // "Try 3D again" removes the button that had focus: put it on the hall.
   const focusHall = useRef(false);
+  const phase = useStore(gate, (s) => s.phase);
+  const veil = useStore(gate, (s) => s.veil);
+  const inside = mode === "3d" && phase === "inside";
   useLobbyHistorySync();
+  useLoadProgress();
 
+  // In 2D nobody stands on the forecourt: back to 3D leads into the hall.
   useEffect(() => {
-    if (mode !== "3d" || !focusHall.current) return;
-    focusHall.current = false;
-    document.getElementById(LOBBY_HALL_ID)?.focus();
+    if (mode === "2d") gate.getState().leave3d();
   }, [mode]);
+
+  // Walking in hides the button that had focus, too.
+  useEffect(() => {
+    if (phase === "entering") focusHall.current = true;
+  }, [phase]);
+  useEffect(() => {
+    if (!inside || !focusHall.current) return;
+    focusHall.current = false;
+    document.getElementById(LOBBY_HALL_ID)?.focus({ preventScroll: true });
+  }, [inside]);
 
   // Ask for the 3D bundle only once the page has painted and gone quiet.
   useEffect(() => {
@@ -156,8 +173,8 @@ function LobbyStage() {
   }
 
   return (
-    <>
-      <LobbyHall active={mode === "3d"}>
+    <div className="contents" data-gate={mode === "2d" ? "flat" : phase}>
+      <LobbyHall active={inside}>
         {mode === "3d" && idle ? (
           <FallbackBoundary
             key={attempt}
@@ -167,12 +184,25 @@ function LobbyStage() {
             <LobbyCanvas />
           </FallbackBoundary>
         ) : null}
-        <LobbyControls />
+        {mode === "3d" ? (
+          <div className="hall-veil" data-on={veil || undefined} />
+        ) : null}
+        {mode === "2d" || inside ? <LobbyControls /> : null}
         <CarPanel />
       </LobbyHall>
+      {mode === "3d" && phase === "entering" ? (
+        <Button
+          type="button"
+          variant="scene"
+          className="absolute right-5 bottom-6 z-10 lg:right-10"
+          onClick={() => gate.getState().arrive()}
+        >
+          {t("skip")}
+        </Button>
+      ) : null}
 
       {mode === "2d" ? (
-        <div className="absolute inset-x-0 bottom-6 z-10 mx-auto flex w-full max-w-5xl flex-col items-start gap-3 px-6 text-sm text-white">
+        <div className="absolute inset-x-0 bottom-6 z-10 mx-auto flex w-full max-w-[85rem] flex-col items-start gap-3 px-5 text-sm text-white lg:px-10">
           {reason === "no-webgl2" ? (
             <p role="status">{t("noWebgl")}</p>
           ) : reason === "weak-device" ? (
@@ -213,6 +243,6 @@ function LobbyStage() {
           </a>
         </div>
       ) : null}
-    </>
+    </div>
   );
 }

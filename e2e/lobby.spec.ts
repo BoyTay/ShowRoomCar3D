@@ -6,6 +6,7 @@ import {
   lowPreloadUrls,
   THREE_MARKER,
 } from "./helpers/chunks";
+import { enterHall, openHall } from "./helpers/hall";
 import { chooseCurrency, chooseLanguage } from "./helpers/settings";
 import { adminClient, GUEST_A, signIn } from "./helpers/supabase";
 
@@ -59,7 +60,7 @@ test("trang chủ render HTML trước", async ({ request }) => {
   const response = await request.get("/");
   expect(response.status()).toBe(200);
   const html = await response.text();
-  expect(html).toMatch(/<h1[^>]*>[^<]*Showroom siêu xe 3D/);
+  expect(html).toMatch(/<h1[^>]*>[^<]*Nghệ thuật cầm lái/);
   for (const name of await hallCarNames()) expect(html).toContain(name);
   // Nothing of three / R3F in the initial HTML: the 3D bundle loads later.
   expect(html).not.toContain("@react-three");
@@ -123,6 +124,8 @@ test("WebGL tắt → lưới 2D", async ({ page }) => {
   await expect(grid(page)).toHaveCount(names.length);
   await expect(page.getByTestId("lobby-canvas")).toHaveCount(0);
   await expectNoViolations(page);
+  // There is no 3D showroom to walk into.
+  await expect(page.getByRole("button", { name: "Vào showroom" })).toBeHidden();
 });
 
 test("chuyển 3D/2D", async ({ page }) => {
@@ -143,6 +146,7 @@ test("chuyển 3D/2D", async ({ page }) => {
   );
   await expectNoViolations(page);
 
+  await enterHall(page);
   await page.getByRole("button", { name: "Chế độ 2D" }).click();
   await expect(page.getByTestId("lobby-canvas")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Chế độ 3D" })).toBeVisible();
@@ -160,10 +164,7 @@ test("chuyển 3D/2D", async ({ page }) => {
 
 test("sảnh sẵn sàng", async ({ page }) => {
   const names = await hallCarNames();
-  await page.goto("/");
-  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
-    timeout: 15_000,
-  });
+  await openHall(page);
   // One hidden marker per car; the local seed has no GLB, so none loads.
   const cars = page.locator('[data-testid^="lobby-car-"]');
   await expect(cars).toHaveCount(names.length);
@@ -214,10 +215,7 @@ const cameraMovingSeen = (page: Page) =>
   page.evaluate(() => (window as unknown as { __moving: string[] }).__moving);
 
 test("điều hướng xe bằng phím và nút", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
-    timeout: 15_000,
-  });
+  await openHall(page);
   const order = await slugsByX(page);
   expect(order.length).toBeGreaterThan(1);
   const first = order[0]!;
@@ -266,10 +264,7 @@ test("điều hướng xe bằng phím và nút", async ({ page }) => {
 
 test("giảm chuyển động: camera nhảy thẳng", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
-    timeout: 15_000,
-  });
+  await openHall(page);
   const order = await slugsByX(page);
   const start = await focusedSlug(page);
   const next = order[(order.indexOf(start) + 1) % order.length];
@@ -297,10 +292,7 @@ function parseCarName(name: string) {
 }
 
 test("nhãn xe khi focus, đổi tiền tệ và rê chuột", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
-    timeout: 15_000,
-  });
+  await openHall(page);
   const order = await slugsByX(page);
   const first = order[0]!;
   const canvas = page.getByTestId("lobby-canvas");
@@ -403,13 +395,6 @@ async function tabToCar(page: Page, slug: string, hallName?: string) {
     if (await target.evaluate((el) => el === document.activeElement)) return;
   }
   throw new Error(`Tab never reached the list button of ${slug}`);
-}
-
-async function openHall(page: Page, path = "/") {
-  await page.goto(path);
-  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
-    timeout: 15_000,
-  });
 }
 
 /** "Brand Model Year" of a car, read from its list button. */

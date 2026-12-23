@@ -252,14 +252,18 @@ export function UploadField({
       </div>
 
       {isModel ? null : (
-        <fieldset className="flex flex-col gap-3 rounded-md border p-3">
-          <legend className="px-1 text-sm">{t("metaTitle")}</legend>
-          <MetaField id={id} name="altVi" disabled={busy} />
-          <MetaField id={id} name="altEn" disabled={busy} />
-          <MetaField id={id} name="credit" disabled={busy} />
-          <MetaField id={id} name="license" disabled={busy} />
-          <MetaField id={id} name="sourceUrl" type="url" disabled={busy} />
-        </fieldset>
+        <details>
+          <summary className="w-fit cursor-pointer py-1 text-sm underline underline-offset-4">
+            {t("metaTitle")}
+          </summary>
+          <div className="mt-3 flex flex-col gap-3">
+            <MetaField id={id} name="altVi" disabled={busy} />
+            <MetaField id={id} name="altEn" disabled={busy} />
+            <MetaField id={id} name="credit" disabled={busy} />
+            <MetaField id={id} name="license" disabled={busy} />
+            <MetaField id={id} name="sourceUrl" type="url" disabled={busy} />
+          </div>
+        </details>
       )}
 
       <div aria-live="polite" className="flex flex-col gap-2">
@@ -295,7 +299,12 @@ export function UploadField({
         ) : null}
       </div>
 
-      <Button type="submit" loading={busy} className="self-start">
+      <Button
+        type="submit"
+        variant="outline"
+        loading={busy}
+        className="self-start"
+      >
         {t("submit")}
       </Button>
     </form>

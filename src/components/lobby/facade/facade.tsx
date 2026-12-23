@@ -319,7 +319,10 @@ export function Facade({
       if (e.pointerType === "mouse") mouse.current = at(e);
       invalidate();
     };
-    const onLeave = () => {
+    // Heard as "pointerout", which comes before React tells a dot or the label
+    // that the mouse is on it. "pointerleave" comes after, and took away the
+    // label they had just asked for.
+    const onOut = () => {
       mouse.current = null;
       pointAt(store, pointed, null);
       invalidate();
@@ -330,7 +333,7 @@ export function Facade({
       ["pointermove", onMove],
       ["pointerup", onUp],
       ["pointercancel", release],
-      ["pointerleave", onLeave],
+      ["pointerout", onOut],
     ] as const;
     for (const [type, run] of listeners) canvas.addEventListener(type, run);
     return () => {

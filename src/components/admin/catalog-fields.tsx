@@ -12,6 +12,9 @@ import { Select } from "@/components/ui/select";
 export const FORM_GRID =
   "grid max-w-2xl items-start gap-x-5 gap-y-4 sm:grid-cols-2 [&>:has(textarea)]:col-span-full [&>[role]]:col-span-full [&>button]:col-span-full [&>button]:justify-self-start [&>p]:col-span-full";
 
+/** One field per row, for the narrow form beside a list. */
+export const PANEL_FORM = "flex max-w-xl flex-col gap-4 [&>button]:self-start";
+
 /** What the user typed in a failed submit, else the saved value. */
 export function typed(state: SaveState, name: string, saved: string): string {
   return state && !state.ok && state.values

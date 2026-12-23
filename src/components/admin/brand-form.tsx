@@ -9,7 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { I18nText } from "@/lib/i18n-text";
 import {
-  FORM_GRID,
+  PANEL_FORM,
   SaveStatus,
   TextAreaField,
   TextField,
@@ -33,7 +33,7 @@ export function BrandForm({ brand }: { brand?: BrandValues }) {
   const p = `brand-${brand?.id ?? "new"}`;
 
   return (
-    <form action={action} className={FORM_GRID}>
+    <form action={action} className={PANEL_FORM}>
       {brand ? <input type="hidden" name="id" value={brand.id} /> : null}
       <TextField
         id={`${p}-name`}

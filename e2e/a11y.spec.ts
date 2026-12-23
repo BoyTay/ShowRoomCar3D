@@ -1,11 +1,28 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { openSettings } from "./helpers/settings";
-import { GUEST_A, signIn, STAFF } from "./helpers/supabase";
+import {
+  ADMIN,
+  adminClient,
+  GUEST_A,
+  signIn,
+  SOLVANE_MODEL_ID,
+  STAFF,
+} from "./helpers/supabase";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function expectNoViolations(page: Page) {
+  // Something half faded in has the wrong colours: let it finish.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) =>
+          a.playState !== "running" ||
+          a.effect?.getComputedTiming().endTime === Infinity,
+      ),
+  );
   const { violations } = await new AxeBuilder({ page })
     .withTags(WCAG_TAGS)
     .analyze();
@@ -54,6 +71,38 @@ test("/admin và /admin/hall không có lỗi truy cập", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
     await expectNoViolations(page);
   }
+});
+
+test("các trang sửa của quản trị không có lỗi truy cập", async ({ page }) => {
+  const { data: car } = await adminClient()
+    .from("cars")
+    .select("id")
+    .eq("slug", "solvane-aria-gt-2025")
+    .single();
+  await signIn(page, ADMIN);
+  await page.goto(`/admin/cars/${car!.id}`);
+  for (const name of ["Thông tin", "Thông số", "Ảnh", "Mô hình 3D", "Chỗ"]) {
+    await page.getByRole("tab", { name: new RegExp(`^${name}`) }).click();
+    await expectNoViolations(page);
+  }
+  for (const [path, heading] of [
+    ["/admin/models?edit=new", "Thêm mẫu xe"],
+    [`/admin/models/${SOLVANE_MODEL_ID}?edit=new`, "Thêm tuỳ chọn"],
+    ["/admin/brands?edit=new", "Thêm hãng"],
+  ] as const) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("heading", { level: 2, name: heading }),
+    ).toBeVisible();
+    await expectNoViolations(page);
+  }
+  await page.goto("/admin/users");
+  await page
+    .getByRole("button", { name: /^Đổi quyền/ })
+    .first()
+    .click();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await expectNoViolations(page);
 });
 
 // Every component on both grounds: one place to catch a colour that cannot be read.

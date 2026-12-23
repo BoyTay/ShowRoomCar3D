@@ -80,7 +80,7 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
     // bar takes the header's place, height included.
     <div
       data-area="admin"
-      className="light bg-background text-foreground grid flex-1 grid-cols-[minmax(0,1fr)] content-start [--header-height:4rem] lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:content-stretch lg:has-data-slim:grid-cols-[4.5rem_minmax(0,1fr)]"
+      className="light bg-background text-foreground grid flex-1 grid-cols-[minmax(0,1fr)] content-start [--header-height:4rem] has-data-savebar:[--savebar:4.25rem] lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:content-stretch lg:has-data-slim:grid-cols-[4.5rem_minmax(0,1fr)]"
     >
       <NextIntlClientProvider messages={messages}>
         <SideNav
@@ -88,7 +88,7 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
           slim={jar.get(MENU_COOKIE)?.value === "slim"}
         />
         <Toaster>
-          <div className="min-w-0">
+          <div className="flex min-w-0 flex-col overflow-x-clip">
             <div className="bg-background sticky top-0 z-30 flex h-(--header-height) items-center gap-2 border-b px-4 [view-transition-name:admin-bar] sm:gap-3 lg:px-9">
               <CarSearch />
               <Link
@@ -103,7 +103,7 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
               </Link>
               <UserButton />
             </div>
-            <div className="max-w-[80rem] px-4 pt-6 pb-24 lg:px-9">
+            <div className="flex w-full max-w-[80rem] flex-1 flex-col px-4 pt-6 pb-24 has-data-savebar:pb-0 lg:px-9">
               {children}
             </div>
           </div>

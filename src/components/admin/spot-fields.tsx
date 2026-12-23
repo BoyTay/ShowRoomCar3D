@@ -1,12 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
-import { type CarFormState, saveSpot } from "@/app/[locale]/admin/cars/actions";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
 import type { SpotId } from "@/lib/lobby/spots";
 import { cn } from "@/lib/utils";
-import { SaveStatus } from "./catalog-fields";
 import { FloorPlan } from "./hall-outline";
 
 /** A taken place and the car on it. */
@@ -16,19 +13,14 @@ type Taken = { spot: SpotId; carId: string; name: string };
  * Where a car stands in the hall: both floors seen from above, one radio per
  * place. A car with a place may take another car's, and the two trade.
  */
-export function SpotForm({
+export function SpotFields({
   carId,
   places,
 }: {
   carId: string;
   places: Taken[];
 }) {
-  const t = useTranslations("AdminCatalog.common");
   const tSlot = useTranslations("AdminCars.slot");
-  const [state, action, pending] = useActionState<CarFormState, FormData>(
-    saveSpot,
-    null,
-  );
   const own = places.find((p) => p.carId === carId)?.spot ?? "";
   const [picked, setPicked] = useState<SpotId | "">(own);
   const other = places.find((p) => p.spot === picked && p.carId !== carId);
@@ -46,8 +38,7 @@ export function SpotForm({
   });
 
   return (
-    <form action={action} className="flex max-w-5xl flex-col gap-4">
-      <input type="hidden" name="carId" value={carId} />
+    <>
       <fieldset className="grid gap-5 lg:grid-cols-2">
         <legend className="sr-only">{tSlot("legend")}</legend>
         {([1, 2] as const).map((floor) => (
@@ -98,10 +89,6 @@ export function SpotForm({
           ? tSlot("swap", { car: other.name, spot: own })
           : tSlot(blocked ? "full" : "hint")}
       </p>
-      <SaveStatus state={state} success={t("saved")} />
-      <Button type="submit" loading={pending} className="self-start">
-        {t("save")}
-      </Button>
-    </form>
+    </>
   );
 }

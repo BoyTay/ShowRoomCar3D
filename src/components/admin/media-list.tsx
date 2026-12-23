@@ -1,8 +1,13 @@
 "use client";
 
-import { IconArrowDown, IconArrowUp, IconTrash } from "@tabler/icons-react";
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconTrash,
+  IconVideo,
+} from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useId, useOptimistic, useState, useTransition } from "react";
 import {
   moveMedia,
   removeMedia,
@@ -14,6 +19,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { UploadError } from "@/lib/admin/upload-rules";
 import type { I18nText } from "@/lib/i18n-text";
+import { cn } from "@/lib/utils";
+import { Confirm } from "./confirm";
+import { useToast } from "./toaster";
 
 export type MediaItem = {
   id: string;
@@ -62,8 +70,8 @@ function MediaMetaForm({ item, n }: { item: MediaItem; n: number }) {
   ] as const;
 
   return (
-    <details className="w-full basis-full">
-      <summary className="w-fit cursor-pointer text-sm underline">
+    <details>
+      <summary className="w-fit cursor-pointer py-1 text-sm underline underline-offset-4">
         {t("editMeta")}
       </summary>
       <form
@@ -105,17 +113,54 @@ function MediaMetaForm({ item, n }: { item: MediaItem; n: number }) {
   );
 }
 
-/** The gallery of a car, in display order, with controls to reorder and delete items. */
+/** The list with the item at `from` taken to `to`. */
+function moved<T>(list: T[], from: number, to: number): T[] {
+  const next = list.slice();
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
+}
+
+/**
+ * The gallery of a car, in the order customers see it. Drag a picture to its
+ * place, or use the arrows: they work by keyboard and on a phone.
+ */
 export function MediaList({ items }: { items: MediaItem[] }) {
   const t = useTranslations("AdminCars.mediaList");
   const tu = useTranslations("AdminCars.upload");
-  const [error, setError] = useState<UploadError | null>(null);
+  const tc = useTranslations("AdminCatalog.common");
+  const tl = useTranslations("AdminCars.list");
+  const say = useToast();
   const [pending, startTransition] = useTransition();
+  const [saved, setSaved] = useOptimistic(items);
+  /** The picture being dragged and the place it is over. */
+  const [drag, setDrag] = useState<{ id: string; to: number } | null>(null);
+  const [removing, setRemoving] = useState<{ id: string; n: number } | null>(
+    null,
+  );
 
-  function run(action: () => ReturnType<typeof moveMedia>) {
+  const from = drag ? saved.findIndex((m) => m.id === drag.id) : -1;
+  const shown = drag && from >= 0 ? moved(saved, from, drag.to) : saved;
+
+  function move(id: string, to: number, undoing = false) {
+    const at = saved.findIndex((m) => m.id === id);
+    if (!undoing && (at < 0 || at === to)) return;
     startTransition(async () => {
-      const result = await action();
-      setError(result.ok ? null : result.error);
+      if (at >= 0) setSaved(moved(saved, at, to));
+      const result = await moveMedia({ mediaId: id, to });
+      if (!result.ok) say({ error: true, text: tu(`errors.${result.error}`) });
+      else if (undoing) say({ text: tl("undone") });
+      else say({ text: t("moved"), undo: () => move(id, at, true) });
+    });
+  }
+
+  function remove(id: string) {
+    startTransition(async () => {
+      const result = await removeMedia({ mediaId: id });
+      say(
+        result.ok
+          ? { text: tc("deleted") }
+          : { error: true, text: tu(`errors.${result.error}`) },
+      );
     });
   }
 
@@ -123,44 +168,89 @@ export function MediaList({ items }: { items: MediaItem[] }) {
     return <p className="text-muted-foreground text-sm">{t("empty")}</p>;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <p className="text-muted-foreground text-sm">{t("bundleNote")}</p>
-      {error ? (
-        <FormAlert tone="error">{tu(`errors.${error}`)}</FormAlert>
-      ) : null}
-      <ol className="flex flex-col gap-3">
-        {items.map((item, index) => {
+      <ol className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
+        {shown.map((item, index) => {
           const n = index + 1;
           return (
             <li
               key={item.id}
-              className="flex flex-wrap items-start gap-3 rounded-md border p-3"
-            >
-              {item.type === "video" ? (
-                <span className="bg-muted flex h-20 w-32 items-center justify-center rounded text-xs">
-                  {t("types.video")}
-                </span>
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element -- admin preview of a Storage file
-                <img
-                  src={item.src}
-                  alt={item.alt?.vi ?? ""}
-                  loading="lazy"
-                  className="h-20 w-32 rounded object-cover"
-                />
+              onDragOver={(e) => {
+                if (!drag) return;
+                e.preventDefault();
+                if (drag.id !== item.id && drag.to !== index)
+                  setDrag({ id: drag.id, to: index });
+              }}
+              onDrop={(e) => {
+                if (!drag) return;
+                e.preventDefault();
+                move(drag.id, drag.to);
+                setDrag(null);
+              }}
+              className={cn(
+                "flex min-w-0 flex-col gap-2 transition-opacity",
+                drag?.id === item.id && "opacity-50",
               )}
-              <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
-                <p className="font-medium">
+            >
+              <div
+                draggable={!pending}
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = "move";
+                  // Firefox starts a drag only with some data on it.
+                  e.dataTransfer.setData("text/plain", item.id);
+                  setDrag({ id: item.id, to: index });
+                }}
+                onDragEnd={() => setDrag(null)}
+                className="bg-muted text-muted-foreground relative grid aspect-video cursor-grab place-items-center overflow-hidden rounded-sm active:cursor-grabbing"
+              >
+                {item.type === "video" ? (
+                  <IconVideo aria-hidden="true" className="size-8" />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element -- admin preview of a Storage file
+                  <img
+                    src={item.src}
+                    alt={item.alt?.vi ?? ""}
+                    loading="lazy"
+                    draggable={false}
+                    className="absolute inset-0 size-full object-cover"
+                  />
+                )}
+              </div>
+              <div className="flex items-center gap-1">
+                <p className="mr-auto min-w-0 font-medium">
                   {n}. {t(`types.${item.type}`)}
                 </p>
-                <a
-                  href={item.src}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-fit underline"
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled={pending || index === 0}
+                  aria-label={t("moveUp", { n })}
+                  onClick={() => move(item.id, index - 1)}
                 >
-                  {t("open")}
-                </a>
+                  <IconArrowLeft aria-hidden />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled={pending || index === shown.length - 1}
+                  aria-label={t("moveDown", { n })}
+                  onClick={() => move(item.id, index + 1)}
+                >
+                  <IconArrowRight aria-hidden />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled={pending}
+                  aria-label={t("remove", { n })}
+                  onClick={() => setRemoving({ id: item.id, n })}
+                  className="text-destructive"
+                >
+                  <IconTrash aria-hidden />
+                </Button>
+              </div>
+              <div className="text-muted-foreground flex min-w-0 flex-col gap-0.5 text-sm">
                 {item.credit ? (
                   <p>
                     {t("credit")}: {item.credit}
@@ -171,66 +261,41 @@ export function MediaList({ items }: { items: MediaItem[] }) {
                     {t("license")}: {item.license}
                   </p>
                 ) : null}
-                {item.sourceUrl ? (
-                  <p className="break-all">
-                    {t("source")}:{" "}
+                <p className="flex flex-wrap gap-x-4">
+                  <a
+                    href={item.src}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="py-1 underline underline-offset-4"
+                  >
+                    {t("open")}
+                  </a>
+                  {item.sourceUrl ? (
                     <a
                       href={item.sourceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="underline"
+                      className="py-1 underline underline-offset-4"
                     >
-                      {item.sourceUrl}
+                      {t("source")}
                     </a>
-                  </p>
-                ) : null}
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon-sm"
-                  disabled={pending || index === 0}
-                  aria-label={t("moveUp", { n })}
-                  onClick={() =>
-                    run(() => moveMedia({ mediaId: item.id, direction: "up" }))
-                  }
-                >
-                  <IconArrowUp aria-hidden />
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon-sm"
-                  disabled={pending || index === items.length - 1}
-                  aria-label={t("moveDown", { n })}
-                  onClick={() =>
-                    run(() =>
-                      moveMedia({ mediaId: item.id, direction: "down" }),
-                    )
-                  }
-                >
-                  <IconArrowDown aria-hidden />
-                </Button>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="icon-sm"
-                  disabled={pending}
-                  aria-label={t("remove", { n })}
-                  onClick={() => {
-                    if (window.confirm(t("confirmRemove")))
-                      run(() => removeMedia({ mediaId: item.id }));
-                  }}
-                >
-                  <IconTrash aria-hidden />
-                </Button>
+                  ) : null}
+                </p>
               </div>
               <MediaMetaForm item={item} n={n} />
             </li>
           );
         })}
       </ol>
+      <Confirm
+        open={removing !== null}
+        title={t("removeTitle", { n: removing?.n ?? 0 })}
+        text={t("confirmRemove")}
+        action={tc("delete")}
+        danger
+        onClose={() => setRemoving(null)}
+        onConfirm={() => removing && remove(removing.id)}
+      />
     </div>
   );
 }

@@ -426,6 +426,16 @@ test("nhãn xe khi focus, đổi tiền tệ và rê chuột", async ({ page }) 
     );
   await expect.poll(cursor).toBe("pointer");
 
+  // From the car up to its dot: the label stays (it lingers 350 ms when the
+  // mouse leaves a car, so look after that).
+  const dot = await page.locator(`[data-car="${middle}"]`).boundingBox();
+  if (!dot) throw new Error("the car has no dot");
+  await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2, {
+    steps: 4,
+  });
+  await page.waitForTimeout(600);
+  await expect(label).toContainText(middleName.brandModel);
+
   // Leaving the cars clears the hover.
   await page.mouse.move(box.x + 4, box.y + box.height - 4);
   await expect(label).toHaveCount(0);
@@ -561,9 +571,11 @@ test("Esc đóng bảng, đổi ngôn ngữ khi bảng đóng và khi bảng m�
   await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
     timeout: 15_000,
   });
-  await expect(
-    page.getByRole("button", { name: "Previous car" }),
-  ).toBeVisible();
+  // The old hall answers "ready" until the English one replaces it, which on a
+  // busy CI machine takes longer than the usual wait.
+  await expect(page.getByRole("button", { name: "Previous car" })).toBeVisible({
+    timeout: 30_000,
+  });
   await tabToCar(page, SOLVANE, "3D showroom hall");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/en\/cars\/solvane-aria-gt-2025$/);
@@ -819,7 +831,8 @@ test("đóng sảnh 3D chủ động không bị coi là mất ngữ cảnh", as
   await openHall(page);
   await page.getByRole("button", { name: "Chế độ 2D" }).click();
   await expect(page.getByTestId("lobby-canvas")).toHaveCount(0);
-  // R3F frees the renderer (forceContextLoss) about half a second later.
+  // The renderer gives its context back about half a second later (see
+  // release-later.ts).
   await page.waitForTimeout(1_500);
   await expect(page.getByText("Sảnh 3D gặp sự cố")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Chế độ 3D" })).toBeVisible();

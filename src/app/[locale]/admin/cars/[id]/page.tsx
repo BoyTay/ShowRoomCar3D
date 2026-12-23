@@ -1,19 +1,18 @@
+import { IconExternalLink } from "@tabler/icons-react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BackLink } from "@/components/admin/parts";
 import { z } from "zod";
-import {
-  CarDescriptionForm,
-  CarForm,
-  LicenseForm,
-  PublishToggle,
-  SpecsForm,
-} from "@/components/admin/car-forms";
+import { CarEditor } from "@/components/admin/car-editor";
 import { Car3dButton } from "@/components/catalog/car-3d-button";
-import { SpotForm } from "@/components/admin/spot-form";
 import { MediaList, type MediaItem } from "@/components/admin/media-list";
+import { MediaUpload } from "@/components/admin/media-upload";
+import { BackLink } from "@/components/admin/parts";
+import { PublishSwitch } from "@/components/admin/publish-switch";
 import { UploadField } from "@/components/admin/upload-field";
+import { buttonVariants } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Link } from "@/i18n/navigation";
 import { publicAssetUrl } from "@/lib/assets";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
@@ -21,29 +20,7 @@ import { isSpotId } from "@/lib/lobby/spots";
 import { toI18nText } from "@/lib/i18n-text";
 import { createServerSupabase } from "@/lib/supabase/server";
 
-function Section({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section
-      aria-labelledby={id}
-      className="grid gap-4 border-t pt-6 xl:grid-cols-[12rem_minmax(0,1fr)] xl:gap-8"
-    >
-      <h2 id={id} className="text-lg font-semibold">
-        {title}
-      </h2>
-      <div className="flex min-w-0 flex-col gap-4">{children}</div>
-    </section>
-  );
-}
-
-async function CarEditor({ params }: { params: Promise<{ id: string }> }) {
+async function EditCar({ params }: { params: Promise<{ id: string }> }) {
   const [user, t, { id }] = await Promise.all([
     getCurrentUser(),
     getTranslations("AdminCars"),
@@ -117,140 +94,135 @@ async function CarEditor({ params }: { params: Promise<{ id: string }> }) {
       : [],
   );
 
+  const description = toI18nText(c.description);
+  const fullName = `${carName} ${c.year}`;
+
   return (
     <>
-      <BackLink href="/admin/cars">{t("edit.back")}</BackLink>
-      <h1 className="text-2xl font-semibold">{c.slug}</h1>
-
-      <Section id="car-publication" title={t("edit.publication")}>
-        <PublishToggle carId={c.id} published={c.is_published} />
-      </Section>
-
-      <Section id="car-general" title={t("edit.general")}>
-        <CarForm
-          models={models.data.map((m) => ({
-            id: m.id,
-            label: `${m.brands?.name ?? ""} ${m.name}`.trim(),
-          }))}
-          car={{
-            id: c.id,
-            modelId: c.model_id,
-            slug: c.slug,
-            vin: c.vin,
-            year: c.year,
-            price: c.price,
-            condition: c.condition,
-            fuelType: c.fuel_type,
-            mileageKm: c.mileage_km,
-            description: toI18nText(c.description),
-          }}
-        />
-      </Section>
-
-      <Section id="car-specs" title={t("edit.specs")}>
-        <SpecsForm
-          carId={c.id}
-          specs={
-            specs
-              ? {
-                  horsepower: specs.horsepower,
-                  torqueNm: specs.torque_nm,
-                  topSpeedKmh: specs.top_speed_kmh,
-                  accel0100: specs.accel_0_100,
-                  transmission: specs.transmission,
-                }
-              : null
-          }
-        />
-      </Section>
-
-      <Section id="car-description" title={t("edit.description")}>
-        <CarDescriptionForm
-          car={{
-            id: c.id,
-            modelId: c.model_id,
-            slug: c.slug,
-            vin: c.vin,
-            year: c.year,
-            price: c.price,
-            condition: c.condition,
-            fuelType: c.fuel_type,
-            mileageKm: c.mileage_km,
-            description: toI18nText(c.description),
-          }}
-        />
-      </Section>
-
-      <Section id="car-media" title={t("edit.media")}>
-        <p className="text-muted-foreground text-sm">
-          {c.thumbnail_url
-            ? t("mediaSection.hasCover")
-            : t("mediaSection.noCover")}
-        </p>
-        <UploadField
-          carId={c.id}
-          kind="cover"
-          accept="image/jpeg,image/webp,.jpg,.jpeg,.webp"
-        />
-        <UploadField
-          carId={c.id}
-          kind="image"
-          accept="image/jpeg,image/webp,.jpg,.jpeg,.webp"
-        />
-        <UploadField
-          carId={c.id}
-          kind="panorama"
-          accept="image/jpeg,image/webp,.jpg,.jpeg,.webp"
-        />
-        <UploadField carId={c.id} kind="video" accept="video/mp4,.mp4" />
-        <h3 className="font-medium">{t("mediaList.title")}</h3>
-        <MediaList items={mediaItems} />
-      </Section>
-
-      <Section id="car-license" title={t("edit.license")}>
-        <LicenseForm
-          carId={c.id}
-          license={{
-            modelLicense: c.model_license,
-            modelAuthor: c.model_author,
-            modelSourceUrl: c.model_source_url,
-            modelDownloadedAt: c.model_downloaded_at,
-          }}
-        />
-      </Section>
-
-      <Section id="car-model3d" title={t("edit.model3d")}>
-        <p className="text-muted-foreground text-sm">
-          {c.glb_url ? t("model.has") : t("model.none")}
-        </p>
-        {c.glb_url ? (
-          <div className="flex flex-wrap items-center gap-4">
-            <Car3dButton
-              glbUrl={publicAssetUrl("car-models", c.glb_url)}
-              name={carName}
-              label={t("model.preview3d")}
-            />
-            <a
-              href={publicAssetUrl("car-models", c.glb_url)}
-              target="_blank"
-              rel="noreferrer"
-              className="w-fit text-sm underline"
-            >
-              {t("model.open")}
-            </a>
+      <div className="flex flex-col gap-2">
+        <BackLink href="/admin/cars">{t("edit.back")}</BackLink>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <h1 className="text-[1.75rem] leading-tight">{fullName}</h1>
+            <p className="text-muted-foreground mt-1 font-mono text-sm break-all">
+              {c.slug}
+            </p>
           </div>
-        ) : null}
-        <UploadField
-          carId={c.id}
-          kind="model"
-          accept=".glb,model/gltf-binary"
-          hasLicense={hasLicense}
-        />
-      </Section>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <PublishSwitch
+              carId={c.id}
+              name={fullName}
+              published={c.is_published}
+            />
+            {/* No prefetch: one of a hidden car stays behind as its page's
+                first HTML, without the photo, after the car is shown. */}
+            <Link
+              href={`/cars/${c.slug}`}
+              prefetch={false}
+              target="_blank"
+              className={buttonVariants({ variant: "outline" })}
+            >
+              <IconExternalLink aria-hidden="true" />
+              {t("edit.view")}
+            </Link>
+          </div>
+        </div>
+      </div>
 
-      <Section id="car-slot" title={t("edit.slot")}>
-        <SpotForm carId={c.id} places={places} />
-      </Section>
+      <CarEditor
+        car={{
+          id: c.id,
+          modelId: c.model_id,
+          slug: c.slug,
+          vin: c.vin,
+          year: c.year,
+          price: c.price,
+          condition: c.condition,
+          fuelType: c.fuel_type,
+          mileageKm: c.mileage_km,
+          description,
+        }}
+        models={models.data.map((m) => ({
+          id: m.id,
+          label: `${m.brands?.name ?? ""} ${m.name}`.trim(),
+        }))}
+        specs={
+          specs
+            ? {
+                horsepower: specs.horsepower,
+                torqueNm: specs.torque_nm,
+                topSpeedKmh: specs.top_speed_kmh,
+                accel0100: specs.accel_0_100,
+                transmission: specs.transmission,
+              }
+            : null
+        }
+        license={{
+          modelLicense: c.model_license,
+          modelAuthor: c.model_author,
+          modelSourceUrl: c.model_source_url,
+          modelDownloadedAt: c.model_downloaded_at,
+        }}
+        places={places}
+        cover={
+          c.thumbnail_url ? publicAssetUrl("car-media", c.thumbnail_url) : null
+        }
+        ready={{
+          cover: !!c.thumbnail_url,
+          description: !!description?.vi,
+          model: !!c.glb_url,
+        }}
+        photos={
+          <>
+            <section
+              aria-labelledby="car-media"
+              className="flex flex-col gap-3"
+            >
+              <h2 id="car-media" className="text-lg font-semibold">
+                {t("mediaList.title")}
+              </h2>
+              <MediaList items={mediaItems} />
+            </section>
+            <MediaUpload carId={c.id} hasCover={!!c.thumbnail_url} />
+          </>
+        }
+        modelFile={
+          <section
+            aria-labelledby="car-model3d"
+            className="flex flex-col gap-4"
+          >
+            <h2 id="car-model3d" className="text-lg font-semibold">
+              {t("edit.model3d")}
+            </h2>
+            <p className="text-muted-foreground text-sm">
+              {c.glb_url ? t("model.has") : t("model.none")}
+            </p>
+            {c.glb_url ? (
+              <div className="flex flex-wrap items-center gap-4">
+                <Car3dButton
+                  glbUrl={publicAssetUrl("car-models", c.glb_url)}
+                  name={carName}
+                  label={t("model.preview3d")}
+                />
+                <a
+                  href={publicAssetUrl("car-models", c.glb_url)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-fit text-sm underline underline-offset-4"
+                >
+                  {t("model.open")}
+                </a>
+              </div>
+            ) : null}
+            <UploadField
+              carId={c.id}
+              kind="model"
+              accept=".glb,model/gltf-binary"
+              hasLicense={hasLicense}
+            />
+          </section>
+        }
+      />
     </>
   );
 }
@@ -259,9 +231,16 @@ export default function AdminCarPage({
   params,
 }: PageProps<"/[locale]/admin/cars/[id]">) {
   return (
-    <main className="flex flex-col gap-6">
-      <Suspense>
-        <CarEditor params={params} />
+    <main className="flex flex-1 flex-col gap-6">
+      <Suspense
+        fallback={
+          <>
+            <Skeleton className="h-14 w-72" />
+            <Skeleton className="h-96 rounded-lg" />
+          </>
+        }
+      >
+        <EditCar params={params} />
       </Suspense>
     </main>
   );

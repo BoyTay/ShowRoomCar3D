@@ -320,19 +320,26 @@
       "title": "Users",
       "search": "Search",
       "searchLabel": "Search by email or name",
-      "email": "Email",
-      "fullName": "Name",
       "role": "Role",
-      "createdAt": "Created",
       "change": "Change role",
-      "save": "Save",
-      "saved": "Role changed.",
-      "confirm": "Change the role of {email} to {role}?",
+      "saved": "{name} is now {role}.",
+      "confirm": "The new role takes effect as soon as you confirm.",
       "empty": "No users match.",
       "prev": "Previous page",
       "next": "Next page",
-      "pageOf": "Page {page} of {pages} · {total} users",
-      "you": "you"
+      "pageOf": "Page {page} of {pages}, {total} users",
+      "you": "you",
+      "intro": "Everyone has one role. A new role takes effect at once.",
+      "changeFor": "Change the role of {name}",
+      "apply": "Change to {role}",
+      "now": "{role} (current)",
+      "pick": "{role}",
+      "since": "Joined {date}",
+      "may": {
+        "customer": "Browses cars and saves favourites. Cannot open the admin area.",
+        "staff": "Adds, edits, shows and hides cars, and places them in the hall.",
+        "admin": "Everything staff can do, and changes other people’s roles."
+      }
     },
     "roles": {
       "customer": "Customer",
@@ -345,7 +352,8 @@
       "last_admin": "There must be at least one admin. Promote someone else first.",
       "not_found": "This user was not found.",
       "invalid": "The request is not valid."
-    }
+    },
+    "cancel": "Cancel"
   },
   "Cars": {
     "title": "Cars for sale",
@@ -539,7 +547,6 @@
       "descriptionHint": "Leave both empty for no description. If you fill one in, Vietnamese is required.",
       "fieldInvalid": "This value is not valid.",
       "empty": "Nothing here yet.",
-      "yes": "Yes",
       "errors": {
         "forbidden": "You are not allowed to do this.",
         "invalid": "Please check the highlighted fields.",
@@ -552,13 +559,15 @@
         "license_required": "The model licence is not valid: it needs a licence that allows commercial use, an author and a source page.",
         "spot_taken": "Another car has just taken this place. Choose a free one.",
         "spot_changed": "Someone else just changed this place. The plan is up to date again, please pick once more."
-      }
+      },
+      "editName": "Edit {name}"
     },
     "brands": {
       "title": "Brands",
       "add": "Add brand",
       "country": "Country",
-      "models": "Models"
+      "intro": "A new brand name shows on every car of that brand.",
+      "uses": "{models, plural, one {# model} other {# models}}, {cars, plural, one {# car} other {# cars}}"
     },
     "models": {
       "title": "Car models",
@@ -566,10 +575,10 @@
       "brand": "Brand",
       "bodyType": "Body type",
       "back": "Back to car models",
-      "manage": "Manage",
       "noBrands": "Add at least one brand before adding a car model.",
       "addBrand": "Go to brands",
-      "details": "Model details"
+      "intro": "Every car belongs to a model. Paint, wheels and interior are set per model.",
+      "uses": "{cars, plural, one {# car} other {# cars}}"
     },
     "options": {
       "title": "Configuration options",
@@ -589,7 +598,13 @@
       "valueHexHint": "Format #RRGGBB, e.g. #B3121B. May be empty.",
       "isDefault": "Default option of this type",
       "default": "Default",
-      "confirmDelete": "Delete option “{name}”?"
+      "confirmDelete": "Delete option “{name}”?",
+      "intro": "The paints, wheels and interiors customers can pick in the 3D room.",
+      "count": "{count, plural, one {# option} other {# options}}",
+      "manage": "{count, plural, one {# option} other {# options}} of {name}",
+      "noExtra": "No extra cost",
+      "delete": "Delete option",
+      "deleteText": "Customers can no longer pick it. This cannot be undone."
     }
   },
   "AdminCars": {
@@ -654,11 +669,18 @@
       "general": "General information",
       "specs": "Specifications",
       "description": "Description",
-      "media": "Photos and videos",
       "model3d": "3D model",
       "license": "Model licence",
       "slot": "Showroom position",
-      "publication": "Visibility for customers"
+      "view": "View car page",
+      "tabs": "Parts of the car",
+      "tab": {
+        "info": "Information",
+        "specs": "Specifications",
+        "photos": "Photos",
+        "model": "3D model",
+        "hall": "Place in the hall"
+      }
     },
     "fields": {
       "model": "Car model",
@@ -689,7 +711,8 @@
       "sourceUrl": "Model source page",
       "sourceUrlHint": "The https address of the model page, not a download link.",
       "downloadedAt": "Downloaded on",
-      "hint": "All four fields are required before a 3D model can be attached. Only licences that allow commercial use are accepted."
+      "hint": "All four fields are required before a 3D model can be attached. Only licences that allow commercial use are accepted.",
+      "pick": "Choose a licence"
     },
     "slot": {
       "legend": "Choose a place for the car",
@@ -707,15 +730,8 @@
       "full": "Places with another car cannot be chosen, because this car has no place to trade.",
       "hint": "The glass front is at the bottom of the plan. Visitors outside see places T1, T4 and T5 best."
     },
-    "publish": {
-      "show": "Show car",
-      "hide": "Hide car",
-      "hintHidden": "The car is hidden: customers do not see it in the list or on its page.",
-      "hintShown": "The car is visible to customers."
-    },
     "save": "Save",
     "upload": {
-      "fileLabel": "File",
       "submit": "Upload",
       "metaTitle": "Credits (optional)",
       "altVi": "Image description (Vietnamese)",
@@ -783,20 +799,27 @@
         "texture_unreadable": "Texture cannot be measured: {detail}. Embed PNG, JPEG or WebP textures.",
         "external_resource": "The model links to files outside itself (an image or buffer with a link or data: URI). Everything must be inside the GLB.",
         "missing_material": "Missing material {detail}."
+      },
+      "add": "Add a file",
+      "short": {
+        "cover": "Cover",
+        "image": "Photo",
+        "panorama": "Panorama",
+        "video": "Video"
       }
     },
     "mediaList": {
-      "title": "Current images, panoramas and videos",
+      "title": "Photos, panoramas and videos",
       "empty": "No images or videos yet.",
       "types": {
         "image": "Image",
         "panorama": "Panorama",
         "video": "Video"
       },
-      "moveUp": "Move item {n} up",
-      "moveDown": "Move item {n} down",
+      "moveUp": "Move item {n} earlier",
+      "moveDown": "Move item {n} later",
       "remove": "Delete item {n}",
-      "confirmRemove": "Delete this item and its file? This cannot be undone.",
+      "confirmRemove": "This item and its file will be deleted. This cannot be undone.",
       "open": "Open file",
       "editMeta": "Edit details",
       "editMetaFor": "Details of item {n}",
@@ -805,11 +828,9 @@
       "credit": "Author",
       "license": "Licence",
       "source": "Source",
-      "bundleNote": "The first item is the cover image of the car page."
-    },
-    "mediaSection": {
-      "noCover": "No cover image yet: a cover image is required to show the car to visitors.",
-      "hasCover": "The car has a cover image."
+      "bundleNote": "Drag photos into order, or use the arrow buttons. The first item is the largest on the car page.",
+      "removeTitle": "Delete item {n}?",
+      "moved": "Photo order changed."
     },
     "model": {
       "has": "The car has a 3D model.",
@@ -820,6 +841,27 @@
     "condition": {
       "new": "new",
       "used": "used"
+    },
+    "bar": {
+      "clean": "No unsaved changes.",
+      "unsaved": "Unsaved changes",
+      "failed": "Something could not be saved. See the error in the open tab.",
+      "leave": "There are unsaved changes. Leave the page and discard them?"
+    },
+    "preview": {
+      "title": "What customers see",
+      "cover": {
+        "has": "Has a cover image",
+        "lacks": "No cover image"
+      },
+      "description": {
+        "has": "Has a Vietnamese description",
+        "lacks": "No Vietnamese description"
+      },
+      "model": {
+        "has": "Has a 3D model",
+        "lacks": "No 3D model"
+      }
     }
   },
   "AdminHall": {

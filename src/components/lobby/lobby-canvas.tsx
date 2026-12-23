@@ -1,34 +1,19 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
-import { lobbyOverviewPose } from "@/lib/lobby/camera";
 import { gate } from "@/lib/lobby/gate";
 import type { Quality } from "@/lib/lobby/types";
 import { usePrefersReducedMotion } from "@/lib/reduced-motion";
 import { CanvasGuard } from "./canvas-guard";
+import { CarLabel } from "./car-label";
 import { Facade } from "./facade/facade";
 import { FpsCounter, FpsMeter } from "./fps-meter";
-import { memoizeRetrying } from "./glb-loader";
+import { LoadingOverlay } from "./loading-overlay";
 import { useLobby } from "./lobby-store";
 import { RegistryContext } from "./registry";
 import { useCarLoader } from "./use-car-loader";
-
-const loadHall = memoizeRetrying(() => import("./hall"));
-/** Made anew for every Canvas: React.lazy remembers a failed import for good. */
-const newHall = () => ({
-  Scene: lazy(() => loadHall().then((m) => ({ default: m.HallScene }))),
-  Overlay: lazy(() => loadHall().then((m) => ({ default: m.HallOverlay }))),
-});
 
 function hasFlag(name: string, value: string): boolean {
   try {
@@ -42,7 +27,7 @@ function hasFlag(name: string, value: string): boolean {
 const FACADE_RATIO: Record<Quality, number> = { high: 1.6, low: 1.5 };
 const LEAST_RATIO = 0.8;
 
-/** Loads the cars' models for the building and the hall alike. */
+/** Loads the cars' models. */
 function Cars({ children }: { children: ReactNode }) {
   const registry = useCarLoader();
   return (
@@ -68,31 +53,22 @@ function useOnScreen() {
 }
 
 /**
- * The 3D part of `/`: the building outside, then the hall. Loaded only through
+ * The 3D part of `/`: the showroom from outside, then its hall. Loaded only through
  * next/dynamic (ssr: false) from LobbyIsland, so nothing of three/R3F reaches
  * the initial bundle.
  */
 export default function LobbyCanvas() {
   const quality = useLobby((s) => s.quality);
-  const cars = useLobby((s) => s.cars);
   const ready = useLobby((s) => s.ready);
   const inside = useStore(gate, (s) => s.phase === "inside");
-  const drawn = useStore(gate, (s) => s.drawn);
   const reduced = usePrefersReducedMotion();
   const [root, onScreen] = useOnScreen();
-  // The hall's camera starts at the overview; LobbyCamera takes over.
-  const overview = useMemo(
-    () => lobbyOverviewPose(cars.map((c) => c.slot)),
-    [cars],
-  );
   // ssr: false, so location exists on the first render.
   const [fps] = useState(() => hasFlag("debug", "fps"));
   // Test-only opt-in: plays a steady FPS decline (see CanvasGuard).
   const [forced] = useState(() => hasFlag("adapt", "force-decline"));
-  const [Hall] = useState(newHall);
   const fpsRef = useRef<HTMLOutputElement>(null);
-  // The drei <Html> labels portal into this layer laid over the canvas.
-  const overlay = useRef<HTMLDivElement>(null);
+  const label = useRef<HTMLDivElement>(null);
   // Changes only if this component mounts again (lets tests spot a remount).
   const [canvasId] = useState(() => Math.random().toString(36).slice(2));
 
@@ -109,13 +85,9 @@ export default function LobbyCanvas() {
     if (ready) performance.mark("lobby-ready");
   }, [ready]);
 
-  // The hall's own code comes once the building stands.
-  useEffect(() => {
-    if (drawn) void loadHall().catch(() => {});
-  }, [drawn]);
   useEffect(() => () => gate.getState().setDrawn(false), []);
 
-  const moving = !inside && !still && onScreen;
+  const moving = !still && onScreen;
   return (
     <div
       ref={root}
@@ -129,45 +101,41 @@ export default function LobbyCanvas() {
         aria-hidden="true"
         className="hall-canvas"
         frameloop={fps || moving ? "always" : "demand"}
-        dpr={inside ? (quality === "high" ? [1, 2] : 1) : ratio}
+        dpr={ratio}
         shadows={false}
-        camera={{ fov: 40, position: overview.position }}
-        // Outside, a finger on the picture scrolls the page.
+        // A finger that moves up or down scrolls the page.
         style={{
           position: "absolute",
           inset: 0,
-          touchAction: inside ? "none" : "pan-y",
+          touchAction: "pan-y",
         }}
-        onCreated={({ camera }) => {
-          camera.lookAt(...overview.target);
-          performance.mark("lobby-first-frame");
-        }}
+        onCreated={() => performance.mark("lobby-first-frame")}
       >
         <CanvasGuard forceDecline={forced} />
         <Cars>
-          {inside ? (
-            <Suspense fallback={null}>
-              <Hall.Scene overlay={overlay} measure={!fps && !forced} />
-            </Suspense>
-          ) : (
-            <Facade
-              measure={!fps && !forced}
-              still={still}
-              onSlow={() => {
-                if (ratio <= LEAST_RATIO) return false;
-                setScale((s) => s * 0.8);
-                return true;
-              }}
-              onStill={() => setTooSlow(true)}
-            />
-          )}
+          <Facade
+            measure={!fps && !forced}
+            still={still}
+            labelRef={label}
+            onSlow={() => {
+              if (ratio <= LEAST_RATIO) return false;
+              setScale((s) => s * 0.8);
+              return true;
+            }}
+            onStill={() => setTooSlow(true)}
+          />
         </Cars>
         {fps ? <FpsCounter output={fpsRef} /> : null}
       </Canvas>
       {inside ? (
-        <Suspense fallback={null}>
-          <Hall.Overlay overlay={overlay} />
-        </Suspense>
+        <>
+          {/* Keeps the names below readable over the lit floor. */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-linear-to-t from-black/85 via-black/55 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 isolate overflow-hidden">
+            <CarLabel ref={label} />
+          </div>
+          <LoadingOverlay />
+        </>
       ) : null}
       {fps ? <FpsMeter ref={fpsRef} /> : null}
     </div>

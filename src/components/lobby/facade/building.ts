@@ -12,7 +12,8 @@ import {
   TextureLoader,
   TorusGeometry,
 } from "three";
-import { LAMP_ROWS, SPOTS, UPPER as UP } from "@/lib/lobby/walk";
+import { SPOTS, UPPER as UP, type SpotId } from "@/lib/lobby/spots";
+import { LAMP_ROWS } from "@/lib/lobby/walk";
 import { Boxes, copies, drawn, group, pane, random, type Copy } from "./kit";
 import { DEPTH, HALF, type Materials } from "./materials";
 import { addSigns } from "./sign";
@@ -41,11 +42,12 @@ export type Building = {
 /**
  * The showroom: two floors behind a glass front, built from plain shapes.
  * Metres; the glass stands at z = 0 and the forecourt lies towards +z.
- * `photos` hang lit on the back wall. `onRedraw`: a texture came in late.
+ * `taken`: the places with a car. `photos` hang lit on the back wall. `onRedraw`: a texture came in late.
  */
 export function createBuilding(
   m: Materials,
-  photos: (string | null)[],
+  taken: SpotId[],
+  photos: string[],
   onRedraw: () => void,
 ): Building {
   const { metal, dark, stone, glass, lamp, led } = m;
@@ -226,6 +228,8 @@ export function createBuilding(
     parent.add(mesh);
   };
   const turntable = group(world, SPOTS[0]!.x, 0, SPOTS[0]!.z);
+  // The turntable and the two plinths stay; a place on the bare floor is only
+  // marked when a car stands on it.
   SPOTS.forEach((p, i) => {
     if (i === 0) {
       const disc = new Mesh(new CylinderGeometry(3.1, 3.15, 0.16, 72), stone);
@@ -242,6 +246,7 @@ export function createBuilding(
       ring(world, 2.76, p.x, 0.29, p.z);
       return;
     }
+    if (!taken.includes(p.id)) return;
     const at = (x: number, y: number, z: number): [number, number, number] => [
       p.x + x * Math.cos(p.r) + z * Math.sin(p.r),
       p.y + y,

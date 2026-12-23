@@ -453,14 +453,14 @@ isOneToOne: false
                   ]
                 },"showroom_slots": {
                   Row: {
-                    "car_id": string,"id": string,"pos_x": number,"pos_y": number,"pos_z": number,"rot_y": number,"scale": number
+                    "car_id": string,"id": string,"pos_x": number,"pos_y": number,"pos_z": number,"rot_y": number,"scale": number,"spot": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "car_id": string,"id"?: string,"pos_x": number,"pos_y": number,"pos_z": number,"rot_y"?: number,"scale"?: number
+                    "car_id": string,"id"?: string,"pos_x"?: number,"pos_y"?: number,"pos_z"?: number,"rot_y"?: number,"scale"?: number,"spot"?: string | null
                   }
                   Update: {
-                    "car_id"?: string,"id"?: string,"pos_x"?: number,"pos_y"?: number,"pos_z"?: number,"rot_y"?: number,"scale"?: number
+                    "car_id"?: string,"id"?: string,"pos_x"?: number,"pos_y"?: number,"pos_z"?: number,"rot_y"?: number,"scale"?: number,"spot"?: string | null
                   }
                   Relationships: [
                     {
@@ -537,7 +537,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "save_config_option":
+            "place_car":
+{ Args: { "p_car_id": string,"p_spot"?: string }; Returns: undefined
+                           },
+"save_config_option":
 { Args: { "p_id"?: string,"p_is_default": boolean,"p_material_key": string,"p_model_id": string,"p_name": unknown,"p_price_delta": number,"p_type": Database["public"]['Enums']["option_type"],"p_value_hex"?: string }; Returns: string
                            }
           }

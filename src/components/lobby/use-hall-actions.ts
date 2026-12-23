@@ -5,13 +5,10 @@ import { useEffect } from "react";
 import type { StoreApi } from "zustand/vanilla";
 import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import {
-  carViewPose,
-  lobbyOverviewPose,
-  type CarFrame,
-} from "@/lib/lobby/camera";
 import { readLobbyState } from "@/lib/lobby/history";
 import { stepFocus } from "@/lib/lobby/nav";
+import { bySight, floorOf, type Floor } from "@/lib/lobby/spots";
+import { floorOfView, type CarFrame } from "@/lib/lobby/view";
 import {
   anchorRouterToHall,
   isPlainLinkClickTo,
@@ -22,8 +19,8 @@ import { carButtonId, LOBBY_HALL_ID } from "./ids";
 import { useLobbyStore, type LobbyState } from "./lobby-store";
 import { usePrefersReducedMotion } from "@/lib/reduced-motion";
 
-/** Metres one press of + or − moves the camera. */
-const DOLLY_STEP = 1.5;
+/** Where to stand once Back has closed the open car; null: on its floor. */
+let closeTo: Floor | null = null;
 
 /** The car's page, e.g. /cars/<slug> (vi, no prefix) or /en/cars/<slug>. */
 function carPath(slug: string, locale: Locale): string {
@@ -50,6 +47,9 @@ export function carFrame(open: boolean): CarFrame {
   };
 }
 
+/** Pixels of dragging that one press of Shift + an arrow stands for: 30 degrees. */
+const TURN_STEP = 116;
+
 /** Opens `slug`: focus, selection and the camera flight. False for an unknown car. */
 function showCar(
   store: StoreApi<LobbyState>,
@@ -62,25 +62,37 @@ function showCar(
   if (!car) return false;
   s.focus(index);
   s.select(slug);
-  s.flyTo(carViewPose(car.slot, carFrame(true)), smooth);
+  s.go({ car: car.spot, open: true }, smooth);
   return true;
 }
 
 /**
- * Closes the open car: no selection, camera back to the overview, and focus
- * on that car's button in the keyboard list (the panel's focus leaves with it).
+ * Closes the open car, if any: no selection, camera to the first view of the
+ * floor, and focus on that car's button in the list (the panel's focus leaves
+ * with it). The arrow keys go on from a car of that floor.
  */
-function showHall(store: StoreApi<LobbyState>, smooth: boolean) {
+function showHall(
+  store: StoreApi<LobbyState>,
+  smooth: boolean,
+  floor = closeTo ?? floorOfView(store.getState().view),
+) {
+  closeTo = null;
   const s = store.getState();
   const closed = s.selectedSlug;
   s.select(null);
-  s.flyTo(lobbyOverviewPose(s.cars.map((c) => c.slot)), smooth);
+  const focused = s.cars[s.focusedIndex];
+  if (focused && floorOf(focused.slot) !== floor) {
+    const here = s.cars.filter((c) => floorOf(c.slot) === floor);
+    const first = bySight(here)[0];
+    if (first) s.focus(s.cars.indexOf(first));
+  }
+  s.go({ floor }, smooth);
   if (closed !== null) document.getElementById(carButtonId(closed))?.focus();
 }
 
 /**
  * What the hall's keys, buttons, list and clicks on cars do. Every move goes
- * through the store (focus/select) and its camera rig (flyTo/dolly), which the
+ * through the store (focus/select) and its camera rig, which the
  * Canvas registers once it has loaded; before that only the state changes.
  *
  * Opening a car pushes its page's URL with the History API (the canvas stays;
@@ -100,6 +112,19 @@ export function useHallActions() {
     writeHallEntry(wasOpen ? "replace" : "push", slug, carPath(slug, locale));
   }
 
+  function leaveCar(floor: Floor | null) {
+    closeTo = floor;
+    // Our own entry: going back is what the browser's Back would do, and
+    // the popstate listener closes the panel.
+    if (readLobbyState(history.state)?.slug) {
+      history.back();
+      return;
+    }
+    // Closed first, so the URL guard lets the hall's path through.
+    showHall(store, smooth);
+    writeHallEntry("replace", null, hallPath(locale));
+  }
+
   return {
     openCar,
     step(dir: 1 | -1) {
@@ -114,31 +139,29 @@ export function useHallActions() {
       // An open car follows the visitor to the next one (and its URL with it).
       if (s.selectedSlug !== null) return openCar(car.slug);
       s.focus(index);
-      s.flyTo(carViewPose(car.slot, carFrame(false)), smooth);
+      s.go({ car: car.spot, open: false }, smooth);
     },
     open() {
       const s = store.getState();
       const car = s.cars[s.focusedIndex];
       if (car) openCar(car.slug);
     },
-    /** "‹ Back to the hall" and Esc. */
+    /** The panel's "Back to the hall" and Esc: with no car open, home. */
     close() {
-      if (store.getState().selectedSlug === null) {
-        showHall(store, smooth);
-        return;
-      }
-      // Our own entry: going back is what the browser's Back would do, and
-      // the popstate listener closes the panel.
-      if (readLobbyState(history.state)?.slug) {
-        history.back();
-        return;
-      }
-      // Closed first, so the URL guard lets the hall's path through.
-      showHall(store, smooth);
-      writeHallEntry("replace", null, hallPath(locale));
+      if (store.getState().selectedSlug === null) showHall(store, smooth, 1);
+      else leaveCar(null);
     },
-    dolly(dir: 1 | -1) {
-      store.getState().dolly(dir * DOLLY_STEP, smooth);
+    /** To the first view of a floor; floor 1's is where everyone came in. */
+    toFloor(floor: Floor) {
+      if (store.getState().selectedSlug === null)
+        showHall(store, smooth, floor);
+      else leaveCar(floor);
+    },
+    turn(dir: 1 | -1) {
+      store.getState().camera?.turn(-dir * TURN_STEP);
+    },
+    zoom(dir: 1 | -1) {
+      store.getState().camera?.zoom(dir);
     },
   };
 }

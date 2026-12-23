@@ -11,7 +11,12 @@
     "enter": "Enter showroom",
     "skip": "Skip",
     "sceneLoading": "Building the showroom: {percent}%",
-    "overview": "Whole hall",
+    "home": "Back to the first view",
+    "floors": "Choose a level",
+    "floor1": "Level 1",
+    "floor2": "Level 2",
+    "collection1": "Main collection",
+    "collection2": "Premium collection",
     "mode2d": "2D view",
     "mode3d": "3D view",
     "noWebgl": "Your device does not support 3D.",
@@ -28,7 +33,7 @@
     "prev": "Previous car",
     "next": "Next car",
     "search": "Find a car",
-    "keys": "Use ← → to switch cars, Enter to open, Esc to go back, drag to look around.",
+    "keys": "Drag to look around, ← → to switch cars, Shift + ← → to turn, Enter to open a car, Esc for the first view.",
     "list": "Cars in the hall",
     "modelError": "Model failed to load",
     "details": "View details",
@@ -513,7 +518,8 @@
         "duplicate_vin": "This VIN is already used by another car.",
         "needs_cover": "A cover image is needed before showing the car: add at least one image and set the cover.",
         "needs_description": "A Vietnamese description is needed before showing the car.",
-        "license_required": "The model licence is not valid: it needs a licence that allows commercial use, an author and a source page."
+        "license_required": "The model licence is not valid: it needs a licence that allows commercial use, an author and a source page.",
+        "spot_taken": "Another car has just taken this place. Choose a free one."
       }
     },
     "brands": {
@@ -639,12 +645,20 @@
       "hint": "All four fields are required before a 3D model can be attached. Only licences that allow commercial use are accepted."
     },
     "slot": {
-      "posX": "Position X (m)",
-      "posY": "Position Y (m)",
-      "posZ": "Position Z (m)",
-      "rotY": "Rotation around Y (radians)",
-      "scale": "Scale",
-      "hint": "Coordinates from -1000 to 1000, angle from -2π to 2π (about ±6.28), scale above 0 and at most 100."
+      "legend": "Choose a place for the car",
+      "floor1": "Level 1, Main collection",
+      "floor2": "Level 2, Premium collection",
+      "entrance": "Glass front",
+      "desk": "Desk",
+      "void": "Open to below",
+      "free": "Free",
+      "freeSpot": "Place {spot}, free",
+      "takenSpot": "Place {spot}, taken by {car}",
+      "current": "This car",
+      "none": "Not in the hall",
+      "swap": "On saving, {car} moves to place {spot}.",
+      "full": "Places with another car cannot be chosen, because this car has no place to trade.",
+      "hint": "The glass front is at the bottom of the plan. Visitors outside see places T1, T4 and T5 best."
     },
     "publish": {
       "show": "Show car",

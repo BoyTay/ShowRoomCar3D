@@ -3,9 +3,10 @@ import {
   createLobbyStore,
   MODE_STORAGE_KEY,
 } from "@/components/lobby/lobby-store";
+import { slotOf, type SpotId } from "@/lib/lobby/spots";
 import type { LobbyCar } from "@/lib/lobby/types";
 
-const car = (slug: string): LobbyCar => ({
+const car = (slug: string, spot: SpotId = "T7"): LobbyCar => ({
   id: slug,
   slug,
   brandName: "B",
@@ -16,7 +17,8 @@ const car = (slug: string): LobbyCar => ({
   thumbnailUrl: null,
   glbUrl: null,
   specs: { horsepower: null, accel0100: null, topSpeedKmh: null },
-  slot: { x: 0, y: 0, z: 0, rotY: 0, scale: 1 },
+  spot,
+  slot: slotOf(spot),
 });
 
 const init = (cars: LobbyCar[]) =>
@@ -39,11 +41,11 @@ function stubStorage() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("createLobbyStore", () => {
-  test("focuses the middle car", () => {
+  test("focuses the car on the most visible place", () => {
     expect(
-      init(["a", "b", "c", "d", "e"].map(car)).getState().focusedIndex,
+      init([car("a", "T4"), car("b", "L4"), car("c", "T1")]).getState()
+        .focusedIndex,
     ).toBe(2);
-    expect(init(["a", "b"].map(car)).getState().focusedIndex).toBe(1);
     expect(init([]).getState().focusedIndex).toBe(0);
   });
 
@@ -107,30 +109,23 @@ describe("createLobbyStore", () => {
 });
 
 describe("camera rig in the store", () => {
-  test("flyTo and dolly do nothing until a rig registers", () => {
+  test("without a rig the hall will start where one went", () => {
     const store = init([car("a")]);
-    expect(() =>
-      store.getState().flyTo({ position: [0, 1, 2], target: [0, 0, 0] }, true),
-    ).not.toThrow();
-    expect(() => store.getState().dolly(1, false)).not.toThrow();
+    expect(store.getState().view).toEqual({ floor: 1 });
+    store.getState().go({ floor: 2 }, true);
+    expect(store.getState().view).toEqual({ floor: 2 });
   });
 
-  test("flyTo and dolly reach the registered rig", () => {
+  test("go reaches the registered rig", () => {
     const store = init([car("a")]);
-    const rig = { flyTo: vi.fn(), dolly: vi.fn() };
+    const rig = { go: vi.fn(), turn: vi.fn(), zoom: vi.fn() };
     store.getState().setCamera(rig);
-    const pose = { position: [1, 2, 3], target: [0, 0, 0] } as const;
-    store.getState().flyTo({ position: [1, 2, 3], target: [0, 0, 0] }, false);
-    store.getState().dolly(-1.5, true);
-    expect(rig.flyTo).toHaveBeenCalledWith(
-      { position: [...pose.position], target: [...pose.target] },
-      false,
-    );
-    expect(rig.dolly).toHaveBeenCalledWith(-1.5, true);
+    store.getState().go({ car: "L4", open: true }, false);
+    expect(rig.go).toHaveBeenCalledWith({ car: "L4", open: true }, false);
 
     store.getState().setCamera(null);
-    store.getState().flyTo({ position: [1, 2, 3], target: [0, 0, 0] }, false);
-    expect(rig.flyTo).toHaveBeenCalledTimes(1);
+    store.getState().go({ floor: 1 }, true);
+    expect(rig.go).toHaveBeenCalledTimes(1);
   });
 
   test("cameraMoving starts false and follows setCameraMoving", () => {
@@ -143,7 +138,7 @@ describe("camera rig in the store", () => {
 
 describe("setPricing", () => {
   test("replaces the display currency and rates", () => {
-    const store = init(["a"].map(car));
+    const store = init(["a"].map((slug) => car(slug)));
     store.getState().setPricing("USD", { USD: 0.00004 });
     expect(store.getState().currency).toBe("USD");
     expect(store.getState().rates).toEqual({ USD: 0.00004 });

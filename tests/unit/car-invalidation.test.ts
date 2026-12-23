@@ -42,6 +42,7 @@ vi.mock("@/lib/supabase/admin", () => ({
 }));
 vi.mock("@/lib/supabase/server", () => ({
   createServerSupabase: vi.fn(async () => ({
+    rpc: async () => ({ data: null, error: mocks.dbError }),
     from: (table: string) => {
       let op = "select";
       const builder = {
@@ -75,7 +76,7 @@ vi.mock("@/lib/supabase/server", () => ({
 
 import {
   saveModelLicense,
-  saveSlot,
+  saveSpot,
   saveSpecs,
   setCarPublished,
   updateCar,
@@ -229,27 +230,26 @@ describe("saveSpecs", () => {
   });
 });
 
-const slot = (carId: string) =>
-  form({ carId, posX: "2", posY: "0", posZ: "-3", rotY: "1.5", scale: "1" });
+const slot = (carId: string) => form({ carId, spot: "T2" });
 
-describe("saveSlot", () => {
+describe("saveSpot", () => {
   it("expires the car and the lobby on success only", async () => {
-    expect(await saveSlot(null, slot(CAR))).toMatchObject({ ok: true });
+    expect(await saveSpot(null, slot(CAR))).toMatchObject({ ok: true });
     expect(mocks.tags).toEqual(EXPIRED);
 
     mocks.tags.length = 0;
     vi.spyOn(console, "error").mockImplementation(() => {});
     mocks.dbError = { message: "boom" };
-    expect(await saveSlot(null, slot(CAR))).toMatchObject({ ok: false });
+    expect(await saveSpot(null, slot(CAR))).toMatchObject({ ok: false });
     expect(mocks.tags).toEqual([]);
   });
 });
 
-describe("saveSlot when the audit write fails", () => {
+describe("saveSpot when the audit write fails", () => {
   it("still expires the car and the lobby, as the slot is already saved", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(writeAudit).mockRejectedValueOnce(new Error("audit down"));
-    expect(await saveSlot(null, slot(CAR))).toMatchObject({ ok: false });
+    expect(await saveSpot(null, slot(CAR))).toMatchObject({ ok: false });
     expect(mocks.tags).toEqual(EXPIRED);
   });
 });

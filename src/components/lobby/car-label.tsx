@@ -1,47 +1,13 @@
 "use client";
 
-import { Html } from "@react-three/drei";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  createContext,
-  useContext,
-  useSyncExternalStore,
-  type RefObject,
-} from "react";
+import type { Ref } from "react";
 import type { Locale } from "@/i18n/routing";
 import { statusBadge } from "@/lib/catalog/status";
 import { carTitle } from "@/lib/lobby/label";
 import { lobbyPrice } from "@/lib/lobby/price";
 import type { LobbyCar } from "@/lib/lobby/types";
 import { useLobby } from "./lobby-store";
-
-/** Height of the label above a slot's origin, before the slot's scale. */
-const LABEL_HEIGHT = 1.9;
-const NARROW_QUERY = "(max-width: 767px)";
-
-/**
- * Where the hover label goes: drei <Html> portals it into `overlay` (a DOM
- * layer over the canvas), unless `docked` pins it to the bottom of the hero.
- */
-export const LabelLayerContext = createContext<{
-  overlay: RefObject<HTMLDivElement | null>;
-  docked: boolean;
-} | null>(null);
-
-function subscribeNarrow(onChange: () => void) {
-  const query = matchMedia(NARROW_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
-/** True on screens narrower than 768 px. */
-export function useNarrowScreen(): boolean {
-  return useSyncExternalStore(
-    subscribeNarrow,
-    () => matchMedia(NARROW_QUERY).matches,
-    () => false,
-  );
-}
 
 type LabelText = {
   title: string;
@@ -79,11 +45,8 @@ function useLabelText(car: LobbyCar): LabelText {
   };
 }
 
-/**
- * The card itself. Plain markup with no hooks: drei <Html> renders it in a
- * React root of its own, which sees none of the page's contexts.
- */
-function LabelCard({ text }: { text: LabelText }) {
+function LabelCard({ car }: { car: LobbyCar }) {
+  const text = useLabelText(car);
   return (
     <div
       data-testid="lobby-label"
@@ -107,62 +70,19 @@ function LabelCard({ text }: { text: LabelText }) {
   );
 }
 
-/** True when `slug` should show its label: hovered, and not the open car. */
-function useLabelShown(slug: string): boolean {
-  return useLobby((s) => s.hoveredSlug === slug && s.selectedSlug !== slug);
-}
-
-function FloatingLabel({
-  car,
-  overlay,
-}: {
-  car: LobbyCar;
-  overlay: RefObject<HTMLDivElement | null>;
-}) {
-  const text = useLabelText(car);
-  return (
-    <Html
-      // The overlay div is mounted long before any car is hovered.
-      portal={overlay as RefObject<HTMLElement>}
-      center
-      position={[0, LABEL_HEIGHT * car.slot.scale, 0]}
-      zIndexRange={[5, 0]}
-    >
-      <LabelCard text={text} />
-    </Html>
-  );
-}
-
 /**
- * Hover label of one car, floating above its podium. Lives inside the slot's
- * (unscaled) group in the Canvas. Renders nothing when the label is docked.
+ * Name and price of the car that is pointed at (or has the keyboard's focus)
+ * and is not the open one. The scene moves the box over the car every frame.
  */
-export function CarLabel({ car }: { car: LobbyCar }) {
-  const layer = useContext(LabelLayerContext);
-  const shown = useLabelShown(car.slug);
-  if (!layer || layer.docked || !shown) return null;
-  return <FloatingLabel car={car} overlay={layer.overlay} />;
-}
-
-function DockedCard({ car }: { car: LobbyCar }) {
-  const text = useLabelText(car);
-  return <LabelCard text={text} />;
-}
-
-/**
- * The label on low quality and narrow screens: fixed at the bottom of the hero
- * instead of following the car. DOM side, outside the Canvas.
- */
-export function LobbyLabelDock() {
+export function CarLabel({ ref }: { ref: Ref<HTMLDivElement> }) {
   const car = useLobby((s) =>
     s.hoveredSlug !== null && s.hoveredSlug !== s.selectedSlug
       ? s.cars.find((c) => c.slug === s.hoveredSlug)
       : undefined,
   );
-  if (!car) return null;
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-52 z-10 flex justify-center px-6">
-      <DockedCard car={car} />
+    <div ref={ref} className="absolute top-0 left-0 w-max">
+      {car ? <LabelCard car={car} /> : null}
     </div>
   );
 }

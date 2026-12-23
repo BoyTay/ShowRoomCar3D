@@ -1,11 +1,11 @@
 import { IconMapPinFilled } from "@tabler/icons-react";
 import { getTranslations } from "next-intl/server";
-import Image from "next/image";
 import { Suspense } from "react";
 import { RateCredit } from "@/components/catalog/rate-credit";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { CONTACT_ID, SHOWROOM } from "@/lib/showroom";
+import { NearImage } from "@/components/near-image";
 import showroomMap from "@/assets/showroom-map.webp";
 
 const LINK = "flex min-h-11 items-center hover:underline";
@@ -16,11 +16,9 @@ async function Visit() {
   const t = await getTranslations("Footer");
   return (
     <div className="mb-9 grid gap-x-14 gap-y-8 group-has-data-[area=admin]/site:hidden lg:mb-12 lg:grid-cols-[minmax(0,1.55fr)_minmax(20rem,1fr)]">
-      {/* A picture, not a live map: no other company's script or cookies.
-          content-visibility: on a slow line browsers fetch even lazy images from
-          far below the screen, and this one then competes with the car photos. */}
-      <figure className="bg-muted relative min-h-72 overflow-hidden rounded-sm [content-visibility:auto] lg:min-h-100">
-        <Image
+      {/* A picture, not a live map: no other company's script or cookies. */}
+      <figure className="bg-muted relative min-h-72 overflow-hidden rounded-sm lg:min-h-100">
+        <NearImage
           src={showroomMap}
           alt={t("mapAlt")}
           fill

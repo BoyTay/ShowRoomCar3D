@@ -3,6 +3,7 @@
 import {
   IconChevronLeft,
   IconChevronRight,
+  IconFocusCentered,
   IconSearch,
 } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
@@ -16,8 +17,11 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { isTypingTarget, readSwipe } from "@/lib/lobby/nav";
 import type { Mode } from "@/lib/lobby/types";
+import { floorOfView } from "@/lib/lobby/view";
 import { LOBBY_HALL_ID, LOBBY_KEYS_ID } from "./ids";
-import { useLobby } from "./lobby-store";
+import { cn } from "@/lib/utils";
+import { LobbyCarList } from "./lobby-car-list";
+import { useLobby, useLobbyStore } from "./lobby-store";
 import { useHallActions } from "./use-hall-actions";
 
 type Gesture = {
@@ -30,9 +34,10 @@ type Gesture = {
 
 /**
  * The lobby's wrapper around the canvas and its controls. In 3D it is the
- * keyboard-focusable "3D showroom hall" group: ← → switch cars, Enter opens
- * the focused one, Esc closes it (or flies back to the overview), + − dolly,
- * and a quick horizontal one-finger swipe switches cars on touch screens.
+ * keyboard-focusable "3D showroom hall" group: ← → switch cars, with Shift they
+ * turn the view, Enter opens the focused car, Esc closes it (or goes back to
+ * where everyone came in), + − zoom, and at a car a quick horizontal one-finger
+ * swipe switches cars on touch screens.
  * In 2D it adds no box of its own (display: contents), so the controls keep
  * their place and focus when the mode changes.
  */
@@ -45,6 +50,7 @@ export function LobbyHall({
 }) {
   const t = useTranslations("Lobby");
   const actions = useHallActions();
+  const store = useLobbyStore();
   const focusedSlug = useLobby((s) => s.cars[s.focusedIndex]?.slug ?? "");
   const moving = useLobby((s) => s.cameraMoving);
   const touches = useRef(new Set<number>());
@@ -57,20 +63,22 @@ export function LobbyHall({
     if (isTypingTarget(e.target)) return;
     switch (e.key) {
       case "ArrowRight":
-        actions.step(1);
+        if (e.shiftKey) actions.turn(1);
+        else actions.step(1);
         break;
       case "ArrowLeft":
-        actions.step(-1);
+        if (e.shiftKey) actions.turn(-1);
+        else actions.step(-1);
         break;
       case "Escape":
         actions.close();
         break;
       case "+":
       case "=":
-        actions.dolly(1);
+        actions.zoom(1);
         break;
       case "-":
-        actions.dolly(-1);
+        actions.zoom(-1);
         break;
       case "Enter":
         // Enter on a button inside the hall presses that button instead.
@@ -113,6 +121,8 @@ export function LobbyHall({
     const g = gesture.current;
     if (!g || g.id !== e.pointerId) return;
     gesture.current = null;
+    // In the middle of a floor a finger only turns the view.
+    if (!("car" in store.getState().view)) return;
     const dir = readSwipe({
       dx: e.clientX - g.x,
       dy: e.clientY - g.y,
@@ -149,13 +159,16 @@ export function LobbyHall({
 
 /**
  * The lobby's on-screen controls: the 3D/2D switch and "Find a car" in both
- * modes; in 3D also ‹ › to switch cars and the key help the hall points to.
+ * modes; in 3D also a bar at the foot with the floors, the way back to the
+ * first view, ‹ › and the cars, and the key help the hall points to.
  */
 export function LobbyControls() {
   const t = useTranslations("Lobby");
   const mode = useLobby((s) => s.mode);
   const reason = useLobby((s) => s.modeReason);
   const setMode = useLobby((s) => s.setMode);
+  const floor = useLobby((s) => floorOfView(s.view));
+  const open = useLobby((s) => s.selectedSlug !== null);
   const actions = useHallActions();
 
   const webgl2 = reason !== "no-webgl2";
@@ -175,11 +188,6 @@ export function LobbyControls() {
           <IconSearch aria-hidden="true" />
           {t("search")}
         </Link>
-        {mode === "3d" ? (
-          <Button type="button" variant="scene" onClick={() => actions.close()}>
-            {t("overview")}
-          </Button>
-        ) : null}
         <Button
           type="button"
           variant="scene"
@@ -192,8 +200,46 @@ export function LobbyControls() {
 
       {mode === "3d" ? (
         // Click-through strip, so the canvas behind it can still be dragged.
-        <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10 mx-auto w-full max-w-[85rem] px-5 text-white lg:px-10">
-          <div className="mb-28 flex justify-between lg:mb-5 pointer-coarse:lg:mb-0">
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-x-0 bottom-0 z-10 mx-auto flex w-full max-w-[85rem] flex-col gap-2 px-5 pb-4 text-white lg:px-10",
+            // Beside the open car's panel, not under it.
+            open && "md:pr-[27.75rem] lg:pr-[27.75rem]",
+          )}
+        >
+          <div className="flex items-center gap-2">
+            <div
+              role="group"
+              aria-label={t("floors")}
+              className="pointer-events-auto flex rounded-lg border border-white/25 bg-black/55 p-0.5"
+            >
+              {([1, 2] as const).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={floor === n}
+                  className="aria-pressed:bg-selected aria-pressed:text-selected-foreground h-11 rounded-md px-3.5 text-left text-[0.9375rem] leading-tight font-medium text-white transition-colors outline-none hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white"
+                  onClick={() => actions.toFloor(n)}
+                >
+                  {t(`floor${n}`)}
+                  <span className="sr-only">, </span>
+                  <span className="block text-xs font-normal opacity-90 max-md:sr-only">
+                    {t(`collection${n}`)}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <Button
+              type="button"
+              variant="scene"
+              size="icon-lg"
+              className="pointer-events-auto mr-auto"
+              aria-label={t("home")}
+              title={t("home")}
+              onClick={() => actions.toFloor(1)}
+            >
+              <IconFocusCentered aria-hidden="true" />
+            </Button>
             <Button
               type="button"
               variant="scene"
@@ -215,9 +261,10 @@ export function LobbyControls() {
               <IconChevronRight aria-hidden="true" />
             </Button>
           </div>
+          <LobbyCarList />
           <p
             id={LOBBY_KEYS_ID}
-            className="text-center text-xs text-white/80 pointer-coarse:sr-only"
+            className="text-center text-xs text-white/80 max-lg:sr-only pointer-coarse:sr-only"
           >
             {t("keys")}
           </p>

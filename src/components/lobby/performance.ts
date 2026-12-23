@@ -2,11 +2,8 @@ import type { StoreApi } from "zustand/vanilla";
 import { onPerformanceFallback } from "@/lib/lobby/mode";
 import type { LobbyState } from "./lobby-store";
 
-/** Below this frame rate the hall counts as not smooth. */
-export const FPS_THRESHOLD = 30;
-
 /**
- * The frame rate stayed under the threshold: drop to low quality first, and
+ * The frame rate stayed too low (see facade/pace.ts): drop to low quality first, and
  * to the 2D grid when it is low already. Neither is remembered (the mode is
  * saved only for an explicit "user" choice), so the next visit tries again.
  */

@@ -1,15 +1,10 @@
 import type { CarStatus } from "@/lib/catalog/status";
+import type { SpotId } from "./spots";
 
 export type Vec3 = [number, number, number];
 
-/** Where a car stands in the 3D lobby (metres; rotY in radians). */
-export type Slot = {
-  x: number;
-  y: number;
-  z: number;
-  rotY: number;
-  scale: number;
-};
+/** Where a car stands in the 3D lobby, in metres. */
+export type Slot = { x: number; y: number; z: number };
 
 export type LobbyCar = {
   id: string;
@@ -28,6 +23,8 @@ export type LobbyCar = {
     accel0100: number | null;
     topSpeedKmh: number | null;
   };
+  /** Its place in the hall, and where that is. */
+  spot: SpotId;
   slot: Slot;
 };
 

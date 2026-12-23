@@ -2,10 +2,7 @@ import { Group, type Object3D } from "three";
 import { describe, expect, it, vi } from "vitest";
 import { ModelRegistry, type loadGlb } from "@/components/lobby/glb-loader";
 import { createLobbyStore } from "@/components/lobby/lobby-store";
-import {
-  createCarLoader,
-  onCameraRest,
-} from "@/components/lobby/use-car-loader";
+import { createCarLoader } from "@/components/lobby/use-car-loader";
 import type { LobbyCar } from "@/lib/lobby/types";
 
 const car = (slug: string, x: number, glb: boolean): LobbyCar => ({
@@ -19,7 +16,8 @@ const car = (slug: string, x: number, glb: boolean): LobbyCar => ({
   thumbnailUrl: null,
   glbUrl: glb ? `https://assets.test/${slug}.glb` : null,
   specs: { horsepower: null, accel0100: null, topSpeedKmh: null },
-  slot: { x, y: 0, z: 0, rotY: 0, scale: 1 },
+  spot: x < 0 ? "T4" : x > 0 ? "T5" : "T1",
+  slot: { x, y: 0, z: 0 },
 });
 
 type Pending = {
@@ -167,30 +165,5 @@ describe("createCarLoader", () => {
       auto: false,
     });
     t.loader.dispose();
-  });
-});
-
-describe("onCameraRest", () => {
-  it("calls back on rest and sleep, and stops after unsubscribe", () => {
-    const target = new EventTarget();
-    const controls = {
-      addEventListener: (type: string, fn: () => void) =>
-        target.addEventListener(type, fn),
-      removeEventListener: (type: string, fn: () => void) =>
-        target.removeEventListener(type, fn),
-    };
-    const onRest = vi.fn();
-    const off = onCameraRest(controls, onRest);
-
-    target.dispatchEvent(new Event("update"));
-    expect(onRest).not.toHaveBeenCalled();
-    target.dispatchEvent(new Event("rest"));
-    // A jump without a transition never rests; it only goes to sleep.
-    target.dispatchEvent(new Event("sleep"));
-    expect(onRest).toHaveBeenCalledTimes(2);
-
-    off();
-    target.dispatchEvent(new Event("rest"));
-    expect(onRest).toHaveBeenCalledTimes(2);
   });
 });

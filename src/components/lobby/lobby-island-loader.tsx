@@ -8,6 +8,19 @@ import { getRequestRates } from "@/lib/rates/display";
 import { LobbyIsland } from "./lobby-island";
 import { PreloadCanvas } from "./preload-canvas";
 
+/** Milliseconds the hero picture has the line to itself. */
+const HINT_DELAY = 300;
+
+/**
+ * Lets the browser fetch the 3D code before React has started. The hint is sent
+ * a moment after the page: sent with it, the 3D code took the line from the
+ * hero picture and the page's own scripts.
+ */
+async function LatePreload() {
+  await new Promise((done) => setTimeout(done, HINT_DELAY));
+  return <PreloadCanvas />;
+}
+
 /**
  * Server half of the island: the cached lobby cars plus the per-visitor bits
  * (currency cookie, rates, favourites). Reads cookies: render inside <Suspense>.
@@ -29,7 +42,7 @@ export async function LobbyIslandLoader() {
     <>
       {/* A boundary of its own, or the island would wait for the bundle too. */}
       <Suspense fallback={null}>
-        {cars.length > 0 && !saveData ? <PreloadCanvas /> : null}
+        {cars.length > 0 && !saveData ? <LatePreload /> : null}
       </Suspense>
       <LobbyIsland
         cars={cars}

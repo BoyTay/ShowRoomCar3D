@@ -10,7 +10,6 @@ import {
   staffOrNull,
 } from "@/lib/admin/catalog-action";
 import {
-  decimalField,
   failedFields,
   integerField,
   optionalDecimalField,
@@ -27,8 +26,8 @@ import {
   carDetailsSchema,
   carSchema,
   licenseSchema,
-  slotSchema,
   specsSchema,
+  spotSchema,
 } from "@/lib/validation/catalog";
 import type { TablesUpdate } from "@/types/database";
 
@@ -57,8 +56,6 @@ const SPECS_FIELDS = [
   "accel0100",
   "transmission",
 ] as const;
-
-const SLOT_FIELDS = ["carId", "posX", "posY", "posZ", "rotY", "scale"] as const;
 
 const LICENSE_FIELDS = [
   "carId",
@@ -287,43 +284,43 @@ export async function saveSpecs(
   return { ok: true, id: carId.data };
 }
 
-/** Creates or replaces where a car stands in the 3D showroom. Staff only. */
-export async function saveSlot(
+/**
+ * Puts a car on a place in the hall, or takes it out (blank). A car that has a
+ * place already trades with the one standing on the new place. Staff only.
+ */
+export async function saveSpot(
   _prev: CarFormState,
   formData: FormData,
 ): Promise<CarFormState> {
   const user = await staffOrNull();
   if (!user) return { ok: false, error: "forbidden" };
 
-  const values = readFields(formData, SLOT_FIELDS);
+  const values = readFields(formData, ["carId", "spot"]);
   const carId = z.uuid().safeParse(values.carId);
   if (!carId.success)
     return withValues({ ok: false, error: "not_found" }, values);
 
-  const parsed = slotSchema.safeParse({
-    posX: decimalField(values.posX),
-    posY: decimalField(values.posY),
-    posZ: decimalField(values.posZ),
-    rotY: decimalField(values.rotY),
-    scale: decimalField(values.scale),
-  });
+  const parsed = spotSchema.safeParse(values);
   if (!parsed.success) return invalid(parsed.error, values);
-  const slot = parsed.data;
+  const { spot } = parsed.data;
 
   const supabase = await createServerSupabase();
-  const { error } = await supabase.from("showroom_slots").upsert(
-    {
-      car_id: carId.data,
-      pos_x: slot.posX,
-      pos_y: slot.posY,
-      pos_z: slot.posZ,
-      rot_y: slot.rotY,
-      scale: slot.scale,
-    },
-    { onConflict: "car_id" },
-  );
-  if (error) return withValues(carFailure("saveSlot", error), values);
+  const { error } = await supabase.rpc("place_car", {
+    p_car_id: carId.data,
+    ...(spot ? { p_spot: spot } : {}),
+  });
+  if (error) {
+    // Someone else filled the place while this page was open.
+    if (error.code === "23505") refresh();
+    return withValues(
+      error.code === "23505"
+        ? { ok: false, error: "spot_taken" }
+        : carFailure("saveSpot", error),
+      values,
+    );
+  }
 
+  // The lobby's list is one entry, so a car that traded places follows.
   invalidateCar(carId.data);
 
   const audit = await auditOrFailed({
@@ -331,7 +328,7 @@ export async function saveSlot(
     action: "car.slot",
     entity: "showroom_slots",
     entityId: carId.data,
-    details: slot,
+    details: { spot },
   });
   if (audit) return audit;
 

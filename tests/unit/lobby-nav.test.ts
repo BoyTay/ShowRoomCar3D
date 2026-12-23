@@ -1,18 +1,18 @@
 import { describe, expect, test } from "vitest";
 import {
   isTypingTarget,
-  orderByX,
+  walkOrder,
   readSwipe,
   stepFocus,
   SWIPE_MIN_PX,
 } from "@/lib/lobby/nav";
 import type { Slot } from "@/lib/lobby/types";
 
-const slot = (x: number): Slot => ({ x, y: 0, z: 0, rotY: 0, scale: 1 });
+const slot = (x: number): Slot => ({ x, y: 0, z: 0 });
 
-describe("orderByX", () => {
+describe("walkOrder", () => {
   test("indices sorted by slot x, ties kept in list order", () => {
-    expect(orderByX([slot(6), slot(-12), slot(0), slot(0)])).toEqual([
+    expect(walkOrder([slot(6), slot(-12), slot(0), slot(0)])).toEqual([
       1, 2, 3, 0,
     ]);
   });

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { createPace } from "@/components/lobby/facade/pace";
 import { gate } from "@/lib/lobby/gate";
 import { sceneProgress } from "@/lib/lobby/progress";
@@ -13,8 +13,27 @@ describe("gate", () => {
     expect(s()).toMatchObject({ phase: "outside", wanted: true });
     s().setDrawn(true);
     expect(s()).toMatchObject({ phase: "entering", wanted: false });
+    // The walk ends in the same picture: nothing to cover.
+    s().arrive();
+    expect(s()).toMatchObject({ phase: "inside", veil: false });
+  });
+
+  test("a car's own link starts inside, covered until the hall is drawn", () => {
     s().arrive();
     expect(s()).toMatchObject({ phase: "inside", veil: true });
+  });
+
+  test("skipping covers the picture first, then goes in", () => {
+    vi.useFakeTimers();
+    s().skip();
+    expect(s()).toMatchObject({ phase: "outside", veil: false });
+    s().setDrawn(true);
+    s().enter();
+    s().skip();
+    expect(s()).toMatchObject({ phase: "entering", veil: true });
+    vi.runAllTimers();
+    expect(s()).toMatchObject({ phase: "inside", veil: true });
+    vi.useRealTimers();
   });
 
   test("once inside, the button does nothing more", () => {
@@ -37,10 +56,11 @@ describe("gate", () => {
 });
 
 describe("sceneProgress", () => {
+  const spots = ["L4", "T4", "T1", "T5", "L5"] as const;
   const cars = ["a", "b", "c", "d", "e"].map((slug, i) => ({
     slug,
     glbUrl: `/${slug}.glb` as string | null,
-    slot: { x: i, y: 0, z: 0, rotY: 0, scale: 1 },
+    spot: spots[i]!,
   }));
   const state = (
     status: LoadState["status"],
@@ -57,7 +77,7 @@ describe("sceneProgress", () => {
     expect(sceneProgress(true, cars, all, "high")).toBe(1);
   });
 
-  test("phones wait for the middle car only", () => {
+  test("phones wait for the first car only", () => {
     expect(sceneProgress(true, cars, { c: state("ready") }, "low")).toBe(1);
   });
 
@@ -92,5 +112,19 @@ describe("createPace", () => {
 
   test("a pause is not a frame", () => {
     expect(run(5000, 50)).toEqual([]);
+  });
+
+  test("drawing all the time, frames of over a second are hopeless too", () => {
+    const pace = createPace();
+    const verdicts = Array.from({ length: 6 }, () => pace.frame(1.5, true));
+    expect(verdicts).toContain("hopeless");
+  });
+
+  test("drawing all the time, single pauses stay pauses", () => {
+    const pace = createPace();
+    for (let i = 0; i < 6; i++) {
+      expect(pace.frame(5, true)).toBeNull();
+      for (let k = 0; k < 40; k++) expect(pace.frame(0.016, true)).toBeNull();
+    }
   });
 });

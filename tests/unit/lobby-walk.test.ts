@@ -1,12 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  assignSpots,
-  LAMP_ROWS,
-  SPOTS,
-  VEIL_SECONDS,
-  WALK_SECONDS,
-  walkAt,
-} from "@/lib/lobby/walk";
+import { LAMP_ROWS, WALK_SECONDS, walkAt } from "@/lib/lobby/walk";
 
 describe("walkAt", () => {
   test("starts outside with the doors shut and the hall dimmed", () => {
@@ -22,7 +15,6 @@ describe("walkAt", () => {
     expect(w.door).toBe(1);
     expect(w.inside).toBeCloseTo(1);
     for (const row of w.rows) expect(row).toBeCloseTo(1);
-    expect(VEIL_SECONDS).toBeLessThan(WALK_SECONDS);
   });
 
   test("the camera never goes back, and waits for the doors", () => {
@@ -34,33 +26,5 @@ describe("walkAt", () => {
       if (along > 0.51) expect(door).toBeGreaterThan(0.5);
       last = along;
     }
-  });
-});
-
-describe("assignSpots", () => {
-  const cars = ["a", "b", "c", "d", "e"].map((slug, i) => ({
-    slug,
-    slot: { x: i },
-  }));
-
-  test("the middle car stands on the turntable, its neighbours beside it", () => {
-    const spots = assignSpots(cars, "c");
-    expect([...spots.keys()]).toEqual(["c", "b", "d", "a", "e"]);
-    expect([...spots.values()]).toEqual([0, 1, 2, 3, 4]);
-  });
-
-  test("an unknown middle still places every car once", () => {
-    expect(assignSpots(cars, null).size).toBe(5);
-    expect(assignSpots([], null).size).toBe(0);
-  });
-
-  test("more cars than spots: the rest stay out", () => {
-    const many = Array.from({ length: 20 }, (_, i) => ({
-      slug: `car-${i}`,
-      slot: { x: i },
-    }));
-    const spots = assignSpots(many, "car-10");
-    expect(spots.size).toBe(SPOTS.length);
-    expect(new Set(spots.values()).size).toBe(SPOTS.length);
   });
 });

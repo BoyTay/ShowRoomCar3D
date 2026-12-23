@@ -4,24 +4,22 @@ import { createContext, useContext, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import type { ModeReason } from "@/lib/lobby/mode";
-import type {
-  LoadState,
-  LobbyCar,
-  Mode,
-  Pose,
-  Quality,
-} from "@/lib/lobby/types";
+import type { LoadState, LobbyCar, Mode, Quality } from "@/lib/lobby/types";
+import { firstCar } from "@/lib/lobby/spots";
+import type { HallView } from "@/lib/lobby/view";
 import type { Currency, ForeignCurrency } from "@/lib/money";
 
 /** localStorage key holding the mode the visitor picked with the 3D/2D button. */
 export const MODE_STORAGE_KEY = "lobby-mode";
 
-/** What LobbyCamera (inside the Canvas) lets the DOM controls do to the camera. */
+/** What the scene (inside the Canvas) lets the DOM controls do to the camera. */
 export type CameraRig = {
-  /** Moves the camera to `pose`: a ~1 s flight when smooth, a jump otherwise. */
-  flyTo(pose: Pose, smooth: boolean): void;
-  /** Moves the camera towards (positive) or away from (negative) its target, in metres. */
-  dolly(distance: number, smooth: boolean): void;
+  /** Goes to a place in the hall: a flight when smooth, a jump otherwise. */
+  go(view: HallView, smooth: boolean): void;
+  /** Turns the head (or goes around the car) as a drag of `dx` pixels would. */
+  turn(dx: number): void;
+  /** Closer (1) or wider (-1). */
+  zoom(dir: 1 | -1): void;
 };
 
 export type LobbyState = {
@@ -39,7 +37,9 @@ export type LobbyState = {
   currency: Currency;
   rates: Partial<Record<ForeignCurrency, number>>;
   favoriteIds: string[];
-  /** Registered by LobbyCamera while the Canvas is mounted. */
+  /** Where the visitor stands, or is going. */
+  view: HallView;
+  /** Registered by the scene while the visitor is in the 3D hall. */
   camera: CameraRig | null;
   /** True while the camera flies to a pose (never with reduced motion). */
   cameraMoving: boolean;
@@ -66,9 +66,8 @@ export type LobbyState = {
   ): void;
   /** The page refreshed (a heart was toggled): the favourites follow. */
   setFavoriteIds(ids: string[]): void;
-  /** Forwards to the camera rig; does nothing before the Canvas has one. */
-  flyTo(pose: Pose, smooth: boolean): void;
-  dolly(distance: number, smooth: boolean): void;
+  /** Goes somewhere in the hall; without a scene it will start there. */
+  go(view: HallView, smooth: boolean): void;
 };
 
 const IDLE_LOAD: LoadState = {
@@ -92,13 +91,14 @@ export function createLobbyStore(
 ): StoreApi<LobbyState> {
   return createStore<LobbyState>()((set, get) => ({
     ...init,
-    focusedIndex: Math.floor(init.cars.length / 2),
+    focusedIndex: firstCar(init.cars),
     hoveredSlug: null,
     selectedSlug: null,
     load: {},
     autoBytes: 0,
     neighboursAllowed: false,
     ready: false,
+    view: { floor: 1 },
     camera: null,
     cameraMoving: false,
     setMode(mode, modeReason) {
@@ -136,8 +136,10 @@ export function createLobbyStore(
     setCameraMoving: (cameraMoving) => set({ cameraMoving }),
     setPricing: (currency, rates) => set({ currency, rates }),
     setFavoriteIds: (favoriteIds) => set({ favoriteIds }),
-    flyTo: (pose, smooth) => get().camera?.flyTo(pose, smooth),
-    dolly: (distance, smooth) => get().camera?.dolly(distance, smooth),
+    go(view, smooth) {
+      set({ view });
+      get().camera?.go(view, smooth);
+    },
   }));
 }
 

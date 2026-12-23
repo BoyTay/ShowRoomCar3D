@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { publicAssetUrl } from "@/lib/assets";
 import { LOBBY_TAG } from "@/lib/catalog/cache";
+import { byWalk, isSpotId, slotOf } from "@/lib/lobby/spots";
 import type { LobbyCar } from "@/lib/lobby/types";
 import { createPublicSupabase } from "@/lib/supabase/public";
 import type { Database } from "@/types/database";
@@ -22,20 +23,17 @@ export type LobbyRow = Pick<
     Tables["car_specs"]["Row"],
     "horsepower" | "accel_0_100" | "top_speed_kmh"
   > | null;
-  showroom_slots: Pick<
-    Tables["showroom_slots"]["Row"],
-    "pos_x" | "pos_y" | "pos_z" | "rot_y" | "scale"
-  > | null;
+  showroom_slots: Pick<Tables["showroom_slots"]["Row"], "spot"> | null;
 };
 
 // One literal, so supabase-js can check the shape against the schema.
 const SELECT =
-  "id, slug, year, price, status, thumbnail_url, glb_url, car_models(name, brands(name)), car_specs(horsepower, accel_0_100, top_speed_kmh), showroom_slots!inner(pos_x, pos_y, pos_z, rot_y, scale)" as const;
+  "id, slug, year, price, status, thumbnail_url, glb_url, car_models(name, brands(name)), car_specs(horsepower, accel_0_100, top_speed_kmh), showroom_slots!inner(spot)" as const;
 
-/** Maps one row to a lobby car; null when the car has no slot to stand in. */
+/** Maps one row to a lobby car; null when the car has no place in the hall. */
 export function toLobbyCar(row: LobbyRow): LobbyCar | null {
-  const slot = row.showroom_slots;
-  if (!slot) return null;
+  const spot = row.showroom_slots?.spot;
+  if (!isSpotId(spot)) return null;
   return {
     id: row.id,
     slug: row.slug,
@@ -53,19 +51,14 @@ export function toLobbyCar(row: LobbyRow): LobbyCar | null {
       accel0100: row.car_specs?.accel_0_100 ?? null,
       topSpeedKmh: row.car_specs?.top_speed_kmh ?? null,
     },
-    slot: {
-      x: Number(slot.pos_x),
-      y: Number(slot.pos_y),
-      z: Number(slot.pos_z),
-      rotY: Number(slot.rot_y),
-      scale: Number(slot.scale),
-    },
+    spot,
+    slot: slotOf(spot),
   };
 }
 
 /**
- * Published cars that have a slot in the 3D lobby, left to right (slot.x
- * ascending). Cached under the `lobby` tag, which every car, slot, brand and
+ * Published cars that have a place in the hall, floor by floor and left to
+ * right. Cached under the `lobby` tag, which every car, slot, brand and
  * model edit expires (see lib/catalog/cache.ts). Uses the anonymous client with
  * an explicit `is_published` filter on top of RLS, like getPublicCarDetail. A
  * database error throws, so a failed read is never cached as an empty lobby.
@@ -82,7 +75,7 @@ export async function getLobbyCars(): Promise<LobbyCar[]> {
   return (data ?? [])
     .map(toLobbyCar)
     .filter((car): car is LobbyCar => car !== null)
-    .sort((a, b) => a.slot.x - b.slot.x);
+    .sort((a, b) => byWalk(a.slot, b.slot));
 }
 
 /**

@@ -18,7 +18,7 @@ const car = (
 ): PlanCar => ({
   slug,
   glbUrl,
-  slot: { x, y: 0, z: 0, rotY: 0, scale: 1 },
+  slot: { x, y: 0, z: 0 },
 });
 
 // Five cars in a row, 6 m apart: a (-12), b (-6), c (0), d (6), e (12).
@@ -46,6 +46,7 @@ const input = (over: Partial<LoadPlanInput> = {}): LoadPlanInput => ({
   focusedSlug: "c",
   selectedSlug: null,
   cameraPos: FAR_CAMERA,
+  floor: 1,
   load: {},
   quality: "high",
   autoBytes: 0,
@@ -236,12 +237,12 @@ describe("planLoads: start", () => {
       {
         slug: "low",
         glbUrl: "u",
-        slot: { x: 0, y: 0, z: 0, rotY: 0, scale: 1 },
+        slot: { x: 0, y: 0, z: 0 },
       },
       {
         slug: "high",
         glbUrl: "u",
-        slot: { x: 0, y: 11, z: 0, rotY: 0, scale: 1 },
+        slot: { x: 0, y: 11, z: 0 },
       },
     ];
     // camera at y = 6: "low" is 6 m away, "high" is 5 m away; with a 2D

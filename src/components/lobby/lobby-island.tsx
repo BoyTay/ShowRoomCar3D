@@ -2,8 +2,13 @@
 
 import { IconArrowDown } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
-import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
 import type { StoreApi } from "zustand/vanilla";
 import { Button } from "@/components/ui/button";
 import { useStore } from "zustand";
@@ -23,20 +28,13 @@ import { CarPanel } from "./car-panel";
 import { FallbackBoundary } from "./fallback-boundary";
 import { LOBBY_GRID_ID, LOBBY_HALL_ID } from "./ids";
 import { LobbyControls, LobbyHall } from "./lobby-controls";
+import { loadCanvas } from "./preload-canvas";
 import { useLoadProgress } from "./use-load-progress";
 import { applyContextLost } from "./performance";
 import { readDevice } from "./read-device";
 import { SoundButton } from "./sound-button";
 import { useHallSound } from "./use-hall-sound";
 import { useLobbyHistorySync } from "./use-hall-actions";
-
-/**
- * The only door to three/R3F on `/`: run in the browser, after idle, in 3D
- * mode (the files are preloaded, see preload-canvas.tsx). Made anew for every attempt, because React.lazy (inside next/dynamic)
- * remembers a failed import for good, while a new import() asks again.
- */
-const newLobbyCanvas = () =>
-  dynamic(() => import("./lobby-canvas"), { ssr: false });
 
 type IslandProps = {
   cars: LobbyCar[];
@@ -133,10 +131,8 @@ function LobbyStage() {
   const setMode = useLobby((s) => s.setMode);
   const retry3d = useLobby((s) => s.retry3d);
   const [idle, setIdle] = useState(false);
-  const [{ attempt, LobbyCanvas }, setCanvas] = useState(() => ({
-    attempt: 0,
-    LobbyCanvas: newLobbyCanvas(),
-  }));
+  const [LobbyCanvas, setCanvas] = useState<ComponentType | null>(null);
+  const [attempt, setAttempt] = useState(0);
   // "Try 3D again" removes the button that had focus: put it on the hall.
   const focusHall = useRef(false);
   const phase = useStore(gate, (s) => s.phase);
@@ -161,7 +157,7 @@ function LobbyStage() {
     document.getElementById(LOBBY_HALL_ID)?.focus({ preventScroll: true });
   }, [inside]);
 
-  // Ask for the 3D bundle only once the page has painted and gone quiet.
+  // Build the scene only once the page has painted and gone quiet.
   useEffect(() => {
     if (mode !== "3d" || idle) return;
     return whenIdle(() => setIdle(true));
@@ -172,16 +168,30 @@ function LobbyStage() {
   function onCanvasError(error: unknown) {
     console.error("lobby: 3D hall failed", error);
     applyContextLost(store);
-    setCanvas((c) => ({
-      attempt: c.attempt + 1,
-      LobbyCanvas: newLobbyCanvas(),
-    }));
+    setAttempt((n) => n + 1);
   }
+  const onLoadError = useEffectEvent(onCanvasError);
+
+  useEffect(() => {
+    if (mode !== "3d" || LobbyCanvas) return;
+    let live = true;
+    loadCanvas().then(
+      (loaded) => {
+        if (live) setCanvas(() => loaded);
+      },
+      (error: unknown) => {
+        if (live) onLoadError(error);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [mode, LobbyCanvas]);
 
   return (
     <div className="contents" data-gate={mode === "2d" ? "flat" : phase}>
       <LobbyHall active={inside}>
-        {mode === "3d" && idle ? (
+        {mode === "3d" && idle && LobbyCanvas ? (
           <FallbackBoundary
             key={attempt}
             fallback={null}

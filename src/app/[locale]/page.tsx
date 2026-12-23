@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { LobbyGrid } from "@/components/lobby/lobby-grid";
 import { LobbyIslandLoader } from "@/components/lobby/lobby-island-loader";
 import { LobbyShell } from "@/components/lobby/lobby-shell";
+import { PhotosLater } from "@/components/lobby/photos-later";
 import { tryLobbyCars } from "@/lib/catalog/lobby";
 import { preconnectModels } from "@/lib/preconnect-models";
 
@@ -22,9 +23,11 @@ export default async function HomePage() {
         </Suspense>
       }
       grid={
-        <Suspense fallback={null}>
-          <LobbyGrid cars={cars} />
-        </Suspense>
+        <PhotosLater>
+          <Suspense fallback={null}>
+            <LobbyGrid cars={cars} />
+          </Suspense>
+        </PhotosLater>
       }
     />
   );

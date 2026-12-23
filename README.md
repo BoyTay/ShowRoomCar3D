@@ -76,3 +76,18 @@ Còn mở: mô hình 3D có giấy phép thật.
 | Chạy trên Chrome, Edge, Firefox, Safari | mở sảnh và phòng xem xe trên demo | Đạt: Chrome 159, Edge 159, Firefox 159 và WebKit 27.2 (bản Playwright, thay Safari) đều mở được sảnh, phòng xem xe, chụp ảnh, không lỗi. Chưa thử Safari trên máy Apple thật. |
 
 Còn mở: khung hình đầu trên 4G chậm mới ở sát ngưỡng, và lượt mở đầu tiên sau khi trang không có khách có lúc rất chậm.
+
+## Nghiệm thu giao diện mới
+
+Đo ngày 23/12/2026 trên demo `https://showroom-demo-theta.vercel.app`, sau khi merge [PR 28](https://github.com/BoyTay/ShowRoomCar3D/pull/28), có đủ 20 ảnh xe thật.
+
+| Tiêu chí | Cách kiểm | Kết quả |
+| --- | --- | --- |
+| LCP mobile ≤ 2,5 giây | Lighthouse 12 mobile, 5 lần, trung vị | `/` đạt: 2,25 s. `/cars` chưa đạt: 3,28 s. Trang chi tiết chưa đạt: 3,09 s. Trước PR 27: 2,66 s, 3,51 s và 3,25 s. |
+| Khung hình đầu của sảnh ≤ 5 giây trên 4G chậm | mốc `lobby-first-frame`, bộ nhớ đệm trống, 5 lượt | Chưa đạt: 5,94 đến 6,00 s, riêng lượt đầu 13,5 s. Trước PR 27: 5,18 đến 5,20 s, riêng lượt đầu 12,5 s. Chưa rõ vì sao chậm hơn. |
+| Không lỗi truy cập AA | `a11y.spec.ts` trong CI, Lighthouse Accessibility | Đạt: CI không báo lỗi, Lighthouse 100 điểm ở `/`, `/cars` và trang chi tiết. |
+| Phông chữ ≤ 60 KB | tổng tệp phông tải trước cho trang tiếng Việt | Đạt: 59,9 KB. |
+| Không còn lỗi thiết kế theo impeccable | `impeccable detect` trên 4 trang demo, 1280 và 390 px | Đạt: 0 lỗi. Trên mã nguồn có 1 cảnh báo nhầm (dấu tích của ô chọn). |
+| Hiển thị đúng ở 390, 768, 1440 px | xem ảnh chụp các trang chính | Đạt. |
+
+Hai mục chưa đạt (LCP của `/cars` và trang chi tiết, khung hình đầu của sảnh) nằm trong kế hoạch cải thiện giao diện đợt 2, đang chờ duyệt.

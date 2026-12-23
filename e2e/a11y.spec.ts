@@ -44,6 +44,18 @@ test("/admin/cars không có lỗi truy cập", async ({ page }) => {
   await expectNoViolations(page);
 });
 
+test("/admin và /admin/hall không có lỗi truy cập", async ({ page }) => {
+  await signIn(page, STAFF);
+  for (const [path, name] of [
+    ["/admin", "Tổng quan"],
+    ["/admin/hall", "Sảnh trưng bày"],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expectNoViolations(page);
+  }
+});
+
 // Every component on both grounds: one place to catch a colour that cannot be read.
 test("/admin/components không có lỗi truy cập", async ({ page }) => {
   await signIn(page, STAFF);

@@ -276,25 +276,45 @@
   },
   "Admin": {
     "title": "Admin",
+    "brand": "Hiếu Phan",
+    "toSite": "Hiếu Phan, to the public site",
+    "menuSlim": "Fold menu",
+    "menuWide": "Unfold menu",
+    "undo": "Undo",
     "nav": {
       "home": "Overview",
-      "users": "Users",
-      "brands": "Brands",
-      "models": "Models",
+      "stock": "Stock",
       "cars": "Cars",
+      "hall": "Showroom hall",
+      "models": "Models",
+      "brands": "Brands",
+      "system": "System",
+      "users": "Users",
       "components": "Components"
     },
     "home": {
-      "total": "Cars in total",
-      "published": "Shown on the site",
-      "hidden": "Hidden",
-      "unfinished": "Unfinished cars",
-      "missing": "Still missing",
+      "title": "Overview",
+      "total": "Cars in stock",
+      "published": "Shown to customers",
+      "ofTotal": "of {total}",
+      "worth": "Stock value",
+      "billion": "billion VND",
+      "likes": "Favourites",
+      "likesUnit": "favourites",
+      "tasks": "{count, plural, one {# thing} other {# things}} to do to complete the stock.",
+      "allDone": "The stock is complete.",
+      "noCars": "No cars yet. Press Add car to start.",
+      "todo": "To do",
+      "seeMissing": "See cars with missing data",
       "noCover": "No cover photo",
       "noModel": "No 3D model",
-      "allDone": "Every car is on the site with a cover photo and a 3D model.",
-      "noCars": "No cars yet. Add one under Cars.",
-      "more": "{count} more under Cars."
+      "noBoth": "No cover photo or 3D model",
+      "isHidden": "Hidden from customers",
+      "hallFree": "{count, plural, one {# free place} other {# free places}} in the hall",
+      "hallWaiting": "{count, plural, one {# car has} other {# cars have}} no place in the hall",
+      "more": "{count} more in the car list.",
+      "liked": "Most liked",
+      "noLikes": "No customer has saved a car yet."
     },
     "users": {
       "title": "Users",
@@ -530,7 +550,8 @@
         "needs_cover": "A cover image is needed before showing the car: add at least one image and set the cover.",
         "needs_description": "A Vietnamese description is needed before showing the car.",
         "license_required": "The model licence is not valid: it needs a licence that allows commercial use, an author and a source page.",
-        "spot_taken": "Another car has just taken this place. Choose a free one."
+        "spot_taken": "Another car has just taken this place. Choose a free one.",
+        "spot_changed": "Someone else just changed this place. The plan is up to date again, please pick once more."
       }
     },
     "brands": {
@@ -575,31 +596,46 @@
     "title": "Cars",
     "list": {
       "add": "Add car",
-      "searchLabel": "Search by brand, model, year",
-      "search": "Search",
-      "empty": "No cars match.",
-      "pageEmpty": "This page is past the last one.",
+      "searchLabel": "Find a car by name or year",
+      "intro": "Show or hide cars right in the table.",
+      "found": "{count, plural, one {# car matches} other {# cars match}} “{q}”.",
+      "clear": "Clear search",
+      "tabs": "Filter cars",
+      "show": {
+        "all": "All",
+        "on": "Shown",
+        "off": "Hidden",
+        "missing": "Missing data"
+      },
+      "sort": "Sort by",
+      "sorts": {
+        "new": "Newest",
+        "up": "Price, low to high",
+        "down": "Price, high to low"
+      },
+      "empty": "No cars here.",
+      "pageEmpty": "This page is outside the list.",
       "firstPage": "Back to page 1",
       "car": "Car",
       "price": "Price",
+      "data": "Data",
       "published": "Visibility",
-      "sale": "Sale status",
-      "deposit": "Takes deposits",
-      "glb": "3D model",
-      "license": "Model licence",
-      "manage": "Manage",
-      "prev": "Previous page",
-      "next": "Next page",
-      "pageOf": "Page {page}/{pages} · {total} cars",
-      "noLicense": "None yet",
-      "glbYes": "Uploaded",
-      "glbNo": "None yet",
-      "yes": "Yes",
-      "no": "No"
-    },
-    "published": {
-      "yes": "Visible",
-      "no": "Hidden"
+      "actions": "Actions",
+      "lack": {
+        "cover": "No cover photo",
+        "model": "No 3D model"
+      },
+      "complete": "Complete",
+      "editCar": "Edit {name}",
+      "showCar": "Show {name} to customers",
+      "on": "Shown",
+      "off": "Hidden",
+      "nowShown": "{name} is now shown to customers.",
+      "nowHidden": "{name} is now hidden from customers.",
+      "undone": "Undone.",
+      "prev": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {pages}, {total} cars"
     },
     "sale": {
       "available": "Available",
@@ -780,7 +816,28 @@
       "none": "The car has no 3D model yet.",
       "open": "Open model file",
       "preview3d": "Preview"
+    },
+    "condition": {
+      "new": "new",
+      "used": "used"
     }
+  },
+  "AdminHall": {
+    "title": "Showroom hall",
+    "summary": "{used} cars in place, {free} places free. Press a place to choose its car.",
+    "see": "See it in the hall",
+    "spot": "Place {spot}",
+    "here": "Stands here",
+    "at": "Stands on {spot}",
+    "nowhere": "No place yet",
+    "hidden": "hidden from customers",
+    "empty": "Leave empty",
+    "emptyHint": "The stand stays, without a car",
+    "placed": "{car} is now on {spot}.",
+    "replaced": "{car} is now on {spot} in place of {other}.",
+    "traded": "{car} and {other} traded places.",
+    "emptied": "{spot} is now empty.",
+    "undone": "Undone."
   },
   "AdminComponents": {
     "title": "Component library",

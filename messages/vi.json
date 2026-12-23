@@ -276,25 +276,45 @@
   },
   "Admin": {
     "title": "Quản trị",
+    "brand": "Hiếu Phan",
+    "toSite": "Hiếu Phan, về trang khách",
+    "menuSlim": "Thu gọn menu",
+    "menuWide": "Mở rộng menu",
+    "undo": "Hoàn tác",
     "nav": {
       "home": "Tổng quan",
-      "users": "Người dùng",
-      "brands": "Hãng",
-      "models": "Mẫu xe",
+      "stock": "Kho xe",
       "cars": "Xe",
+      "hall": "Sảnh trưng bày",
+      "models": "Mẫu xe",
+      "brands": "Hãng",
+      "system": "Hệ thống",
+      "users": "Người dùng",
       "components": "Thành phần"
     },
     "home": {
-      "total": "Tổng số xe",
-      "published": "Đang hiện trên web",
-      "hidden": "Đang ẩn",
-      "unfinished": "Xe chưa hoàn thiện",
-      "missing": "Còn thiếu",
-      "noCover": "Chưa có ảnh bìa",
-      "noModel": "Chưa có mô hình 3D",
-      "allDone": "Mọi xe đã hiện trên web, có ảnh bìa và mô hình 3D.",
-      "noCars": "Chưa có xe nào. Thêm xe ở mục Xe.",
-      "more": "Còn {count} xe nữa, xem ở mục Xe."
+      "title": "Tổng quan",
+      "total": "Xe trong kho",
+      "published": "Đang hiện với khách",
+      "ofTotal": "trên {total}",
+      "worth": "Tổng giá trị kho",
+      "billion": "tỷ đồng",
+      "likes": "Lượt yêu thích",
+      "likesUnit": "lượt yêu thích",
+      "tasks": "Có {count} việc cần làm để kho xe hoàn chỉnh.",
+      "allDone": "Kho xe đã hoàn chỉnh.",
+      "noCars": "Chưa có xe nào. Bấm Thêm xe để bắt đầu.",
+      "todo": "Việc cần làm",
+      "seeMissing": "Xem xe thiếu dữ liệu",
+      "noCover": "Thiếu ảnh bìa",
+      "noModel": "Thiếu mô hình 3D",
+      "noBoth": "Thiếu ảnh bìa và mô hình 3D",
+      "isHidden": "Đang ẩn với khách",
+      "hallFree": "Sảnh còn {count} chỗ trống",
+      "hallWaiting": "{count} xe chưa có chỗ trong sảnh",
+      "more": "Còn {count} xe nữa trong danh sách xe.",
+      "liked": "Được thích nhiều",
+      "noLikes": "Chưa có khách nào lưu xe yêu thích."
     },
     "users": {
       "title": "Người dùng",
@@ -530,7 +550,8 @@
         "needs_cover": "Cần ảnh bìa trước khi hiện xe: hãy thêm ít nhất một ảnh và đặt ảnh bìa.",
         "needs_description": "Cần mô tả tiếng Việt trước khi hiện xe.",
         "license_required": "Giấy phép mô hình không hợp lệ: cần giấy phép cho phép dùng thương mại, tác giả và trang nguồn.",
-        "spot_taken": "Chỗ này vừa có xe khác. Hãy chọn chỗ còn trống."
+        "spot_taken": "Chỗ này vừa có xe khác. Hãy chọn chỗ còn trống.",
+        "spot_changed": "Chỗ này vừa được đổi xe ở nơi khác. Sơ đồ đã cập nhật, hãy chọn lại."
       }
     },
     "brands": {
@@ -575,31 +596,46 @@
     "title": "Xe",
     "list": {
       "add": "Thêm xe",
-      "searchLabel": "Tìm theo hãng, mẫu, năm",
-      "search": "Tìm",
-      "empty": "Không có xe nào khớp.",
+      "searchLabel": "Tìm xe theo tên hoặc năm",
+      "intro": "Bật hoặc tắt hiển thị ngay trong bảng.",
+      "found": "{count} xe khớp với “{q}”.",
+      "clear": "Xoá từ khoá",
+      "tabs": "Lọc xe",
+      "show": {
+        "all": "Tất cả",
+        "on": "Đang hiện",
+        "off": "Đang ẩn",
+        "missing": "Thiếu dữ liệu"
+      },
+      "sort": "Sắp xếp",
+      "sorts": {
+        "new": "Mới thêm",
+        "up": "Giá tăng dần",
+        "down": "Giá giảm dần"
+      },
+      "empty": "Không có xe nào ở mục này.",
       "pageEmpty": "Trang này nằm ngoài danh sách.",
       "firstPage": "Về trang 1",
       "car": "Xe",
       "price": "Giá",
+      "data": "Dữ liệu",
       "published": "Hiển thị",
-      "sale": "Tình trạng bán",
-      "deposit": "Nhận đặt cọc",
-      "glb": "Mô hình 3D",
-      "license": "Giấy phép mô hình",
-      "manage": "Quản lý",
+      "actions": "Thao tác",
+      "lack": {
+        "cover": "Thiếu ảnh bìa",
+        "model": "Thiếu mô hình 3D"
+      },
+      "complete": "Đủ dữ liệu",
+      "editCar": "Sửa {name}",
+      "showCar": "Hiện {name} với khách",
+      "on": "Hiện",
+      "off": "Ẩn",
+      "nowShown": "Đã hiện {name} với khách.",
+      "nowHidden": "Đã ẩn {name} khỏi trang khách.",
+      "undone": "Đã hoàn tác.",
       "prev": "Trang trước",
       "next": "Trang sau",
-      "pageOf": "Trang {page}/{pages} · {total} xe",
-      "noLicense": "Chưa có",
-      "glbYes": "Đã có",
-      "glbNo": "Chưa có",
-      "yes": "Có",
-      "no": "Không"
-    },
-    "published": {
-      "yes": "Đang hiện",
-      "no": "Đang ẩn"
+      "pageOf": "Trang {page}/{pages}, {total} xe"
     },
     "sale": {
       "available": "Còn xe",
@@ -780,7 +816,28 @@
       "none": "Xe chưa có mô hình 3D.",
       "open": "Mở tệp mô hình",
       "preview3d": "Xem trước"
+    },
+    "condition": {
+      "new": "xe mới",
+      "used": "đã qua sử dụng"
     }
+  },
+  "AdminHall": {
+    "title": "Sảnh trưng bày",
+    "summary": "{used} xe đã có chỗ, còn {free} chỗ trống. Bấm vào một chỗ để chọn xe.",
+    "see": "Xem trong sảnh",
+    "spot": "Chỗ {spot}",
+    "here": "Đang ở chỗ này",
+    "at": "Đang ở chỗ {spot}",
+    "nowhere": "Chưa có chỗ",
+    "hidden": "đang ẩn với khách",
+    "empty": "Để trống",
+    "emptyHint": "Bệ vẫn hiện, không có xe",
+    "placed": "Đã đặt {car} vào chỗ {spot}.",
+    "replaced": "Đã đặt {car} vào chỗ {spot}, thay {other}.",
+    "traded": "Đã đổi chỗ {car} và {other}.",
+    "emptied": "Đã để trống chỗ {spot}.",
+    "undone": "Đã hoàn tác."
   },
   "AdminComponents": {
     "title": "Bộ thành phần",

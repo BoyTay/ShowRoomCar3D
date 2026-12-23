@@ -27,9 +27,25 @@ export function BackLink({
   );
 }
 
+/** A page's title with a line under it. */
+export function PageHead({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <h1 className="text-[1.75rem] leading-tight">{title}</h1>
+      <p className="text-muted-foreground mt-1">{children}</p>
+    </div>
+  );
+}
+
 /**
  * A table that scrolls sideways on its own on narrow screens. From the desktop
- * width up its header row stays in sight under the site's header.
+ * width up its header row stays in sight under the admin's bar.
  */
 export function AdminTable({ children }: { children: ReactNode }) {
   return (
@@ -58,7 +74,7 @@ export function Pill({
   return (
     <span
       className={cn(
-        "inline-flex rounded-sm border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[0.8125rem] font-medium whitespace-nowrap [&_svg]:size-4",
         TONES[tone],
       )}
     >

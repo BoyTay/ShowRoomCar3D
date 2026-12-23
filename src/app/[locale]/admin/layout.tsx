@@ -1,43 +1,114 @@
+import {
+  IconBadgeTm,
+  IconCar,
+  IconComponents,
+  IconHome,
+  IconLayoutGrid,
+  IconPlus,
+  IconStack2,
+  IconUsers,
+} from "@tabler/icons-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { SectionNav } from "@/components/section-nav";
+import { CarSearch } from "@/components/admin/car-search";
+import { type NavGroup, SideNav } from "@/components/admin/side-nav";
+import { Toaster } from "@/components/admin/toaster";
+import { UserButton } from "@/components/settings";
+import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import { MENU_COOKIE } from "@/lib/admin/menu";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
 
 // 404 rather than 403: customers should not learn that an admin area exists.
 async function AdminGate({ children }: { children: React.ReactNode }) {
-  const [user, t, messages] = await Promise.all([
+  const [user, t, tCars, messages, jar] = await Promise.all([
     getCurrentUser(),
     getTranslations("Admin"),
+    getTranslations("AdminCars"),
     getMessages(),
+    cookies(),
   ]);
   if (!user || !hasRole(user.role, "staff")) notFound();
   const isAdmin = hasRole(user.role, "admin");
 
-  const items = [
-    { href: "/admin", label: t("nav.home") },
-    { href: "/admin/cars", label: t("nav.cars") },
-    { href: "/admin/models", label: t("nav.models") },
-    { href: "/admin/brands", label: t("nav.brands") },
-    ...(isAdmin ? [{ href: "/admin/users", label: t("nav.users") }] : []),
-    { href: "/admin/components", label: t("nav.components") },
+  const groups: NavGroup[] = [
+    { items: [{ href: "/admin", label: t("nav.home"), icon: <IconHome /> }] },
+    {
+      label: t("nav.stock"),
+      items: [
+        { href: "/admin/cars", label: t("nav.cars"), icon: <IconCar /> },
+        {
+          href: "/admin/hall",
+          label: t("nav.hall"),
+          icon: <IconLayoutGrid />,
+        },
+        { href: "/admin/models", label: t("nav.models"), icon: <IconStack2 /> },
+        {
+          href: "/admin/brands",
+          label: t("nav.brands"),
+          icon: <IconBadgeTm />,
+        },
+      ],
+    },
+    {
+      label: t("nav.system"),
+      items: [
+        ...(isAdmin
+          ? [
+              {
+                href: "/admin/users",
+                label: t("nav.users"),
+                icon: <IconUsers />,
+              },
+            ]
+          : []),
+        {
+          href: "/admin/components",
+          label: t("nav.components"),
+          icon: <IconComponents />,
+        },
+      ],
+    },
   ];
 
   return (
+    // globals.css hides the site's header and footer while this is shown. The
+    // bar takes the header's place, height included.
     <div
       data-area="admin"
-      className="light bg-background text-foreground flex flex-1 flex-col"
+      className="light bg-background text-foreground grid flex-1 grid-cols-[minmax(0,1fr)] content-start [--header-height:4rem] lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:content-stretch lg:has-data-slim:grid-cols-[4.5rem_minmax(0,1fr)]"
     >
-      <div className="mx-auto grid w-full max-w-[85rem] flex-1 grid-cols-[minmax(0,1fr)] content-start gap-6 px-5 pt-2 pb-12 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-10 lg:px-10 lg:pt-8">
-        <div className="lg:sticky lg:top-[calc(var(--header-height)+2rem)] lg:self-start">
-          <SectionNav label={t("title")} items={items} side />
-        </div>
-        <NextIntlClientProvider messages={messages}>
-          {children}
-        </NextIntlClientProvider>
-      </div>
+      <NextIntlClientProvider messages={messages}>
+        <SideNav
+          groups={groups}
+          slim={jar.get(MENU_COOKIE)?.value === "slim"}
+        />
+        <Toaster>
+          <div className="min-w-0">
+            <div className="bg-background sticky top-0 z-30 flex h-(--header-height) items-center gap-2 border-b px-4 [view-transition-name:admin-bar] sm:gap-3 lg:px-9">
+              <CarSearch />
+              <Link
+                href="/admin/cars/new"
+                aria-label={tCars("list.add")}
+                className={buttonVariants({
+                  className: "ml-auto max-sm:w-11 max-sm:px-0",
+                })}
+              >
+                <IconPlus aria-hidden="true" />
+                <span className="max-sm:hidden">{tCars("list.add")}</span>
+              </Link>
+              <UserButton />
+            </div>
+            <div className="max-w-[80rem] px-4 pt-6 pb-24 lg:px-9">
+              {children}
+            </div>
+          </div>
+        </Toaster>
+      </NextIntlClientProvider>
     </div>
   );
 }

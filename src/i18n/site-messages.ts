@@ -11,6 +11,7 @@ const SERVER_ONLY = [
   "AdminCars",
   "AdminCatalog",
   "AdminComponents",
+  "AdminHall",
   "Footer",
   "Legal",
   "Metadata",

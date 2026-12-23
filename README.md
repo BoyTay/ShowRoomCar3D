@@ -105,4 +105,4 @@ Hai mục chưa đạt (LCP của `/cars` và trang chi tiết, khung hình đ�
 | Chuyển động có bản rút gọn, dùng được bằng bàn phím, không lỗi AA | `motion.spec.ts`, `lobby.spec.ts`, `a11y.spec.ts` | Lighthouse Accessibility 100 ở cả ba trang | Đạt: 78/78 bài E2E |
 | Không còn lỗi thiết kế theo impeccable | `impeccable detect` trên `/`, `/cars`, trang chi tiết, `/login` | Không đo | Đạt: 0 lỗi. Trên mã nguồn có 2 cảnh báo nhầm (dấu tích của ô chọn, vạch mặt kính trong sơ đồ sảnh) |
 
-Còn mở: LCP của trang chủ theo Lighthouse, và khung hình đầu của cảnh 3D trên 4G chậm. Trong lúc 3D đang tải, khách thấy ảnh chụp mặt tiền và đã bấm được các nút.
+Còn mở: LCP của trang chủ theo Lighthouse, và khung hình đầu của cảnh 3D trên 4G chậm. Trong lúc 3D đang tải, khách thấy ảnh chụp mặt tiền.

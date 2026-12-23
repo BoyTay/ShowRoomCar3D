@@ -10,6 +10,7 @@ export type SaveError =
   | "needs_description"
   | "license_required"
   | "spot_taken"
+  | "spot_changed"
   | "failed";
 
 /**

@@ -545,6 +545,31 @@
   z-index: 3;
 }
 
+/* The admin has a frame of its own: no header or footer of the site. A page Next
+   keeps for later is hidden with an inline style and does not count. */
+body:has([data-area="admin"]:not([style*="display"])) {
+  & > header,
+  & > footer {
+    display: none;
+  }
+  /* The settings open under the button of the admin's bar. */
+  & > [popover] {
+    right: 1rem;
+    max-width: calc(100vw - 2rem);
+  }
+}
+/* Its menu and bar stay where they are while the page beside them changes. */
+::view-transition-group(admin-side),
+::view-transition-group(admin-bar),
+::view-transition-new(admin-side),
+::view-transition-new(admin-bar) {
+  animation: none;
+}
+::view-transition-old(admin-side),
+::view-transition-old(admin-bar) {
+  display: none;
+}
+
 /* Less motion, asked for by the device or in the settings. */
 @media (prefers-reduced-motion: reduce) {
   *,

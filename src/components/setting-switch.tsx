@@ -1,5 +1,9 @@
 "use client";
 
+/** For a checkbox with `role="switch"`. */
+export const SWITCH_CLASS =
+  "border-input bg-background before:bg-muted-foreground checked:bg-primary checked:before:bg-primary-foreground h-6.5 w-11 shrink-0 cursor-pointer appearance-none rounded-full border before:m-[3px] before:block before:size-4.5 before:rounded-full before:transition-[translate] checked:before:translate-x-4.5";
+
 /** A row of the settings: what it does, and a switch. */
 export function SettingSwitch({
   label,
@@ -26,7 +30,7 @@ export function SettingSwitch({
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.currentTarget.checked)}
-        className="border-input bg-background before:bg-muted-foreground checked:bg-primary checked:before:bg-primary-foreground h-6.5 w-11 shrink-0 cursor-pointer appearance-none rounded-full border before:m-[3px] before:block before:size-4.5 before:rounded-full before:transition-[translate] checked:before:translate-x-4.5"
+        className={SWITCH_CLASS}
       />
     </label>
   );

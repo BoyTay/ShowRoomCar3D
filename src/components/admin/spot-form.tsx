@@ -4,23 +4,13 @@ import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { type CarFormState, saveSpot } from "@/app/[locale]/admin/cars/actions";
 import { Button } from "@/components/ui/button";
-import { floorOf, SPOTS, type Spot, type SpotId } from "@/lib/lobby/spots";
+import type { SpotId } from "@/lib/lobby/spots";
 import { cn } from "@/lib/utils";
 import { SaveStatus } from "./catalog-fields";
+import { FloorPlan } from "./hall-outline";
 
 /** A taken place and the car on it. */
 type Taken = { spot: SpotId; carId: string; name: string };
-
-/** The stairs, on both sides. */
-const STAIRS = ["left-[29.4%]", "right-[29.4%]"];
-/** The building's outline in metres (see lobby/facade/materials.ts). */
-const WIDTH = 36;
-const DEPTH = 24;
-/** From top left, the glass front at the bottom. */
-const place = ({ x, z }: Pick<Spot, "x" | "z">) => ({
-  left: `${50 + (x / WIDTH) * 100}%`,
-  top: `${(1 + z / DEPTH) * 100}%`,
-});
 
 /**
  * Where a car stands in the hall: both floors seen from above, one radio per
@@ -63,17 +53,12 @@ export function SpotForm({
         {([1, 2] as const).map((floor) => (
           <div key={floor}>
             <p className="mb-2 text-sm font-medium">{tSlot(`floor${floor}`)}</p>
-            <div className="border-foreground/70 bg-card relative aspect-6/5 rounded-lg border-2 border-b-4 border-b-(--selected) sm:aspect-3/2">
-              <Outline floor={floor} />
-              {SPOTS.filter((s) => floorOf(s) === floor).map((spot) => {
+            <FloorPlan floor={floor}>
+              {(spot) => {
                 const car = taken(spot.id);
                 const here = own === spot.id;
                 return (
-                  <label
-                    key={spot.id}
-                    style={place(spot)}
-                    className="absolute grid w-[22%] -translate-x-1/2 -translate-y-1/2"
-                  >
+                  <label className="relative grid">
                     <input
                       {...radio(spot.id, own === "" && !!car)}
                       aria-label={
@@ -99,8 +84,8 @@ export function SpotForm({
                     </span>
                   </label>
                 );
-              })}
-            </div>
+              }}
+            </FloorPlan>
           </div>
         ))}
         <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2.5 text-sm lg:col-span-2">
@@ -118,35 +103,5 @@ export function SpotForm({
         {t("save")}
       </Button>
     </form>
-  );
-}
-
-/** Stairs, desk and the open middle, to find one's way on the plan. */
-function Outline({ floor }: { floor: 1 | 2 }) {
-  const t = useTranslations("AdminCars.slot");
-  const part =
-    "text-muted-foreground absolute grid place-items-center text-xs select-none";
-  if (floor === 2)
-    return (
-      <div
-        aria-hidden="true"
-        className={`${part} border-input inset-x-[29%] top-[21%] bottom-0 border border-b-0 border-dashed`}
-      >
-        {t("void")}
-      </div>
-    );
-  return (
-    <div aria-hidden="true">
-      {STAIRS.map((side) => (
-        <div
-          key={side}
-          className={`${side} border-input absolute top-[19%] h-[26%] w-[4.4%] border bg-[repeating-linear-gradient(var(--input)_0_1px,transparent_1px_6px)]`}
-        />
-      ))}
-      <div className={`${part} bg-muted inset-x-[41%] top-[8%] h-[10%]`}>
-        {t("desk")}
-      </div>
-      <div className={`${part} inset-x-[38%] bottom-1`}>{t("entrance")}</div>
-    </div>
   );
 }

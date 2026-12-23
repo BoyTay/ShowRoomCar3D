@@ -11,6 +11,7 @@ import { carTitle } from "@/lib/lobby/label";
 import { lobbyPrice } from "@/lib/lobby/price";
 import type { LobbyCar } from "@/lib/lobby/types";
 import { useLobby, useLobbyStore, type LobbyState } from "./lobby-store";
+import { useHallActions } from "./use-hall-actions";
 
 /** The label stays this long, so that the mouse can get from the car to it. */
 const LINGER_MS = 350;
@@ -71,12 +72,16 @@ function LabelCard({ car }: { car: LobbyCar }) {
   const t = useTranslations("Lobby");
   const store = useLobbyStore();
   const text = useLabelText(car);
+  const { openCar } = useHallActions();
   return (
+    // It can come up right under the mouse and cover the car: a click on it is
+    // a click on the car.
     <div
       data-testid="lobby-label"
-      className="pointer-events-auto flex flex-col gap-0.5 rounded-lg bg-black/80 px-3 py-2 text-sm whitespace-nowrap text-white shadow-lg"
+      className="pointer-events-auto flex cursor-pointer flex-col gap-0.5 rounded-lg bg-black/80 px-3 py-2 text-sm whitespace-nowrap text-white shadow-lg"
       onPointerEnter={() => showLabel(store, car.slug)}
       onPointerLeave={() => hideLabel(store, car.slug)}
+      onClick={() => openCar(car.slug)}
     >
       <span className="font-semibold">{text.title}</span>
       <span className="text-white/80">{text.year}</span>
@@ -97,6 +102,7 @@ function LabelCard({ car }: { car: LobbyCar }) {
       <Link
         href={`/cars/${car.slug}`}
         tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
         className={buttonVariants({ size: "sm", className: "mt-2" })}
       >
         {t("details")}

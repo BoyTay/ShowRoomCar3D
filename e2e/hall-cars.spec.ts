@@ -103,6 +103,16 @@ test.describe("giảm chuyển động", () => {
   });
 });
 
+test("bấm vào nhãn tên xe cũng mở xe đó", async ({ page }) => {
+  await openHall(page);
+  // The label stays while its list button has the focus.
+  await page.locator('button[data-testid^="lobby-car-"]').first().focus();
+  await page
+    .getByTestId("lobby-label")
+    .click({ position: { x: 20, y: 14 }, timeout: 15_000 });
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
 test("âm thanh: tắt sẵn, không tải tệp nào cho tới khi khách bật", async ({
   page,
 }) => {

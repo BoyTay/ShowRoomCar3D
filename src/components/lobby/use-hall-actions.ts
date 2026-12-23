@@ -20,7 +20,7 @@ import {
 } from "./hall-url";
 import { carButtonId, LOBBY_HALL_ID } from "./ids";
 import { useLobbyStore, type LobbyState } from "./lobby-store";
-import { usePrefersReducedMotion } from "./use-reduced-motion";
+import { usePrefersReducedMotion } from "@/lib/reduced-motion";
 
 /** Metres one press of + or − moves the camera. */
 const DOLLY_STEP = 1.5;

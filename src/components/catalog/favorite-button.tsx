@@ -9,6 +9,9 @@ import {
   type ToggleFavoriteResult,
 } from "@/app/[locale]/account/favorites/actions";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+const UNTOUCHED: ToggleFavoriteResult = { ok: true };
 
 /**
  * Heart toggle. A plain form posting to a Server Action, so it works without JS;
@@ -39,7 +42,7 @@ export function FavoriteButton({
   const [state, formAction, pending] = useActionState<
     ToggleFavoriteResult,
     FormData
-  >(toggleFavorite, { ok: true });
+  >(toggleFavorite, UNTOUCHED);
 
   return (
     <form action={formAction} className="flex items-center gap-2">
@@ -72,9 +75,11 @@ export function FavoriteButton({
       >
         <IconHeart
           aria-hidden
-          className={
-            favorited ? "fill-destructive text-destructive" : undefined
-          }
+          className={cn(
+            favorited && "fill-destructive text-destructive",
+            // Only for the press that saved it, not for hearts already full.
+            favorited && state !== UNTOUCHED && "animate-pop",
+          )}
         />
       </Button>
     </form>

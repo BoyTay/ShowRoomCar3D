@@ -1,4 +1,4 @@
-# Showroom 3D
+# Hiếu Phan, showroom siêu xe 3D
 
 Website showroom siêu xe 3D: xem xe, cấu hình, đặt lịch lái thử và đặt cọc. Next.js 16 + Supabase, giao diện tiếng Việt và tiếng Anh.
 

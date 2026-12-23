@@ -289,11 +289,11 @@
       // which needs the browser that signed up. Hosted projects use the same files.
       "template": {
         "confirmation": {
-          "subject": "Xác minh email Showroom 3D / Confirm your email",
+          "subject": "Xác minh email Hiếu Phan / Confirm your email",
           "content_path": "./supabase/templates/confirmation.html",
         },
         "recovery": {
-          "subject": "Đặt lại mật khẩu Showroom 3D / Reset your password",
+          "subject": "Đặt lại mật khẩu Hiếu Phan / Reset your password",
           "content_path": "./supabase/templates/recovery.html",
         },
       },

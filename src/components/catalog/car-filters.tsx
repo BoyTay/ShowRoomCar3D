@@ -44,7 +44,7 @@ export function CarFilterForm({
       method="get"
       role="search"
       aria-label={t("title")}
-      className="max-lg:bg-card text-foreground flex-col gap-4 backdrop:bg-black/70 open:flex max-lg:inset-x-0 max-lg:top-auto max-lg:bottom-0 max-lg:m-0 max-lg:max-h-[88svh] max-lg:w-full max-lg:max-w-none max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:rounded-t-xl max-lg:px-5 lg:static lg:m-0 lg:flex lg:w-auto lg:overflow-visible lg:bg-transparent"
+      className="max-lg:bg-card max-lg:open:animate-from-bottom text-foreground flex-col gap-4 backdrop:bg-black/70 open:flex max-lg:inset-x-0 max-lg:top-auto max-lg:bottom-0 max-lg:m-0 max-lg:max-h-[88svh] max-lg:w-full max-lg:max-w-none max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:rounded-t-xl max-lg:px-5 lg:static lg:m-0 lg:flex lg:w-auto lg:overflow-visible lg:bg-transparent"
     >
       <div className="bg-card sticky top-0 z-10 flex items-center justify-between pt-3 lg:hidden">
         <h2 className="text-lg">{t("title")}</h2>

@@ -8,9 +8,14 @@ import { cn } from "@/lib/utils";
 type Place = "bar" | "menu";
 
 const LINK: Record<Place, string> = {
-  bar: "text-muted-foreground hover:text-foreground aria-[current]:text-foreground aria-[current]:shadow-[inset_0_-2px_var(--selected)] flex h-11 items-center px-3 text-[0.9375rem] font-medium transition-colors",
+  bar: "text-muted-foreground hover:text-foreground aria-[current]:text-foreground relative flex h-11 items-center px-3 text-[0.9375rem] font-medium transition-colors",
   menu: "font-heading aria-[current]:text-selected flex min-h-15 items-center text-[1.75rem] font-semibold",
 };
+
+/** The line under the current link. Its name lets it slide to the next one. */
+const Mark = () => (
+  <span className="bg-selected absolute inset-x-3 bottom-1 h-0.5 [view-transition-name:nav-mark]" />
+);
 
 /** The site's main links, without the mark on the current one. */
 export function SiteLinks({
@@ -40,6 +45,7 @@ export function SiteLinks({
         onClick={onNavigate}
       >
         {t("hall")}
+        {place === "bar" && path === "/" ? <Mark /> : null}
       </Link>
       <Link
         href="/cars"
@@ -54,6 +60,7 @@ export function SiteLinks({
         onClick={onNavigate}
       >
         {t("cars")}
+        {place === "bar" && path?.startsWith("/cars") ? <Mark /> : null}
       </Link>
       <a href={`#${CONTACT_ID}`} className={className} onClick={onNavigate}>
         {t("contact")}

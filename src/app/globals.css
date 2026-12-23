@@ -41,6 +41,38 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+@theme {
+  --ease-strong: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-drop: drop 0.18s var(--ease-strong);
+  --animate-from-right: from-right 0.28s var(--ease-strong);
+  --animate-from-bottom: from-bottom 0.28s var(--ease-strong);
+  --animate-pop: pop 0.42s var(--ease-strong);
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes from-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes from-bottom {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes pop {
+    0% {
+      transform: scale(0.6);
+    }
+    45% {
+      transform: scale(1.28);
+    }
+  }
+}
+
 /* The site is dark. `.light` turns a part of it light (admin, daylight 3D
    sceneries) and `.dark` turns a part of that dark again. */
 :root,
@@ -115,7 +147,48 @@
    characters each time matters: React sends the first 12.8 KB of a page as it
    is and hides what comes after until its script runs, the car's photo too. */
 @utility button-base {
-  @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border bg-clip-padding text-[0.9375rem] font-semibold whitespace-nowrap transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none aria-busy:cursor-progress motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5;
+  @apply relative isolate inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-lg border bg-clip-padding text-[0.9375rem] font-semibold whitespace-nowrap transition-[background-color,border-color,color,scale] duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 active:not-aria-[haspopup]:scale-97 disabled:pointer-events-none aria-busy:cursor-progress motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5;
+}
+
+/* The main button: a champagne light crosses it under the pointer. */
+@utility button-sweep {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    translate: -110%;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      color-mix(in oklab, var(--selected) 75%, transparent) 50%,
+      transparent 65%
+    );
+  }
+  @media (hover: hover) {
+    &:hover::after {
+      translate: 110%;
+      transition: translate 0.65s var(--ease-strong);
+    }
+  }
+}
+
+/* Outlined buttons fill up from below. */
+@utility button-fill {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    translate: 0 101%;
+    background: var(--muted);
+    transition: translate 0.28s var(--ease-strong);
+  }
+  @media (hover: hover) {
+    &:hover::before {
+      translate: none;
+    }
+  }
 }
 
 @utility field-base {
@@ -152,5 +225,120 @@
   }
   option {
     @apply bg-popover text-popover-foreground;
+  }
+}
+
+@layer components {
+  /* The photo of a car card comes closer, and a light follows the mouse on it
+     (site-effects.tsx says where). */
+  .car-photo {
+    position: relative;
+    overflow: hidden;
+    & img {
+      transition: scale 0.5s var(--ease-strong);
+    }
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.25s;
+      background: radial-gradient(
+        260px circle at var(--x, 50%) var(--y, 50%),
+        rgb(255 255 255 / 22%),
+        transparent 70%
+      );
+    }
+  }
+  @media (hover: hover) {
+    .car-card:hover .car-photo {
+      & img {
+        scale: 1.035;
+      }
+      &::after {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+/* From page to page. Only links start these (see i18n/navigation.tsx): the
+   browser's Back button changes the page at once. */
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 0));
+  }
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(root),
+::view-transition-group(head),
+::view-transition-group(.page),
+::view-transition-group(.room),
+::view-transition-new(root),
+::view-transition-new(head) {
+  animation: none;
+}
+::view-transition-old(root),
+::view-transition-old(head) {
+  display: none;
+}
+::view-transition-old(.page) {
+  animation: vt-out 0.12s ease-out both;
+}
+::view-transition-new(.page) {
+  --rise: 10px;
+  animation: vt-in 0.26s 0.06s var(--ease-strong) both;
+}
+/* Into the 3D room: the page goes dark, then the lights come on. */
+::view-transition-old(.room) {
+  animation: vt-out 0.2s ease-out both;
+}
+::view-transition-new(.room) {
+  animation: vt-in 0.3s 0.2s ease-out both;
+}
+/* A car's photo grows from its card into its page. */
+::view-transition-group(.photo) {
+  animation-duration: 0.4s;
+  animation-timing-function: var(--ease-strong);
+  z-index: 1;
+}
+::view-transition-group(head) {
+  z-index: 2;
+}
+::view-transition-group(nav-mark) {
+  animation-duration: 0.28s;
+  animation-timing-function: var(--ease-strong);
+  z-index: 3;
+}
+
+/* Less motion, asked for by the device or in the settings. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+[data-motion="less"] {
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*),
+  & *,
+  & ::before,
+  & ::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

@@ -1,11 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { startTransition, useState } from "react";
+import { startTransition, useOptimistic } from "react";
 import { setCurrency } from "@/app/[locale]/currency-actions";
-import { DISPLAY_CURRENCIES, type Currency } from "@/lib/money";
 import { buttonVariants } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { Segmented } from "@/components/ui/segmented";
+import { DISPLAY_CURRENCIES, type Currency } from "@/lib/money";
+
+const OPTIONS = DISPLAY_CURRENCIES.map((code) => ({
+  value: code,
+  label: code,
+}));
 
 /**
  * Display-currency picker. With JavaScript, choosing a value calls the Server
@@ -20,35 +25,35 @@ export function CurrencySwitcher({
   disabled?: boolean;
 }) {
   const t = useTranslations("Currency");
-  const [shown, setShown] = useState(current);
+  const [shown, setShown] = useOptimistic(current);
   return (
-    <form action={setCurrency} className="flex items-center gap-2 text-sm">
-      <label className="flex items-center gap-2">
-        <span className="sr-only">{t("label")}</span>
-        <Select
-          name="currency"
-          className="lg:text-muted-foreground lg:hover:text-foreground w-auto text-[0.9375rem] lg:border-transparent lg:bg-transparent"
-          value={shown}
-          disabled={disabled}
-          onChange={(e) => {
-            // Calling the action directly (not via form submit) avoids React
-            // resetting the select to its initial value after the action.
-            setShown(e.currentTarget.value as Currency);
-            const data = new FormData(e.currentTarget.form ?? undefined);
-            startTransition(() => setCurrency(data));
-          }}
-        >
-          {DISPLAY_CURRENCIES.map((code) => (
-            <option key={code} value={code}>
-              {code}
-            </option>
-          ))}
-        </Select>
-      </label>
+    <form action={setCurrency}>
+      <Segmented
+        name="currency"
+        label={t("label")}
+        value={shown}
+        options={OPTIONS}
+        disabled={disabled}
+        onChange={(next) => {
+          const data = new FormData();
+          data.set("currency", next);
+          startTransition(async () => {
+            setShown(next);
+            await setCurrency(data);
+          });
+        }}
+      />
+      {shown === "VND" ? null : (
+        <p className="text-muted-foreground mt-2 text-sm">{t("note")}</p>
+      )}
       <noscript>
         <button
           type="submit"
-          className={buttonVariants({ variant: "outline", size: "sm" })}
+          className={buttonVariants({
+            variant: "outline",
+            size: "sm",
+            className: "mt-2",
+          })}
         >
           {t("apply")}
         </button>

@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import {
+  chooseCurrency,
+  chooseLanguage,
+  openSettings,
+} from "./helpers/settings";
 import { adminClient, GUEST_A, SEED_PASSWORD } from "./helpers/supabase";
 
 test("khách lọc và xem chi tiết", async ({ page }) => {
@@ -116,13 +121,13 @@ test.describe("đổi tiền tệ", () => {
     page,
   }) => {
     await page.goto("/cars");
-    // The header switcher is first a disabled placeholder while it streams in.
-    // With cacheComponents Next keeps the previous route (here the other locale)
-    // mounted but hidden after a navigation, so only match the visible switcher.
-    const currency = page.locator(
-      'select[name="currency"]:visible:not([disabled])',
-    );
-    await currency.selectOption("USD");
+    const expectUsd = async () => {
+      const settings = await openSettings(page);
+      await expect(settings.getByRole("radio", { name: "USD" })).toBeChecked();
+      await page.keyboard.press("Escape");
+      await expect(settings).toBeHidden();
+    };
+    await chooseCurrency(page, "USD");
     // Intl puts a no-break space before "US$" in Vietnamese; \s matches it.
     await expect(page.getByText(/≈\s[\d.]+\sUS\$/).first()).toBeVisible();
     await expect(page.getByText(/tham khảo/).first()).toBeVisible();
@@ -131,12 +136,12 @@ test.describe("đổi tiền tệ", () => {
     ).toBeVisible();
 
     await page.reload();
-    await expect(currency).toHaveValue("USD");
+    await expectUsd();
     await expect(page.getByText(/≈\s[\d.]+\sUS\$/).first()).toBeVisible();
 
-    await page.getByRole("banner").getByLabel("Ngôn ngữ").selectOption("en");
+    await chooseLanguage(page, "English");
     await expect(page).toHaveURL(/\/en\/cars$/);
-    await expect(currency).toHaveValue("USD");
+    await expectUsd();
     await expect(page.getByText(/≈ \$/).first()).toBeVisible();
     await expect(page.getByText(/approx\./).first()).toBeVisible();
   });

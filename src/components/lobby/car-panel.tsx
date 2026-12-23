@@ -177,6 +177,7 @@ function CarPanelBody({ car }: { car: LobbyCar }) {
         {car.glbUrl ? (
           <Link
             href={`/cars/${car.slug}/3d`}
+            transitionTypes={["room"]}
             className={buttonVariants({ className: "w-full" })}
           >
             {tCar("view3d")}

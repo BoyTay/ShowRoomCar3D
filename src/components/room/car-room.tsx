@@ -27,7 +27,10 @@ import {
 } from "react";
 import { FallbackBoundary } from "@/components/lobby/fallback-boundary";
 import { readDevice } from "@/components/lobby/read-device";
-import { usePrefersReducedMotion } from "@/components/lobby/use-reduced-motion";
+import {
+  prefersReducedMotion,
+  usePrefersReducedMotion,
+} from "@/lib/reduced-motion";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -132,6 +135,7 @@ export function CarRoom({
   pricing,
 }: Props) {
   const t = useTranslations("Room");
+  const tHeader = useTranslations("Header");
   const locale = useLocale() as Locale;
   const room = useRef<HTMLElement>(null);
   const [quality, setQuality] = useState<Quality | "none" | null>(null);
@@ -195,7 +199,7 @@ export function CarRoom({
     // A link to a configuration shows it at once.
     setOpening(
       !opened.has(slug) &&
-        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        !prefersReducedMotion() &&
         writeConfig(new URLSearchParams(), config, options).size === 0,
     );
     setRestored(true);
@@ -337,7 +341,7 @@ export function CarRoom({
       if (!shutter.current) throw new Error("no canvas");
       const photo = await shutter.current({
         title: `${name} ${year}`,
-        note: "Showroom 3D",
+        note: tHeader("brand"),
       });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(photo);

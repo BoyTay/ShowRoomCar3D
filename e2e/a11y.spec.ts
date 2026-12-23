@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { openSettings } from "./helpers/settings";
 import { GUEST_A, signIn, STAFF } from "./helpers/supabase";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -78,8 +79,8 @@ test("đầu trang không bị cắt, menu điện thoại đủ mục", async (
     "aria-current",
     "page",
   );
-  await expect(menu.getByLabel("Ngôn ngữ")).toBeVisible();
-  await expect(menu.getByLabel("Tiền tệ hiển thị")).toBeEnabled();
+  await expect(menu.getByRole("group", { name: "Ngôn ngữ" })).toBeVisible();
+  await expect(menu.getByRole("radio", { name: "USD" })).toBeEnabled();
   await expect(menu.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
   await expectNoViolations(page);
   await page.keyboard.press("Escape");
@@ -98,13 +99,16 @@ test("đầu trang không bị cắt, menu điện thoại đủ mục", async (
     /google\.com\/maps\/dir/,
   );
 
-  // Staff have the longest line: it must fit where the menu ends, at 1024 px.
+  // Staff have the most in the panel: all of it must fit at 1024 px.
   await page.setViewportSize({ width: 1280, height: 800 });
   await signIn(page, STAFF);
   await page.setViewportSize({ width: 1024, height: 800 });
   await page.goto("/cars");
-  await expect(header.getByText("Đăng xuất", { exact: true })).toBeInViewport({
-    ratio: 1,
-  });
+  const settings = await openSettings(page);
+  await expect(settings.getByRole("link", { name: "Quản trị" })).toBeVisible();
+  await expect(
+    settings.getByRole("button", { name: "Đăng xuất" }),
+  ).toBeInViewport({ ratio: 1 });
+  await expectNoViolations(page);
   expect(await over(), "1024 px").toBeLessThanOrEqual(0);
 });

@@ -13,9 +13,9 @@ const buttonVariants = cva("group/button button-base", {
   variants: {
     variant: {
       default:
-        "border-transparent bg-primary text-primary-foreground hover:bg-[color-mix(in_oklab,var(--primary),var(--foreground)_30%)] active:bg-primary/80",
+        "border-transparent bg-primary text-primary-foreground button-sweep active:bg-primary/80",
       outline:
-        "border-input text-foreground hover:border-foreground hover:bg-muted active:bg-border aria-expanded:bg-muted aria-pressed:border-selected aria-pressed:text-selected",
+        "border-input text-foreground button-fill hover:border-foreground active:bg-border aria-expanded:bg-muted aria-pressed:border-selected aria-pressed:text-selected",
       secondary:
         "border-transparent bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary),var(--foreground)_8%)]",
       ghost:
@@ -23,7 +23,7 @@ const buttonVariants = cva("group/button button-base", {
       destructive:
         "border-destructive/50 bg-destructive/15 text-destructive hover:bg-destructive/25 active:bg-destructive/10",
       scene:
-        "border-foreground/25 bg-scene text-foreground hover:border-foreground hover:bg-popover aria-pressed:border-selected aria-pressed:text-selected",
+        "border-foreground/25 bg-scene text-foreground button-fill hover:border-foreground aria-pressed:border-selected aria-pressed:text-selected",
       link: "border-transparent text-foreground underline-offset-4 hover:underline",
     },
     size: {

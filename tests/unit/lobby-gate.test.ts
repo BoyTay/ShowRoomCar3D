@@ -113,4 +113,18 @@ describe("createPace", () => {
   test("a pause is not a frame", () => {
     expect(run(5000, 50)).toEqual([]);
   });
+
+  test("drawing all the time, frames of over a second are hopeless too", () => {
+    const pace = createPace();
+    const verdicts = Array.from({ length: 6 }, () => pace.frame(1.5, true));
+    expect(verdicts).toContain("hopeless");
+  });
+
+  test("drawing all the time, single pauses stay pauses", () => {
+    const pace = createPace();
+    for (let i = 0; i < 6; i++) {
+      expect(pace.frame(5, true)).toBeNull();
+      for (let k = 0; k < 40; k++) expect(pace.frame(0.016, true)).toBeNull();
+    }
+  });
 });

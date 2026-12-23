@@ -94,6 +94,7 @@ export function Facade({
   const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera) as PerspectiveCamera;
   const size = useThree((s) => s.size);
+  const steady = useThree((s) => s.frameloop === "always");
   const ratio = useThree((s) => s.viewport.dpr);
   const invalidate = useThree((s) => s.invalidate);
   const quality = useLobby((s) => s.quality);
@@ -346,7 +347,7 @@ export function Facade({
       invalidate();
     }
     if (!measure) return;
-    const verdict = pace.current.frame(delta);
+    const verdict = pace.current.frame(delta, steady);
     if (!verdict) return;
     if (still) {
       if (verdict === "hopeless") applyPerformanceFallback(store);

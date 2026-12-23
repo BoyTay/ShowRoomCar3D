@@ -235,9 +235,7 @@ test("điều hướng xe bằng phím và nút", async ({ page }) => {
   const start = await focusedSlug(page);
   await page.keyboard.press("ArrowRight");
   await expect(hall(page)).toHaveAttribute("data-focused-slug", next(start));
-  await expect(hall(page)).toHaveAttribute("data-camera-moving", "false", {
-    timeout: 5_000,
-  });
+  await expect(hall(page)).toHaveAttribute("data-camera-moving", "false");
   expect(await cameraMovingSeen(page)).toContain("true");
 
   // ← walks back to the first car, then wraps round to the last.
@@ -408,9 +406,7 @@ test("nhãn xe khi focus, đổi tiền tệ và rê chuột", async ({ page }) 
   // Back to where everyone comes in, then point at the canvas centre: the car
   // on the turntable stands right there.
   await page.keyboard.press("Escape");
-  await expect(hall(page)).toHaveAttribute("data-camera-moving", "false", {
-    timeout: 5_000,
-  });
+  await expect(hall(page)).toHaveAttribute("data-camera-moving", "false");
   const middle = await slugAt(page, "T1");
   const middleName = parseCarName(
     await listButton(page, middle).evaluate((el) => el.textContent ?? ""),

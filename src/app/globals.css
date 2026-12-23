@@ -290,6 +290,21 @@
   }
 }
 
+/* Photos below the first screen, until React starts (photos-later.tsx). An
+   image that is not displayed is not fetched. Browsers that cannot animate
+   `display` fetch them at once. */
+@media (scripting: enabled) {
+  [data-photos-later] .car-photo img {
+    animation: photos-later 8s;
+  }
+}
+@keyframes photos-later {
+  from,
+  to {
+    display: none;
+  }
+}
+
 /* The first screen of the home page. `data-gate` (lobby-island.tsx) says where
    the visitor is: outside, entering, inside, or flat for the page without 3D. */
 @layer components {

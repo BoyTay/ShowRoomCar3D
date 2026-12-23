@@ -90,4 +90,19 @@ Còn mở: khung hình đầu trên 4G chậm mới ở sát ngưỡng, và lư�
 | Không còn lỗi thiết kế theo impeccable | `impeccable detect` trên 4 trang demo, 1280 và 390 px | Đạt: 0 lỗi. Trên mã nguồn có 1 cảnh báo nhầm (dấu tích của ô chọn). |
 | Hiển thị đúng ở 390, 768, 1440 px | xem ảnh chụp các trang chính | Đạt. |
 
-Hai mục chưa đạt (LCP của `/cars` và trang chi tiết, khung hình đầu của sảnh) nằm trong kế hoạch cải thiện giao diện đợt 2, đang chờ duyệt.
+Hai mục chưa đạt (LCP của `/cars` và trang chi tiết, khung hình đầu của sảnh) được làm tiếp ở đợt 2, kết quả ở mục dưới.
+
+## Nghiệm thu giao diện đợt 2
+
+Đo ngày 23/12/2026. Cột "Demo" đo trên `https://showroom-demo-theta.vercel.app` sau khi merge [PR 36](https://github.com/BoyTay/ShowRoomCar3D/pull/36). Cột "Sau bước nghiệm thu" đo bản build production chạy trên máy (HTTP/2), vì các chỗ sửa cuối chưa lên demo. 4G chậm là 1,44 Mbit/s, trễ 562 ms, CPU chậm 4 lần.
+
+| Tiêu chí | Cách kiểm | Demo | Sau bước nghiệm thu |
+| --- | --- | --- | --- |
+| LCP mobile ≤ 2,5 giây | Lighthouse 12 mobile, 3 lần, trung vị | `/cars` 2,49 s và trang chi tiết 2,16 s: đạt. `/` 2,87 s: chưa đạt | `/` vẫn chưa đạt theo ước tính của Lighthouse: 2,85 s. Khi áp mạng 4G chậm thật lên trình duyệt, `/` từ 2,86 s còn 2,32 s |
+| Khung hình đầu của mặt tiền 3D ≤ 5 giây trên 4G chậm | mốc `facade-first-frame`, bộ nhớ đệm trống, 3 lần | Chưa đạt: 6,98 s và 7,01 s, riêng lượt đầu 14,5 s | Chưa đạt: 5,83 s (trước khi sửa, cũng trên máy: 6,66 s) |
+| Cảnh đi vào ≥ 30 FPS trên đồ hoạ tích hợp | ép Chromium dùng Intel UHD, 1366×768, 3 lần | Không đo | Đạt: 60 FPS khi đứng ngoài và khi đi vào, giây chậm nhất trong sảnh 59 FPS |
+| Mã thêm vào trang khách ≤ 15 KB, không tính cảnh 3D | JS và CSS nén brotli, so với bản trước đợt 2 | Không đo | Đạt: thêm 5,6 KB ở `/cars`, 5,3 KB ở trang chi tiết |
+| Chuyển động có bản rút gọn, dùng được bằng bàn phím, không lỗi AA | `motion.spec.ts`, `lobby.spec.ts`, `a11y.spec.ts` | Lighthouse Accessibility 100 ở cả ba trang | Đạt: 78/78 bài E2E |
+| Không còn lỗi thiết kế theo impeccable | `impeccable detect` trên `/`, `/cars`, trang chi tiết, `/login` | Không đo | Đạt: 0 lỗi. Trên mã nguồn có 2 cảnh báo nhầm (dấu tích của ô chọn, vạch mặt kính trong sơ đồ sảnh) |
+
+Còn mở: LCP của trang chủ theo Lighthouse, và khung hình đầu của cảnh 3D trên 4G chậm. Trong lúc 3D đang tải, khách thấy ảnh chụp mặt tiền.

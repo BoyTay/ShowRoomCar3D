@@ -55,7 +55,7 @@ export function LoginForm() {
             <Label htmlFor="password">{t("password")}</Label>
             <Link
               href="/reset"
-              className="text-muted-foreground text-sm underline"
+              className="text-muted-foreground -my-3 py-3 text-sm underline"
             >
               {t("login.forgot")}
             </Link>
@@ -105,7 +105,7 @@ export function LoginForm() {
 
       <p className="text-center text-sm">
         {t("login.noAccount")}{" "}
-        <Link href="/register" className="underline">
+        <Link href="/register" className="-my-3 inline-block py-3 underline">
           {t("login.register")}
         </Link>
       </p>

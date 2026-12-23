@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { preload } from "react-dom";
 import { CarCard } from "@/components/catalog/car-card";
 import { CarGridSkeleton } from "@/components/catalog/car-grid-skeleton";
 import { CarFilterForm, FILTERS_ID } from "@/components/catalog/car-filters";
@@ -17,6 +18,7 @@ import {
   parseCarFilters,
   toSearchParams,
 } from "@/lib/catalog/filters";
+import { tryFirstCover } from "@/lib/catalog/first-cover";
 import { getFavoriteIds } from "@/lib/catalog/favorites";
 import {
   listCardSpecs,
@@ -173,7 +175,14 @@ async function CarsResults({
 export default async function CarsPage({
   searchParams,
 }: PageProps<"/[locale]/cars">) {
-  const t = await getTranslations("Cars");
+  const [t, cover] = await Promise.all([
+    getTranslations("Cars"),
+    tryFirstCover(),
+  ]);
+  // The list streams in after the shell, and its first photo is the largest
+  // thing on a phone: name it here so it downloads meanwhile. On a filtered
+  // list it may be the wrong one, which costs one small file.
+  if (cover) preload(cover, { as: "image", fetchPriority: "high" });
   return (
     <main className="mx-auto flex w-full max-w-[85rem] flex-1 flex-col gap-6 px-5 py-10 lg:px-10">
       <h1 className="text-3xl font-semibold tracking-tight">{t("title")}</h1>

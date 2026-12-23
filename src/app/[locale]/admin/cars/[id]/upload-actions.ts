@@ -14,7 +14,7 @@ import {
   validateUploadRequest,
 } from "@/lib/admin/upload-rules";
 import type { ActionData } from "@/lib/action-result";
-import { publicAssetUrl } from "@/lib/assets";
+import { storageUrl } from "@/lib/assets";
 import { invalidateCar } from "@/lib/catalog/cache";
 import { inspectGlb, type GlbIssue } from "@/lib/glb/inspect";
 import type { I18nText } from "@/lib/i18n-text";
@@ -352,7 +352,7 @@ export async function attachUpload(
     uploaded = [path, thumbnailPath];
   }
 
-  const url = publicAssetUrl(bucket, path);
+  const url = storageUrl(bucket, path);
 
   if (kind === "model") {
     const { data, error } = await db
@@ -423,7 +423,7 @@ export async function attachUpload(
   if (kind === "cover") {
     const { data, error } = await db
       .from("cars")
-      .update({ thumbnail_url: publicAssetUrl(bucket, thumbnailPath!) })
+      .update({ thumbnail_url: storageUrl(bucket, thumbnailPath!) })
       .eq("id", car.id)
       .select("id");
     if (error || !data.length) {

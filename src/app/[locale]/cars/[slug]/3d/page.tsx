@@ -15,6 +15,7 @@ import { tryModelOptions } from "@/lib/catalog/options";
 import type { RoomOption } from "@/lib/configurator/options";
 import { getCurrency } from "@/lib/currency";
 import { pickLocale, toI18nText } from "@/lib/i18n-text";
+import { preconnectModels } from "@/lib/preconnect-models";
 import { getRequestRates } from "@/lib/rates/display";
 
 // Same reads and caching as the car's detail page (see ../page.tsx): a published
@@ -126,6 +127,7 @@ async function Room({ params }: { params: Params }) {
 export default async function CarRoomPage({
   params,
 }: PageProps<"/[locale]/cars/[slug]/3d">) {
+  preconnectModels();
   const t = await getTranslations("Room");
   return (
     <main className="flex w-full flex-1 flex-col">

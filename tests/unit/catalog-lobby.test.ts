@@ -79,7 +79,7 @@ beforeEach(() => {
 });
 
 describe("toLobbyCar", () => {
-  it("maps a full row, with absolute asset URLs and the slot's rot_y", () => {
+  it("maps a full row, with asset URLs and the slot's rot_y", () => {
     expect(toLobbyCar(row())).toEqual({
       id: "c1",
       slug: "ferrari-roma-2020",
@@ -88,8 +88,7 @@ describe("toLobbyCar", () => {
       year: 2020,
       priceVnd: 12000000000,
       status: "available" as const,
-      thumbnailUrl:
-        "http://127.0.0.1:54321/storage/v1/object/public/car-media/cars/c1/cover/a.webp",
+      thumbnailUrl: "/media/cars/c1/cover/a.webp",
       glbUrl:
         "http://127.0.0.1:54321/storage/v1/object/public/car-models/cars/c1/model.glb",
       specs: { horsepower: 620, accel0100: 3.4, topSpeedKmh: 320 },

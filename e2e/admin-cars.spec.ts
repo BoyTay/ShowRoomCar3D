@@ -1,6 +1,7 @@
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { initialScriptUrls, THREE_MARKER } from "./helpers/chunks";
+import { openHall } from "./helpers/hall";
 import { adminClient, randomToken, signIn, STAFF } from "./helpers/supabase";
 
 const FIXTURES = path.join(__dirname, "..", "tests", "fixtures");
@@ -76,10 +77,7 @@ async function expectViewerOpensAndCloses(page: Page, label: string) {
 
 /** Opens the hall, Tabs from it to the list button of `slug` and presses Enter. */
 async function openHallAndPick(page: Page, slug: string) {
-  await page.goto("/");
-  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
-    timeout: 15_000,
-  });
+  await openHall(page);
   const button = page.getByTestId(`lobby-car-${slug}`);
   await page.getByRole("group", { name: "Sảnh trưng bày 3D" }).focus();
   for (let i = 0; i < 50; i++) {
@@ -206,10 +204,7 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   await slot.getByRole("button", { name: "Lưu" }).click();
   await expect(slot.getByText("Đã lưu.")).toBeVisible();
 
-  await page.goto("/");
-  await expect(page.locator('[data-lobby-ready="true"]')).toHaveCount(1, {
-    timeout: 15_000,
-  });
+  await openHall(page);
   const marker = page.getByTestId(`lobby-car-${SLUG}`);
   await expect(marker).toHaveAttribute("data-slot-x", "20");
 

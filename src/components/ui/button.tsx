@@ -14,6 +14,8 @@ const buttonVariants = cva("group/button button-base", {
     variant: {
       default:
         "border-transparent bg-primary text-primary-foreground button-sweep active:bg-primary/80",
+      // The way into the 3D showroom, and nothing else.
+      gold: "border-transparent button-gold",
       outline:
         "border-input text-foreground button-fill hover:border-foreground active:bg-border aria-expanded:bg-muted aria-pressed:border-selected aria-pressed:text-selected",
       secondary:

@@ -5,8 +5,12 @@
     "name": "Hiếu Phan"
   },
   "Lobby": {
-    "title": "Showroom siêu xe 3D",
-    "subtitle": "Dạo quanh sảnh, bấm vào xe để xem chi tiết.",
+    "title": "Nghệ thuật cầm lái.",
+    "tagline": "Khám phá hành trình tiếp theo của bạn.",
+    "subtitle": "Bộ sưu tập xe từ nhiều thương hiệu, trưng bày trên hai tầng.",
+    "enter": "Vào showroom",
+    "skip": "Bỏ qua",
+    "sceneLoading": "Đang dựng showroom: {percent}%",
     "overview": "Toàn cảnh sảnh",
     "mode2d": "Chế độ 2D",
     "mode3d": "Chế độ 3D",
@@ -18,7 +22,7 @@
     "retry3d": "Thử lại 3D",
     "empty": "Sảnh chưa có xe.",
     "gridTitle": "Xe trong sảnh",
-    "allCars": "Xem tất cả xe",
+    "allCars": "Xem danh sách xe",
     "loading": "Đang chuẩn bị sảnh…",
     "hall": "Sảnh trưng bày 3D",
     "prev": "Xe trước",

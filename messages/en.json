@@ -5,8 +5,12 @@
     "name": "Hiếu Phan"
   },
   "Lobby": {
-    "title": "3D Supercar Showroom",
-    "subtitle": "Walk the hall and click a car for details.",
+    "title": "The Art of Driving.",
+    "tagline": "Discover Your Next Journey.",
+    "subtitle": "A collection from many brands, on two floors.",
+    "enter": "Enter showroom",
+    "skip": "Skip",
+    "sceneLoading": "Building the showroom: {percent}%",
     "overview": "Whole hall",
     "mode2d": "2D view",
     "mode3d": "3D view",
@@ -18,7 +22,7 @@
     "retry3d": "Try 3D again",
     "empty": "No cars in the hall yet.",
     "gridTitle": "Cars in the hall",
-    "allCars": "See all cars",
+    "allCars": "Explore cars",
     "loading": "Preparing the hall…",
     "hall": "3D showroom hall",
     "prev": "Previous car",

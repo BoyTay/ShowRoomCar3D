@@ -193,20 +193,41 @@ test("nhân viên thêm xe kèm GLB, xe hiện trên /cars", async ({
   await page.getByRole("button", { name: "Hiện xe" }).click();
   await expect(page.getByRole("button", { name: "Ẩn xe" })).toBeVisible();
 
-  // Kịch bản 9: give the car a slot far from the others; the hall shows it
-  // there after a reload.
+  // Kịch bản 9: give the car a free place; the hall shows it there after a
+  // reload.
   const slot = page.locator("form").filter({
-    has: page.getByLabel("Vị trí X (m)"),
+    has: page.getByRole("group", { name: "Chọn chỗ cho xe" }),
   });
-  await slot.getByLabel("Vị trí X (m)").fill("20");
-  await slot.getByLabel("Vị trí Y (m)").fill("0");
-  await slot.getByLabel("Vị trí Z (m)").fill("0");
-  await slot.getByRole("button", { name: "Lưu" }).click();
-  await expect(slot.getByText("Đã lưu.")).toBeVisible();
+  const save = async () => {
+    await slot.getByRole("button", { name: "Lưu" }).click();
+    await expect(slot.getByText("Đã lưu.")).toBeVisible();
+  };
+  // Without a place of its own it has none to trade.
+  await expect(
+    slot.getByRole("radio", { name: /, đang có / }).first(),
+  ).toBeDisabled();
+  const free = slot.getByRole("radio", { name: /^Chỗ \S+, trống$/ }).last();
+  const spot = await free.inputValue();
+  await free.check();
+  await save();
 
   await openHall(page);
   const marker = page.getByTestId(`lobby-car-${SLUG}`);
-  await expect(marker).toHaveAttribute("data-slot-x", "20");
+  await expect(marker).toHaveAttribute("data-spot", spot);
+
+  // Now the two cars can trade places, there and back.
+  for (const back of [false, true]) {
+    await page.goto(adminUrl);
+    const target = back
+      ? slot.locator(`input[value="${spot}"]`)
+      : slot.getByRole("radio", { name: /, đang có / }).first();
+    const to = await target.inputValue();
+    await target.check();
+    await expect(slot.getByText(/^Khi lưu, .* sẽ chuyển sang/)).toBeVisible();
+    await save();
+    await page.reload();
+    await expect(slot.locator(`input[value="${to}"]`)).toBeChecked();
+  }
 
   // A guest picks the new car from the keyboard list.
   const guest = await browser.newContext();

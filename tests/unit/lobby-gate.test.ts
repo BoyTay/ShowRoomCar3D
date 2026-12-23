@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { createPace } from "@/components/lobby/facade/pace";
 import { gate } from "@/lib/lobby/gate";
 import { sceneProgress } from "@/lib/lobby/progress";
@@ -13,8 +13,27 @@ describe("gate", () => {
     expect(s()).toMatchObject({ phase: "outside", wanted: true });
     s().setDrawn(true);
     expect(s()).toMatchObject({ phase: "entering", wanted: false });
+    // The walk ends in the same picture: nothing to cover.
+    s().arrive();
+    expect(s()).toMatchObject({ phase: "inside", veil: false });
+  });
+
+  test("a car's own link starts inside, covered until the hall is drawn", () => {
     s().arrive();
     expect(s()).toMatchObject({ phase: "inside", veil: true });
+  });
+
+  test("skipping covers the picture first, then goes in", () => {
+    vi.useFakeTimers();
+    s().skip();
+    expect(s()).toMatchObject({ phase: "outside", veil: false });
+    s().setDrawn(true);
+    s().enter();
+    s().skip();
+    expect(s()).toMatchObject({ phase: "entering", veil: true });
+    vi.runAllTimers();
+    expect(s()).toMatchObject({ phase: "inside", veil: true });
+    vi.useRealTimers();
   });
 
   test("once inside, the button does nothing more", () => {
@@ -37,10 +56,11 @@ describe("gate", () => {
 });
 
 describe("sceneProgress", () => {
+  const spots = ["L4", "T4", "T1", "T5", "L5"] as const;
   const cars = ["a", "b", "c", "d", "e"].map((slug, i) => ({
     slug,
     glbUrl: `/${slug}.glb` as string | null,
-    slot: { x: i, y: 0, z: 0, rotY: 0, scale: 1 },
+    spot: spots[i]!,
   }));
   const state = (
     status: LoadState["status"],
@@ -57,7 +77,7 @@ describe("sceneProgress", () => {
     expect(sceneProgress(true, cars, all, "high")).toBe(1);
   });
 
-  test("phones wait for the middle car only", () => {
+  test("phones wait for the first car only", () => {
     expect(sceneProgress(true, cars, { c: state("ready") }, "low")).toBe(1);
   });
 

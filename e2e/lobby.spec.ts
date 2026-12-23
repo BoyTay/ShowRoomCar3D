@@ -176,17 +176,20 @@ test("sảnh sẵn sàng", async ({ page }) => {
 const hall = (page: Page) =>
   page.getByRole("group", { name: "Sảnh trưng bày 3D" });
 
-/** Slugs of the hall's cars, ordered as ← → walk them (by slot x). */
-async function slugsByX(page: Page): Promise<string[]> {
+/** Slugs of the hall's cars, ordered as ← → walk them: floor by floor, left to right. */
+async function walkSlugs(page: Page): Promise<string[]> {
   const markers = page.locator('[data-testid^="lobby-car-"]');
   await expect(markers.first()).toBeAttached();
   const rows = await markers.evaluateAll((els) =>
     els.map((el) => ({
       slug: (el.getAttribute("data-testid") ?? "").replace("lobby-car-", ""),
+      floor: el.getAttribute("data-floor") ?? "",
       x: Number(el.getAttribute("data-slot-x")),
     })),
   );
-  return rows.sort((a, b) => a.x - b.x).map((r) => r.slug);
+  return rows
+    .sort((a, b) => a.floor.localeCompare(b.floor) || a.x - b.x)
+    .map((r) => r.slug);
 }
 
 async function focusedSlug(page: Page): Promise<string> {
@@ -216,7 +219,7 @@ const cameraMovingSeen = (page: Page) =>
 
 test("điều hướng xe bằng phím và nút", async ({ page }) => {
   await openHall(page);
-  const order = await slugsByX(page);
+  const order = await walkSlugs(page);
   expect(order.length).toBeGreaterThan(1);
   const first = order[0]!;
   const last = order[order.length - 1]!;
@@ -227,7 +230,7 @@ test("điều hướng xe bằng phím và nút", async ({ page }) => {
   await expect(hall(page)).toBeFocused();
   await expect(hall(page)).toHaveAttribute("aria-describedby", /.+/);
 
-  // → moves to the next car by slot x, and the camera flies there.
+  // → moves to the next car, and the camera flies there.
   await watchCameraMoving(page);
   const start = await focusedSlug(page);
   await page.keyboard.press("ArrowRight");
@@ -265,7 +268,7 @@ test("điều hướng xe bằng phím và nút", async ({ page }) => {
 test("giảm chuyển động: camera nhảy thẳng", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openHall(page);
-  const order = await slugsByX(page);
+  const order = await walkSlugs(page);
   const start = await focusedSlug(page);
   const next = order[(order.indexOf(start) + 1) % order.length];
 
@@ -277,6 +280,73 @@ test("giảm chuyển động: camera nhảy thẳng", async ({ page }) => {
   await page.waitForTimeout(1_500);
   expect(await cameraMovingSeen(page)).not.toContain("true");
   await expect(hall(page)).toHaveAttribute("data-camera-moving", "false");
+});
+
+/** The car on a place of the hall, such as T1, the turntable. */
+async function slugAt(page: Page, spot: string): Promise<string> {
+  const id = await page
+    .locator(`[data-spot="${spot}"]`)
+    .getAttribute("data-testid");
+  return id!.replace("lobby-car-", "");
+}
+
+const HOME_VIEW = "Về góc ban đầu";
+const floorButton = (page: Page, floor: 1 | 2) =>
+  page.getByRole("button", { name: `Tầng ${floor}` });
+
+test("chuyển tầng, xoay góc nhìn và về góc ban đầu", async ({ page }) => {
+  // Without the flights: how the floors connect is a unit test.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openHall(page);
+  const canvas = page.getByTestId("lobby-canvas");
+  const canvasId = await canvas.getAttribute("data-canvas-id");
+  const floors = async (one: boolean, two: boolean) => {
+    await expect(floorButton(page, 1)).toHaveAttribute(
+      "aria-pressed",
+      `${one}`,
+    );
+    await expect(floorButton(page, 2)).toHaveAttribute(
+      "aria-pressed",
+      `${two}`,
+    );
+  };
+  await floors(true, false);
+  for (const button of [floorButton(page, 1), floorButton(page, 2)])
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+
+  await floorButton(page, 2).click();
+  await floors(false, true);
+  await page.getByRole("button", { name: HOME_VIEW }).click();
+  await floors(true, false);
+
+  // The floor follows the car: L4 is upstairs. Esc goes back down.
+  await listButton(page, await slugAt(page, "L4")).focus();
+  await page.keyboard.press("Enter");
+  await expect(panel(page)).toBeVisible();
+  await floors(false, true);
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toHaveCount(0);
+  await hall(page).focus();
+  await page.keyboard.press("Escape");
+  await floors(true, false);
+
+  // Dragging turns the view: the turntable's car leaves the centre, and a
+  // drag that ends on a car does not open it.
+  const box = (await canvas.boundingBox())!;
+  const centre = [box.x + box.width / 2, box.y + box.height / 2] as const;
+  const label = page.getByTestId("lobby-label");
+  await page.mouse.move(...centre, { steps: 4 });
+  await expect(label).toBeVisible();
+  await page.mouse.down();
+  await page.mouse.move(centre[0] - 500, centre[1], { steps: 6 });
+  await page.mouse.up();
+  await expect(panel(page)).toHaveCount(0);
+  await page.mouse.move(...centre, { steps: 4 });
+  await expect(label).toHaveCount(0);
+  await page.getByRole("button", { name: HOME_VIEW }).click();
+  await page.mouse.move(centre[0] + 2, centre[1], { steps: 4 });
+  await expect(label).toBeVisible();
+  expect(await canvas.getAttribute("data-canvas-id")).toBe(canvasId);
 });
 
 /** The list button of a car, by slug. */
@@ -293,15 +363,14 @@ function parseCarName(name: string) {
 
 test("nhãn xe khi focus, đổi tiền tệ và rê chuột", async ({ page }) => {
   await openHall(page);
-  const order = await slugsByX(page);
+  const order = await walkSlugs(page);
   const first = order[0]!;
   const canvas = page.getByTestId("lobby-canvas");
   const canvasId = await canvas.getAttribute("data-canvas-id");
   expect(canvasId).toBeTruthy();
 
-  // Tab from the hall lands on the list's first car (smallest slot x).
-  await hall(page).focus();
-  await page.keyboard.press("Tab");
+  // From the hall, Tab passes the bar's buttons and then enters the list.
+  await tabToCar(page, first);
   const button = listButton(page, first);
   await expect(button).toBeFocused();
   // The keyboard list shows itself while it holds focus (skip-link style).
@@ -336,26 +405,15 @@ test("nhãn xe khi focus, đổi tiền tệ và rê chuột", async ({ page }) 
   await hall(page).focus();
   await expect(label).toHaveCount(0);
 
-  // Back to the overview, then point at the canvas centre: the overview looks
-  // at the middle of the slots, so the car nearest that x is under the mouse.
+  // Back to where everyone comes in, then point at the canvas centre: the car
+  // on the turntable stands right there.
   await page.keyboard.press("Escape");
   await expect(hall(page)).toHaveAttribute("data-camera-moving", "false", {
     timeout: 5_000,
   });
-  const xs = await page
-    .locator('[data-testid^="lobby-car-"]')
-    .evaluateAll((els) =>
-      els.map((el) => ({
-        slug: (el.getAttribute("data-testid") ?? "").replace("lobby-car-", ""),
-        x: Number(el.getAttribute("data-slot-x")),
-      })),
-    );
-  const mid = xs.reduce((sum, c) => sum + c.x, 0) / xs.length;
-  const middle = xs.reduce((best, c) =>
-    Math.abs(c.x - mid) < Math.abs(best.x - mid) ? c : best,
-  );
+  const middle = await slugAt(page, "T1");
   const middleName = parseCarName(
-    await listButton(page, middle.slug).evaluate((el) => el.textContent ?? ""),
+    await listButton(page, middle).evaluate((el) => el.textContent ?? ""),
   );
 
   const box = await canvas.boundingBox();
@@ -408,7 +466,7 @@ async function carHeading(page: Page, slug: string): Promise<string> {
 
 test("chọn xe: bảng thông tin, URL và lịch sử", async ({ page }) => {
   await openHall(page);
-  const order = await slugsByX(page);
+  const order = await walkSlugs(page);
   const next = order[(order.indexOf(SOLVANE) + 1) % order.length]!;
   const nextName = await carHeading(page, next);
   const canvas = page.getByTestId("lobby-canvas");

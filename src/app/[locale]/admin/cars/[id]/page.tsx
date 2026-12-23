@@ -8,15 +8,16 @@ import {
   CarForm,
   LicenseForm,
   PublishToggle,
-  SlotForm,
   SpecsForm,
 } from "@/components/admin/car-forms";
 import { Car3dButton } from "@/components/catalog/car-3d-button";
+import { SpotForm } from "@/components/admin/spot-form";
 import { MediaList, type MediaItem } from "@/components/admin/media-list";
 import { UploadField } from "@/components/admin/upload-field";
 import { publicAssetUrl } from "@/lib/assets";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
+import { isSpotId } from "@/lib/lobby/spots";
 import { toI18nText } from "@/lib/i18n-text";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -54,11 +55,11 @@ async function CarEditor({ params }: { params: Promise<{ id: string }> }) {
 
   // Session client: staff can read and write the catalog under RLS.
   const supabase = await createServerSupabase();
-  const [car, models, media] = await Promise.all([
+  const [car, models, media, hall] = await Promise.all([
     supabase
       .from("cars")
       .select(
-        "id, model_id, slug, vin, year, price, condition, fuel_type, mileage_km, description, is_published, model_license, model_author, model_source_url, model_downloaded_at, glb_url, thumbnail_url, car_specs(*), showroom_slots(*)",
+        "id, model_id, slug, vin, year, price, condition, fuel_type, mileage_km, description, is_published, model_license, model_author, model_source_url, model_downloaded_at, glb_url, thumbnail_url, car_specs(*)",
       )
       .eq("id", carId.data)
       .maybeSingle(),
@@ -69,10 +70,15 @@ async function CarEditor({ params }: { params: Promise<{ id: string }> }) {
       .eq("car_id", carId.data)
       .order("sort_order")
       .order("created_at"),
+    supabase
+      .from("showroom_slots")
+      .select("spot, car_id, cars(slug, car_models(name, brands(name)))"),
   ]);
   if (car.error) throw new Error(`cars query failed: ${car.error.message}`);
   if (models.error)
     throw new Error(`car_models query failed: ${models.error.message}`);
+  if (hall.error)
+    throw new Error(`showroom_slots query failed: ${hall.error.message}`);
   if (media.error)
     throw new Error(`car_media query failed: ${media.error.message}`);
   if (!car.data) notFound();
@@ -97,7 +103,19 @@ async function CarEditor({ params }: { params: Promise<{ id: string }> }) {
     ? `${carModel.brands?.name ?? ""} ${carModel.name}`.trim()
     : c.slug;
   const specs = c.car_specs;
-  const slot = c.showroom_slots;
+  const places = (hall.data ?? []).flatMap(({ spot, car_id, cars }) =>
+    isSpotId(spot)
+      ? [
+          {
+            spot,
+            carId: car_id,
+            name: cars?.car_models
+              ? `${cars.car_models.brands?.name ?? ""} ${cars.car_models.name}`.trim()
+              : (cars?.slug ?? ""),
+          },
+        ]
+      : [],
+  );
 
   return (
     <>
@@ -231,20 +249,7 @@ async function CarEditor({ params }: { params: Promise<{ id: string }> }) {
       </Section>
 
       <Section id="car-slot" title={t("edit.slot")}>
-        <SlotForm
-          carId={c.id}
-          slot={
-            slot
-              ? {
-                  posX: slot.pos_x,
-                  posY: slot.pos_y,
-                  posZ: slot.pos_z,
-                  rotY: slot.rot_y,
-                  scale: slot.scale,
-                }
-              : null
-          }
-        />
+        <SpotForm carId={c.id} places={places} />
       </Section>
     </>
   );

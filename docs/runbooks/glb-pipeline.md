@@ -88,18 +88,14 @@ Ba xe 025, 039, 040 không có nội thất nên `interior_main` chỉ báo cả
 
 Mỗi xe hiện trong sảnh nhờ một dòng `public.showroom_slots`. Xe chưa có dòng này không xuất hiện trong sảnh 3D (vẫn có trong danh sách `/cars`).
 
-- **Đơn vị và trục.** Mét, mặt phẳng sàn là X–Z, `pos_y = 0` (bánh chạm sàn). Camera mặc định đứng ở phía +Z và nhìn về −Z.
-- **Hướng xe.** `rot_y` tính bằng radian, quay quanh trục Y. Đầu xe hướng +Z khi `rot_y = 0` (khớp quy ước của mô hình ở mục trên), nên xe đối mặt với camera.
-- **Bố cục mẫu.** Cung tròn bán kính 22 m, tâm `(0, 10)`, 5 xe tại `θ = −36°, −18°, 0°, 18°, 36°`: `pos_x = 22·sinθ`, `pos_z = 10 − 22·cosθ`, `rot_y = −θ`, làm tròn 3 chữ số. Xe giữa nằm ở `(0, −12)`, hai đầu cung ở `x = ±12.931`.
+- **12 chỗ để xe.** Cột `spot` là tên chỗ: `T1` đến `T7` ở tầng 1, `L1` đến `L5` ở tầng 2. Toạ độ và hướng xe của từng chỗ nằm trong `src/lib/lobby/spots.ts`; mỗi chỗ chỉ có một xe.
+- **Đổi chỗ.** Trong trang quản trị của xe, mục vị trí trong sảnh. Chọn chỗ đang có xe khác thì hai xe đổi chỗ cho nhau.
+- **Hướng xe.** Mô hình có đầu xe hướng +Z, bánh chạm y = 0 (xem mục trên); sảnh tự xoay theo chỗ.
 
-Đặt lại 5 xe demo về đúng bố cục của seed (SQL Editor của Supabase Studio hoặc `psql`):
+Đặt xe bằng SQL (SQL Editor của Supabase Studio hoặc `psql`): dùng hàm `place_car`, hàm này tự đổi chỗ khi cần. Bỏ tham số thứ hai để đưa xe ra khỏi sảnh.
 
 ```sql
-update public.showroom_slots set pos_x = -12.931, pos_y = 0, pos_z = -7.798,  rot_y = 0.628  where car_id = 'c0000000-0000-4000-8000-000000000001';
-update public.showroom_slots set pos_x = -6.798,  pos_y = 0, pos_z = -10.923, rot_y = 0.314  where car_id = 'c0000000-0000-4000-8000-000000000002';
-update public.showroom_slots set pos_x = 0,       pos_y = 0, pos_z = -12,     rot_y = 0      where car_id = 'c0000000-0000-4000-8000-000000000003';
-update public.showroom_slots set pos_x = 6.798,   pos_y = 0, pos_z = -10.923, rot_y = -0.314 where car_id = 'c0000000-0000-4000-8000-000000000004';
-update public.showroom_slots set pos_x = 12.931,  pos_y = 0, pos_z = -7.798,  rot_y = -0.628 where car_id = 'c0000000-0000-4000-8000-000000000005';
+select public.place_car('c0000000-0000-4000-8000-000000000003', 'T1');
 ```
 
 Sửa SQL trực tiếp không làm mới bộ nhớ đệm của sảnh. Dùng màn hình admin (nó gọi `updateTag("lobby")`), hoặc đợi hết thời hạn cache, hoặc khởi động lại máy chủ.

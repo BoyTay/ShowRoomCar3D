@@ -88,9 +88,12 @@ function LobbyIslandMounted({
     // the hall mounts again, so open the car the entry names.
     const slug = readLobbyState(history.state)?.slug;
     const index = cars.findIndex((c) => c.slug === slug);
-    if (slug && index !== -1) {
-      next.getState().focus(index);
-      next.getState().select(slug);
+    const open = cars[index];
+    if (open) {
+      const s = next.getState();
+      s.focus(index);
+      s.select(open.slug);
+      s.go({ car: open.spot, open: true }, false);
       gate.getState().arrive();
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the store needs browser-only facts, so it can only be made after mount.
@@ -195,7 +198,7 @@ function LobbyStage() {
           type="button"
           variant="scene"
           className="absolute right-5 bottom-6 z-10 lg:right-10"
-          onClick={() => gate.getState().arrive()}
+          onClick={() => gate.getState().skip()}
         >
           {t("skip")}
         </Button>

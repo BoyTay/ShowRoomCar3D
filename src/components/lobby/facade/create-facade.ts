@@ -1,4 +1,5 @@
 import {
+  BoxGeometry,
   type Camera,
   CatmullRomCurve3,
   Color,
@@ -11,10 +12,11 @@ import {
   LinearMipmapLinearFilter,
   Mesh,
   MeshBasicMaterial,
-  PerspectiveCamera,
+  type PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
   PointLight,
+  Raycaster,
   Scene,
   SpotLight,
   Vector2,
@@ -30,14 +32,26 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import type { Quality } from "@/lib/lobby/types";
-import { SPOTS, UPPER, walkAt } from "@/lib/lobby/walk";
+import {
+  floorOf,
+  SPOT_IDS,
+  spotOf,
+  UPPER,
+  type Floor,
+  type Spot,
+  type SpotId,
+} from "@/lib/lobby/spots";
+import type { Quality, Vec3 } from "@/lib/lobby/types";
+import { floorHides } from "@/lib/lobby/view";
+import { WALK_SECONDS, walkAt } from "@/lib/lobby/walk";
 import { disposeObject } from "../glb-loader";
 import { createBuilding } from "./building";
 import { drawn, group } from "./kit";
 import { createMaterials, createUniforms, groundShader } from "./materials";
 import { addScenery } from "./scenery";
 import { blurred } from "./sign";
+import { createStandIns, type StandIn } from "./stand-in";
+import { createVisitor, type Stand } from "./visitor";
 
 const NIGHT = 0x0a0d15;
 /** Strength of the lamp over each car once the hall is fully lit. */
@@ -46,6 +60,7 @@ const SPOT_LIGHT = 11;
 const PLINTH_LIGHT = 4.5;
 /** Drawn by the camera but left out of the mirror image. */
 const UNMIRRORED = 1;
+const SHADOW = "shadow";
 
 const vectors = (list: [number, number, number][]) =>
   list.map((p) => new Vector3(...p));
@@ -78,31 +93,62 @@ const LOOK = new CatmullRomCurve3(
   0.4,
 );
 
-type Placed = { holder: Group; model: Object3D; restore(): void };
+/** A car of the hall: its place, and its photo while there is no model. */
+export type HallCar = { slug: string; spot: SpotId; photo: string | null };
+
+type Placed = {
+  spot: Spot;
+  /** Turns the way the car stands. */
+  holder: Group;
+  standIn: StandIn;
+  model: Object3D | null;
+  restore(): void;
+};
 
 export type Facade = {
-  /** Draws one frame; `dt` in seconds, 0 for a still picture. */
-  frame(dt: number): void;
+  /**
+   * Draws one frame; `dt` in seconds, 0 for a still picture. False: not yet,
+   * the graphics card still prepares the materials (then `onRedraw` is called).
+   */
+  frame(dt: number): boolean;
   resize(width: number, height: number, ratio: number): void;
   /** Starts the walk; the time since then comes back from `walked`. */
   walk(): void;
   /** Seconds since the walk began, or null while outside. */
   walked(): number | null;
+  /** Inside, at `stand`; `flight` null: at once. */
+  go(stand: Stand, flight: { way: Vec3[]; seconds: number } | null): void;
+  inside(): boolean;
+  /** On the way from one place in the hall to another. */
+  flying(): boolean;
+  /** The visitor drags the picture by so many pixels. */
+  turn(dx: number, dy: number): void;
+  /** Closes the lens by so many degrees, or opens it (below 0). */
+  zoom(degrees: number): void;
+  /** Lamps for the cars of this floor, `first` before all others. */
+  light(floor: Floor, first: SpotId | null): void;
   /** Where the mouse is, -1 to 1 each way: the camera leans a little. */
   lean(x: number, y: number): void;
-  /** Puts a car's model on spot number `spot`, or takes it away. */
-  setCar(slug: string, model: Object3D | null, spot: number): void;
+  /** The car at a point of the picture, in pixels. */
+  carAt(x: number, y: number): string | null;
+  /** Where in the picture the point above a car is; null when out of sight. */
+  above(slug: string): [number, number] | null;
+  /** Puts a car's model on its place, or takes it away. */
+  setModel(slug: string, model: Object3D | null): void;
+  /** How much of it has come, 0 to 1, or "none": no model will come. */
+  setProgress(slug: string, progress: number | "none"): void;
   dispose(): void;
 };
 
 /**
- * The building at night with its own scene and camera, drawn with the hall's
- * renderer. Plain three, no React: it changes every frame.
+ * The showroom at night: the forecourt, the way in and the hall itself are one
+ * scene. Plain three, no React: it changes every frame.
  */
 export function createFacade(
   gl: WebGLRenderer,
+  camera: PerspectiveCamera,
   quality: Quality,
-  photos: (string | null)[],
+  list: HallCar[],
   onRedraw: () => void,
 ): Facade {
   const high = quality === "high";
@@ -112,13 +158,22 @@ export function createFacade(
   scene.background = new Color(NIGHT);
   const fog = new Fog(NIGHT, 38, 95);
   scene.fog = fog;
-  const camera = new PerspectiveCamera(45, 1, 0.1, 220);
+  camera.near = 0.1;
+  camera.far = 220;
   camera.layers.enable(UNMIRRORED);
+  // Asking for errors makes the page wait for the graphics card.
+  gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   const exposure = gl.toneMappingExposure;
   gl.toneMappingExposure = 1.05;
 
   const { moon } = addScenery(scene, u);
-  const building = createBuilding(materials, photos, onRedraw);
+  const scenery = [...scene.children];
+  const building = createBuilding(
+    materials,
+    list.map((c) => c.spot),
+    list.flatMap((c) => c.photo ?? []).slice(0, 2),
+    onRedraw,
+  );
   scene.add(building.group);
 
   // Light for the paint: three strips overhead and soft light around.
@@ -158,16 +213,43 @@ export function createFacade(
   scene.add(porch);
 
   // A fixed number of lamps: adding one later would recompile every material.
-  const lamps = SPOTS.slice(0, high ? 5 : 3).map((p, i) => {
+  // They hang over the cars of the visitor's floor.
+  const lamps = Array.from({ length: high ? 5 : 3 }, () => {
     const light = new SpotLight(0xfff1dc, 0, 14, 0.62, 0.7, 1.4);
-    if (i === 1 || i === 2)
-      light.position.set(p.x - Math.sign(p.x) * 1.4, p.y + 4.1, p.z + 2.4);
-    else light.position.set(p.x * 0.9, p.y + 4.1, p.z + 3);
-    light.userData.strength = i === 1 || i === 2 ? PLINTH_LIGHT : SPOT_LIGHT;
-    light.target.position.set(p.x, p.y, p.z);
     scene.add(light, light.target);
-    return light;
+    return { light, strength: 0 };
   });
+  let lit = 0.6;
+  function hangLamps(floor: Floor | null, first: SpotId | null) {
+    const rank = ({ spot }: HallCar) =>
+      (spot === first ? -200 : 0) +
+      (floor && floorOf(spotOf(spot)) !== floor ? 100 : 0) +
+      SPOT_IDS.indexOf(spot);
+    const wanted = list.toSorted((a, b) => rank(a) - rank(b));
+    lamps.forEach((lamp, i) => {
+      const spot = wanted[i]?.spot;
+      lamp.strength = 0;
+      if (spot) {
+        const { x, y, z, r } = spotOf(spot);
+        const plinth = spot === "T4" || spot === "T5";
+        // At the sides the lamp hangs right over the car: clear of the slab, and
+        // its reflection in the paint does not blind the visitor.
+        if (plinth)
+          lamp.light.position.set(x - Math.sign(x) * 1.4, y + 4.1, z + 2.4);
+        else if (Math.abs(x) > 11)
+          lamp.light.position.set(
+            x + Math.sin(r) * 0.6,
+            y + 4.1,
+            z + Math.cos(r) * 0.6,
+          );
+        else lamp.light.position.set(x * 0.9, y + 4.1, z + 3);
+        lamp.light.target.position.set(x, y, z);
+        lamp.strength = plinth ? PLINTH_LIGHT : SPOT_LIGHT;
+      }
+      lamp.light.intensity = lamp.strength * lit;
+    });
+  }
+  hangLamps(null, null);
 
   const ground = new Reflector(new PlaneGeometry(190, 170), {
     shader: groundShader(high ? 10 : 6, high ? 1 : 0.55),
@@ -202,14 +284,16 @@ export function createFacade(
   });
   const eye = new CubeCamera(0.1, 220, night);
   eye.position.set(0, 4.4, 4);
-  building.group.visible = ground.visible = false;
-  scene.fog = null;
-  moon.intensity = 2.2;
-  eye.update(gl, scene);
-  moon.intensity = 0.9;
-  scene.fog = fog;
-  building.group.visible = ground.visible = true;
-  u.env.value = night.texture;
+  function takeNight() {
+    building.group.visible = ground.visible = false;
+    scene.fog = null;
+    moon.intensity = 2.2;
+    eye.update(gl, scene);
+    moon.intensity = 0.9;
+    scene.fog = fog;
+    building.group.visible = ground.visible = true;
+    u.env.value = night.texture;
+  }
 
   // A soft dark patch under each car.
   const shadow = new MeshBasicMaterial({
@@ -239,7 +323,90 @@ export function createFacade(
     composer.addPass(new OutputPass());
   }
 
+  // Every car's place: under a cover, until its model comes.
   const cars = new Map<string, Placed>();
+  const standIn = createStandIns(materials.led, onRedraw);
+  /** Where a car can be pointed at; never drawn. */
+  const targets = new Group();
+  const reach = new BoxGeometry(2.4, 1.7, 5);
+  for (const { slug, spot: id, photo } of list) {
+    const spot = spotOf(id);
+    const holder =
+      id === "T1"
+        ? group(building.turntable, 0, spot.y, 0)
+        : group(
+            building.group,
+            spot.x,
+            spot.y + (id === "T4" || id === "T5" ? 0 : 0.03),
+            spot.z,
+          );
+    holder.rotation.y = spot.r;
+    const stand = standIn(photo);
+    holder.add(stand.group);
+    // Hardly anything of the cars upstairs shows in the paving.
+    if (spot.y >= UPPER)
+      stand.group.traverse((node) => node.layers.set(UNMIRRORED));
+    const target = group(targets, spot.x, spot.y + 0.85, spot.z);
+    target.rotation.y = spot.r;
+    const box = new Mesh(reach);
+    box.name = slug;
+    target.add(box);
+    cars.set(slug, {
+      spot,
+      holder,
+      standIn: stand,
+      model: null,
+      restore: () => {},
+    });
+  }
+  targets.updateMatrixWorld();
+
+  // Every material is handed to the graphics card at once and drawn when all
+  // are ready: one by one, each at its first use, took it a second and more.
+  const passes = new Group();
+  for (const material of [
+    bloom?.materialHighPassFilter,
+    ...(bloom?.separableBlurMaterials ?? []),
+    bloom?.compositeMaterial,
+    bloom?.blendMaterial,
+  ])
+    if (material) passes.add(new Mesh(shadowShape, material));
+  // A material's program depends on where it is drawn to.
+  const outputs = composer
+    ? [composer.readBuffer]
+    : [null, ground.getRenderTarget()];
+  function prepare(object: Object3D): Promise<unknown> {
+    const waits = outputs.map((output) => {
+      gl.setRenderTarget(output);
+      return gl.compileAsync(object, camera, scene);
+    });
+    gl.setRenderTarget(null);
+    return Promise.all(waits);
+  }
+  let ready = false;
+  const start = () => {
+    if (disposed) return;
+    takeNight();
+    ready = true;
+    onRedraw();
+  };
+  scene.fog = null;
+  gl.setRenderTarget(night);
+  const forNight = scenery.map((part) => gl.compileAsync(part, camera, scene));
+  scene.fog = fog;
+  void Promise.all([
+    ...forNight,
+    prepare(scene),
+    gl.compileAsync(passes, camera),
+  ]).then(start, start);
+
+  const ray = new Raycaster();
+  const point = new Vector3();
+  const visitor = createVisitor(camera);
+  let inside = false;
+  /** The mouse's lean comes back slowly after the walk. */
+  let eased = 0;
+
   const at = new Vector3();
   const look = new Vector3();
   const mouse = { x: 0, y: 0, toX: 0, toY: 0 };
@@ -247,6 +414,8 @@ export function createFacade(
   let height = 1;
   let seconds: number | null = null;
   let disposed = false;
+  /** Someone looks at the car on the turntable: it stops. */
+  let watched = false;
 
   /** The camera, `along` its path (0 to 1), fitted to the screen's shape. */
   function place(along: number) {
@@ -299,32 +468,42 @@ export function createFacade(
     porch.intensity = w.porch;
     building.setDoor(w.door);
     building.setRows(w.rows);
-    const lit = (w.inside - 0.55) / 0.45;
-    building.setWalls(0.71 + lit * 0.24);
-    for (const light of lamps)
-      light.intensity = light.userData.strength * (0.6 + lit * 0.4);
+    const awake = (w.inside - 0.55) / 0.45;
+    building.setWalls(0.71 + awake * 0.24);
+    lit = 0.6 + awake * 0.4;
+    for (const { light, strength } of lamps) light.intensity = strength * lit;
     return w.along;
   }
 
   return {
     frame(dt) {
-      if (disposed) return;
+      if (disposed || !ready) return false;
       // Things that only move for show never jump, however slow the machine.
       const calm = Math.min(dt, 0.05);
       u.t.value += calm;
       if (dt > 0) {
-        building.turntable.rotation.y += calm * 0.09;
+        if (!watched) building.turntable.rotation.y += calm * 0.09;
         const follow = 1 - Math.exp(-calm * 3.5);
         mouse.x += (mouse.toX - mouse.x) * follow;
         mouse.y += (mouse.toY - mouse.y) * follow;
       }
-      if (seconds !== null) seconds += dt;
-      place(applyWalk(seconds ?? 0));
+      if (inside) {
+        eased = dt > 0 ? Math.min(1, eased + calm) : 0;
+        // A slow machine still arrives in time, in fewer steps.
+        visitor.place(dt, width, height, [
+          mouse.x * 0.22 * eased,
+          mouse.y * 0.1 * eased,
+        ]);
+      } else {
+        if (seconds !== null) seconds += dt;
+        place(applyWalk(seconds ?? 0));
+      }
       scene.updateMatrixWorld();
       camera.updateMatrixWorld();
       mirror(gl, scene, camera);
       if (composer) composer.render(dt);
       else gl.render(scene, camera);
+      return true;
     },
     resize(w, h, ratio) {
       width = Math.max(1, w);
@@ -342,51 +521,91 @@ export function createFacade(
       seconds ??= 0;
     },
     walked: () => seconds,
+    go(stand, flight) {
+      if (!inside) {
+        inside = true;
+        applyWalk(WALK_SECONDS);
+        // The lines of light have led the way: the forecourt is calm again.
+        u.run.value = 0;
+        u.dusk.value = 1;
+        u.far.value = 0;
+        fog.near = 38;
+        fog.far = 95;
+      }
+      visitor.go(stand, flight);
+      if (!flight) visitor.place(0, width, height, [0, 0]);
+    },
+    inside: () => inside,
+    flying: () => visitor.flying(),
+    turn: (dx, dy) => visitor.turn(dx, dy),
+    zoom: (degrees) => visitor.zoom(degrees),
+    light(floor, first) {
+      watched = first === "T1";
+      hangLamps(floor, first);
+    },
     lean(x, y) {
       mouse.toX = x;
       mouse.toY = y;
     },
-    setCar(slug, model, spot) {
-      const old = cars.get(slug);
-      if (old?.model === model) return;
-      if (old) {
-        cars.delete(slug);
-        old.holder.removeFromParent();
-        letGo(old);
-      }
-      const p = SPOTS[spot];
-      if (!model || !p) return;
-      const holder =
-        spot === 0
-          ? group(building.turntable, 0, p.y, 0)
-          : group(building.group, p.x, p.y + (spot < 3 ? 0 : 0.03), p.z);
-      holder.rotation.y = p.r;
-      const patch = new Mesh(shadowShape, shadow);
-      patch.rotation.x = -Math.PI / 2;
-      patch.position.y = 0.034;
+    carAt(x, y) {
+      ray.setFromCamera(
+        new Vector2((x / width) * 2 - 1, 1 - (y / height) * 2),
+        camera,
+      );
+      const eye = camera.position.toArray();
+      const hit = ray
+        .intersectObjects(targets.children)
+        .find((h) => !floorHides(eye, h.point.toArray()));
+      return hit?.object.name ?? null;
+    },
+    above(slug) {
+      const car = cars.get(slug);
+      if (!car) return null;
+      const { x, y, z } = car.spot;
+      if (floorHides(camera.position.toArray(), [x, y + 1, z])) return null;
+      point.set(x, y + 1.75, z).project(camera);
+      if (point.z > 1 || Math.abs(point.x) > 1 || Math.abs(point.y) > 1)
+        return null;
+      return [(point.x / 2 + 0.5) * width, (0.5 - point.y / 2) * height];
+    },
+    setProgress(slug, progress) {
+      const car = cars.get(slug);
+      if (progress === "none") car?.standIn.showPhoto();
+      else car?.standIn.setProgress(progress);
+    },
+    setModel(slug, model) {
+      const car = cars.get(slug);
+      if (!car || car.model === model) return;
+      if (car.model) letGo(car);
+      car.model = model;
+      if (!model) return;
       const plain = plainGlass(model);
-      // Hardly anything of the cars upstairs shows in the paving.
-      const upstairs = p.y >= UPPER;
+      const upstairs = car.spot.y >= UPPER;
       if (upstairs) model.traverse((node) => node.layers.set(UNMIRRORED));
-      const restore = () => {
+      car.restore = () => {
         plain();
         if (upstairs) model.traverse((node) => node.layers.set(0));
       };
-      const placed = { holder, model, restore };
-      cars.set(slug, placed);
       // Prepare its materials first, or the picture halts when it appears.
       const show = () => {
-        if (disposed || cars.get(slug) !== placed) return;
-        holder.add(model, patch);
+        if (disposed || car.model !== model) return;
+        const patch = new Mesh(shadowShape, shadow);
+        patch.name = SHADOW;
+        patch.rotation.x = -Math.PI / 2;
+        patch.position.y = 0.034;
+        car.holder.add(model, patch);
+        car.standIn.group.visible = false;
         onRedraw();
       };
-      void gl.compileAsync(model, camera, scene).then(show, show);
+      void prepare(model).then(show, show);
     },
     dispose() {
       disposed = true;
       // The models belong to the loader.
       for (const car of cars.values()) letGo(car);
       cars.clear();
+      reach.dispose();
+      camera.clearViewOffset();
       gl.toneMappingExposure = exposure;
       disposeObject(scene);
       shadow.map?.dispose();
@@ -402,10 +621,14 @@ export function createFacade(
   };
 }
 
-/** Gives a model back; the hall may have taken it already. */
-function letGo({ holder, model, restore }: Placed) {
-  if (model.parent === holder) holder.remove(model);
-  restore();
+/** Gives a model back, and covers the place again. */
+function letGo(car: Placed) {
+  if (car.model?.parent === car.holder) car.holder.remove(car.model);
+  car.holder.getObjectByName(SHADOW)?.removeFromParent();
+  car.standIn.group.visible = true;
+  car.restore();
+  car.restore = () => {};
+  car.model = null;
 }
 
 /**

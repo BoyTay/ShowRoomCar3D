@@ -1,3 +1,4 @@
+import { byWalk } from "./spots";
 import type { Slot } from "./types";
 
 /** A horizontal touch swipe must travel further than this to switch car. */
@@ -5,20 +6,20 @@ export const SWIPE_MIN_PX = 60;
 /** Longer than this, a one-finger drag is the visitor looking around. */
 export const SWIPE_MAX_MS = 500;
 
-/** Indices of the slots sorted by x (left to right); ties keep list order. */
-export function orderByX(slots: Slot[]): number[] {
+/** Indices of the slots, floor by floor and left to right; ties keep list order. */
+export function walkOrder(slots: Slot[]): number[] {
   return slots
-    .map((slot, index) => ({ x: slot.x, index }))
-    .sort((a, b) => a.x - b.x || a.index - b.index)
+    .map((slot, index) => ({ slot, index }))
+    .sort((a, b) => byWalk(a.slot, b.slot))
     .map((s) => s.index);
 }
 
 /**
- * The car ← (dir -1) or → (dir 1) moves to from `index`, walking the hall by
- * slot x and wrapping round at both ends. -1 for an empty hall.
+ * The car ← (dir -1) or → (dir 1) moves to from `index`, walking the hall
+ * in that order and wrapping round at both ends. -1 for an empty hall.
  */
 export function stepFocus(slots: Slot[], index: number, dir: 1 | -1): number {
-  const order = orderByX(slots);
+  const order = walkOrder(slots);
   if (order.length === 0) return -1;
   const at = order.indexOf(index);
   if (at === -1) return dir === 1 ? order[0]! : order[order.length - 1]!;

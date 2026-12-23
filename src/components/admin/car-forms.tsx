@@ -6,7 +6,6 @@ import {
   type CarFormState,
   createCar,
   saveModelLicense,
-  saveSlot,
   saveSpecs,
   setCarPublished,
   updateCar,
@@ -49,14 +48,6 @@ export type LicenseValues = {
   modelAuthor: string | null;
   modelSourceUrl: string | null;
   modelDownloadedAt: string | null;
-};
-
-export type SlotValues = {
-  posX: number;
-  posY: number;
-  posZ: number;
-  rotY: number;
-  scale: number;
 };
 
 const blank = (v: number | string | null | undefined) =>
@@ -376,78 +367,6 @@ export function LicenseForm({
         saved={license.modelDownloadedAt ?? ""}
         required
         type="date"
-      />
-      <SaveStatus state={state} success={tc("saved")} />
-      <Button type="submit" loading={pending} className="self-start">
-        {t("save")}
-      </Button>
-    </form>
-  );
-}
-
-export function SlotForm({
-  carId,
-  slot,
-}: {
-  carId: string;
-  slot: SlotValues | null;
-}) {
-  const tc = useTranslations("AdminCatalog.common");
-  const t = useTranslations("AdminCars");
-  const [state, action, pending] = useActionState<CarFormState, FormData>(
-    saveSlot,
-    null,
-  );
-  const p = `slot-${carId}`;
-  const number = {
-    required: true,
-    inputMode: "decimal",
-    pattern: "-?[0-9]+([.,][0-9]+)?",
-    maxLength: 20,
-  } as const;
-  return (
-    <form action={action} className={FORM_GRID}>
-      <input type="hidden" name="carId" value={carId} />
-      <p className="text-muted-foreground text-sm">{t("slot.hint")}</p>
-      <TextField
-        id={`${p}-posX`}
-        name="posX"
-        label={t("slot.posX")}
-        state={state}
-        saved={blank(slot?.posX ?? 0)}
-        {...number}
-      />
-      <TextField
-        id={`${p}-posY`}
-        name="posY"
-        label={t("slot.posY")}
-        state={state}
-        saved={blank(slot?.posY ?? 0)}
-        {...number}
-      />
-      <TextField
-        id={`${p}-posZ`}
-        name="posZ"
-        label={t("slot.posZ")}
-        state={state}
-        saved={blank(slot?.posZ ?? 0)}
-        {...number}
-      />
-      <TextField
-        id={`${p}-rotY`}
-        name="rotY"
-        label={t("slot.rotY")}
-        state={state}
-        saved={blank(slot?.rotY ?? 0)}
-        {...number}
-      />
-      <TextField
-        id={`${p}-scale`}
-        name="scale"
-        label={t("slot.scale")}
-        state={state}
-        saved={blank(slot?.scale ?? 1)}
-        {...number}
       />
       <SaveStatus state={state} success={tc("saved")} />
       <Button type="submit" loading={pending} className="self-start">

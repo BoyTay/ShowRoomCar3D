@@ -7,7 +7,7 @@ import {
   MODEL_LICENSES,
   modelSchema,
   optionSchema,
-  slotSchema,
+  spotSchema,
   slugSchema,
   specsSchema,
 } from "@/lib/validation/catalog";
@@ -274,35 +274,14 @@ describe("specsSchema", () => {
   });
 });
 
-describe("slotSchema", () => {
-  const base = { posX: 0, posY: 0, posZ: 0, rotY: 0, scale: 1 };
-
-  it("accepts a valid slot and the limits", () => {
-    expect(slotSchema.safeParse(base).success).toBe(true);
-    expect(
-      slotSchema.safeParse({
-        posX: -1000,
-        posY: 1000,
-        posZ: 1000,
-        rotY: 2 * Math.PI,
-        scale: 100,
-      }).success,
-    ).toBe(true);
+describe("spotSchema", () => {
+  it("accepts a place, and none", () => {
+    expect(spotSchema.parse({ spot: "T1" })).toEqual({ spot: "T1" });
+    expect(spotSchema.parse({ spot: "" })).toEqual({ spot: null });
   });
 
-  it.each([0, -1, 100.1, Number.NaN, Infinity])("rejects scale %s", (scale) => {
-    expect(slotSchema.safeParse({ ...base, scale }).success).toBe(false);
-  });
-
-  it.each([Infinity, -Infinity, Number.NaN, 1000.5, -1001])(
-    "rejects posX %s",
-    (posX) => {
-      expect(slotSchema.safeParse({ ...base, posX }).success).toBe(false);
-    },
-  );
-
-  it.each([2 * Math.PI + 0.001, -7, Infinity])("rejects rotY %s", (rotY) => {
-    expect(slotSchema.safeParse({ ...base, rotY }).success).toBe(false);
+  it.each(["T8", "t1", null, undefined, 1])("rejects %s", (spot) => {
+    expect(spotSchema.safeParse({ spot }).success).toBe(false);
   });
 });
 

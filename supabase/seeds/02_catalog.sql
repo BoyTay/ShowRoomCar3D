@@ -50,17 +50,15 @@ insert into public.car_specs (car_id, horsepower, torque_nm, top_speed_kmh, acce
   ('c0000000-0000-4000-8000-000000000005', 450, 560, 300, 4.0, '8-speed automatic')
 on conflict do nothing;
 
--- Showroom slots: an arc of radius 22 m centred on (0, 10), metres and radians, cars facing +Z.
--- theta = -36, -18, 0, 18, 36 degrees for c...01 to c...05; pos_x = 22 sin(theta),
--- pos_z = 10 - 22 cos(theta), rot_y = -theta, rounded to 3 decimals.
-insert into public.showroom_slots (car_id, pos_x, pos_y, pos_z, rot_y)
+-- Places in the hall (see src/lib/lobby/spots.ts): three on the ground floor, two upstairs.
+insert into public.showroom_slots (car_id, spot)
 values
-  ('c0000000-0000-4000-8000-000000000001', -12.931, 0, -7.798, 0.628),
-  ('c0000000-0000-4000-8000-000000000002', -6.798, 0, -10.923, 0.314),
-  ('c0000000-0000-4000-8000-000000000003', 0, 0, -12, 0),
-  ('c0000000-0000-4000-8000-000000000004', 6.798, 0, -10.923, -0.314),
-  ('c0000000-0000-4000-8000-000000000005', 12.931, 0, -7.798, -0.628)
-on conflict do nothing;
+  ('c0000000-0000-4000-8000-000000000001', 'L4'),
+  ('c0000000-0000-4000-8000-000000000002', 'T4'),
+  ('c0000000-0000-4000-8000-000000000003', 'T1'),
+  ('c0000000-0000-4000-8000-000000000004', 'T5'),
+  ('c0000000-0000-4000-8000-000000000005', 'L5')
+on conflict (car_id) do nothing;
 
 -- Configuration options: 3 paints, 3 wheels, 3 interiors for every model.
 insert into public.config_options (model_id, type, name, price_delta, material_key, value_hex, is_default, sort_order)

@@ -8,7 +8,7 @@ export type GateState = {
   wanted: boolean;
   /** The 3D building is on screen. */
   drawn: boolean;
-  /** Covers the picture while the building makes way for the hall. */
+  /** Covers the picture while the visitor is put inside without a walk. */
   veil: boolean;
   /** How much of the 3D scene has arrived, 0 to 1. */
   progress: number;
@@ -17,11 +17,16 @@ export type GateState = {
   setDrawn(drawn: boolean): void;
   setVeil(veil: boolean): void;
   setProgress(progress: number): void;
-  /** Straight into the hall: the end of the walk, "Skip", a car's own link. */
+  /** In the hall: the end of the walk, or a car's own link. */
   arrive(): void;
+  /** Into the hall without the (rest of the) walk, behind a short fade. */
+  skip(): void;
   /** The 3D hall is not shown: nothing to wait for. */
   leave3d(): void;
 };
+
+/** The cover needs this long to close (see .hall-veil). */
+const FADE_MS = 350;
 
 /**
  * Where the visitor stands: on the forecourt, on the way in, or in the hall.
@@ -46,7 +51,20 @@ export const gate = createStore<GateState>()((set, get) => ({
   },
   setVeil: (veil) => set({ veil }),
   setProgress: (progress) => set({ progress }),
-  arrive: () => set({ phase: "inside", wanted: false, veil: true }),
+  // Whatever is not drawn yet comes up from under the cover.
+  arrive: () =>
+    set((s) => ({
+      phase: "inside",
+      wanted: false,
+      veil: s.veil || !s.drawn,
+    })),
+  skip() {
+    if (get().phase !== "entering") return;
+    set({ veil: true });
+    setTimeout(() => {
+      if (get().phase === "entering") get().arrive();
+    }, FADE_MS);
+  },
   leave3d: () =>
     set({ phase: "inside", wanted: false, drawn: false, veil: false }),
 }));

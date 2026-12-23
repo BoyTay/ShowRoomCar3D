@@ -52,6 +52,7 @@ import {
   tryLobbyCars,
   type LobbyRow,
 } from "@/lib/catalog/lobby";
+import { slotOf } from "@/lib/lobby/spots";
 
 function row(over: Record<string, unknown> = {}): LobbyRow {
   return {
@@ -64,7 +65,7 @@ function row(over: Record<string, unknown> = {}): LobbyRow {
     glb_url: "cars/c1/model.glb",
     car_models: { name: "Roma", brands: { name: "Ferrari" } },
     car_specs: { horsepower: 620, accel_0_100: 3.4, top_speed_kmh: 320 },
-    showroom_slots: { pos_x: 2, pos_y: 0, pos_z: -3, rot_y: 1.5, scale: 1.1 },
+    showroom_slots: { spot: "L4" },
     ...over,
   } as LobbyRow;
 }
@@ -79,7 +80,7 @@ beforeEach(() => {
 });
 
 describe("toLobbyCar", () => {
-  it("maps a full row, with asset URLs and the slot's rot_y", () => {
+  it("maps a full row, with asset URLs and its place", () => {
     expect(toLobbyCar(row())).toEqual({
       id: "c1",
       slug: "ferrari-roma-2020",
@@ -92,12 +93,14 @@ describe("toLobbyCar", () => {
       glbUrl:
         "http://127.0.0.1:54321/storage/v1/object/public/car-models/cars/c1/model.glb",
       specs: { horsepower: 620, accel0100: 3.4, topSpeedKmh: 320 },
-      slot: { x: 2, y: 0, z: -3, rotY: 1.5, scale: 1.1 },
+      spot: "L4",
+      slot: slotOf("L4"),
     });
   });
 
   it("returns null for a car without a slot", () => {
     expect(toLobbyCar(row({ showroom_slots: null }))).toBeNull();
+    expect(toLobbyCar(row({ showroom_slots: { spot: "X9" } }))).toBeNull();
   });
 
   it("keeps a missing model file and thumbnail as null", () => {
@@ -128,16 +131,16 @@ describe("getLobbyCars", () => {
     expect(mocks.selects[0]).toContain("car_specs(");
   });
 
-  it("drops cars without a slot and sorts the rest by slot.x ascending", async () => {
+  it("drops cars without a slot and sorts the rest floor by floor", async () => {
     mocks.rows = [
       row({
         id: "b",
-        showroom_slots: { pos_x: 5, pos_y: 0, pos_z: 0, rot_y: 0, scale: 1 },
+        showroom_slots: { spot: "L1" },
       }),
       row({ id: "none", showroom_slots: null }),
       row({
         id: "a",
-        showroom_slots: { pos_x: -4, pos_y: 0, pos_z: 0, rot_y: 0, scale: 1 },
+        showroom_slots: { spot: "T5" },
       }),
     ];
     const cars = await getLobbyCars();

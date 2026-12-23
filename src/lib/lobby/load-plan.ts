@@ -1,3 +1,4 @@
+import { byWalk, floorOf, type Floor } from "./spots";
 import type { LoadState, LobbyCar, Quality, Vec3 } from "./types";
 
 /** Once this many bytes were fetched without the visitor asking, stop auto-loading. */
@@ -14,6 +15,8 @@ export type LoadPlanInput = {
   focusedSlug: string | null;
   selectedSlug: string | null;
   cameraPos: Vec3;
+  /** The floor the visitor is on. */
+  floor: Floor;
   load: Record<string, LoadState>;
   quality: Quality;
   autoBytes: number;
@@ -35,18 +38,19 @@ function distance(a: Vec3, car: PlanCar): number {
 /**
  * Decides which GLBs to start loading and which loaded ones to release.
  *
- * Start priority: selected > focused > neighbours of the focused car (by
- * slot.x, only when neighboursAllowed) > cars within NEAR_RADIUS (nearest
+ * Start priority: selected > focused > neighbours of the focused car (in
+ * walking order, only when neighboursAllowed) > cars within NEAR_RADIUS (nearest
  * first). At high quality, once neighboursAllowed, every car counts as near, so
  * the overview shows the whole hall and not only its middle. Cars that are loading, ready or errored are never started, and
  * neither are cars without a glbUrl. The selected car is the only explicit
  * user intent (auto: false); every other start is auto and is dropped once
  * autoBytes reaches AUTO_BYTES_CAP. Only the selected and focused cars may
  * exceed LIVE_BUDGET; neighbours and near cars start only into free budget
- * slots. The combined list is cut to the free concurrency slots.
+ * slots, or, on the visitor's floor, take the place of a ready car on the other
+ * floor. The combined list is cut to the free concurrency slots.
  *
- * Release: when ready + loading + start exceeds LIVE_BUDGET, the farthest
- * ready cars go first. The focused and selected cars are never released, and
+ * Release: when ready + loading + start exceeds LIVE_BUDGET, ready
+ * cars on the other floor go first, then the farthest. The focused and selected cars are never released, and
  * loading cars are never released here (the loader aborts those itself).
  */
 export function planLoads(i: LoadPlanInput): LoadPlan {
@@ -68,11 +72,11 @@ export function planLoads(i: LoadPlanInput): LoadPlan {
   add(i.focusedSlug, true);
 
   if (i.neighboursAllowed && i.focusedSlug !== null) {
-    const byX = [...i.cars].sort((a, b) => a.slot.x - b.slot.x);
-    const at = byX.findIndex((c) => c.slug === i.focusedSlug);
+    const walk = [...i.cars].sort((a, b) => byWalk(a.slot, b.slot));
+    const at = walk.findIndex((c) => c.slug === i.focusedSlug);
     if (at !== -1) {
-      add(byX[at - 1]?.slug ?? null, true);
-      add(byX[at + 1]?.slug ?? null, true);
+      add(walk[at - 1]?.slug ?? null, true);
+      add(walk[at + 1]?.slug ?? null, true);
     }
   }
 
@@ -96,11 +100,21 @@ export function planLoads(i: LoadPlanInput): LoadPlan {
     0,
     LIVE_BUDGET[i.quality] - ready.length - loading,
   );
+  const kept = (slug: string) =>
+    slug === i.focusedSlug || slug === i.selectedSlug;
+  const here = (car: PlanCar | undefined) =>
+    car !== undefined && floorOf(car.slot) === i.floor;
+  // A car that made way is on the other floor and may not evict in turn.
+  let toSpare = ready.filter((c) => !kept(c.slug) && !here(c)).length;
   const start = ordered
     .filter((s) => !(s.auto && overCap))
     .filter((s) => {
-      if (s.slug === i.selectedSlug || s.slug === i.focusedSlug) return true;
-      if (roomForOthers === 0) return false;
+      if (kept(s.slug)) return true;
+      if (roomForOthers === 0) {
+        if (toSpare === 0 || !here(bySlug.get(s.slug))) return false;
+        toSpare -= 1;
+        return true;
+      }
       roomForOthers -= 1;
       return true;
     })
@@ -111,9 +125,13 @@ export function planLoads(i: LoadPlanInput): LoadPlan {
   const release =
     excess > 0
       ? ready
-          .filter((c) => c.slug !== i.focusedSlug && c.slug !== i.selectedSlug)
-          .map((c) => ({ slug: c.slug, d: distance(i.cameraPos, c) }))
-          .sort((a, b) => b.d - a.d)
+          .filter((c) => !kept(c.slug))
+          .map((c) => ({
+            slug: c.slug,
+            here: here(c),
+            d: distance(i.cameraPos, c),
+          }))
+          .sort((a, b) => Number(a.here) - Number(b.here) || b.d - a.d)
           .slice(0, excess)
           .map((c) => c.slug)
       : [];

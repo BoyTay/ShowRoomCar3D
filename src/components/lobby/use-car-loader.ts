@@ -1,10 +1,11 @@
 "use client";
 
 import { useThree } from "@react-three/fiber";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { StoreApi } from "zustand/vanilla";
 import { planLoads } from "@/lib/lobby/load-plan";
 import type { Vec3 } from "@/lib/lobby/types";
+import { floorOfView } from "@/lib/lobby/view";
 import { disposeObject, loadGlb, ModelRegistry } from "./glb-loader";
 import { useLobbyStore, type LobbyState } from "./lobby-store";
 
@@ -42,7 +43,8 @@ function defaultWhenIdle(run: () => void): () => void {
 /**
  * Starts and releases car GLBs as planLoads decides. Plain object (no React)
  * so it can be tested without WebGL: `plan()` runs the planner now, the store
- * subscription re-plans after every change (coalesced to one run per
+ * subscription re-plans after every change, the end of a flight included
+ * (coalesced to one run per
  * microtask), and `dispose()` aborts every download, frees every model and
  * puts the cars it touched back to idle so a remount starts clean.
  */
@@ -138,6 +140,7 @@ export function createCarLoader(deps: CarLoaderDeps) {
       focusedSlug: s.cars[s.focusedIndex]?.slug ?? null,
       selectedSlug: s.selectedSlug,
       cameraPos: getCameraPos(),
+      floor: floorOfView(s.view),
       load: s.load,
       quality: s.quality,
       autoBytes: s.autoBytes,
@@ -172,42 +175,17 @@ export function createCarLoader(deps: CarLoaderDeps) {
       set(slug, { status: "idle", loaded: 0, total: null });
   }
 
-  return { plan, schedule, dispose };
-}
-
-/** The part of camera-controls' event API the loader needs. */
-export type RestEvents = {
-  addEventListener(type: "rest" | "sleep", listener: () => void): void;
-  removeEventListener(type: "rest" | "sleep", listener: () => void): void;
-};
-
-/**
- * Calls onRest whenever CameraControls settle. A transition ends in `rest`;
- * a jump (reduced motion, Esc without a flight) never rests and only goes to
- * `sleep`, so both are heard. Returns the unsubscribe function.
- */
-export function onCameraRest(
-  controls: RestEvents,
-  onRest: () => void,
-): () => void {
-  const listener = () => onRest();
-  controls.addEventListener("rest", listener);
-  controls.addEventListener("sleep", listener);
-  return () => {
-    controls.removeEventListener("rest", listener);
-    controls.removeEventListener("sleep", listener);
-  };
+  return { plan, dispose };
 }
 
 /**
  * Loads the lobby's car models on demand (runs inside the Canvas). Returns the
- * registry that holds the parsed scenes for CarSlot to show.
+ * registry that holds the parsed scenes for the scene to show.
  */
 export function useCarLoader(): ModelRegistry {
   const store = useLobbyStore();
   const get = useThree((s) => s.get);
   const [registry] = useState(() => new ModelRegistry());
-  const loaderRef = useRef<ReturnType<typeof createCarLoader> | null>(null);
 
   useEffect(() => {
     const loader = createCarLoader({
@@ -216,20 +194,9 @@ export function useCarLoader(): ModelRegistry {
       getCameraPos: () => get().camera.position.toArray() as Vec3,
       invalidate: () => get().invalidate(),
     });
-    loaderRef.current = loader;
     loader.plan();
-    return () => {
-      loaderRef.current = null;
-      loader.dispose();
-    };
+    return () => loader.dispose();
   }, [store, registry, get]);
-
-  // The default controls are LobbyCamera's CameraControls (makeDefault).
-  const controls = useThree((s) => s.controls) as unknown as RestEvents | null;
-  useEffect(() => {
-    if (!controls) return;
-    return onCameraRest(controls, () => loaderRef.current?.schedule());
-  }, [controls]);
 
   return registry;
 }

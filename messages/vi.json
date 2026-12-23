@@ -11,7 +11,12 @@
     "enter": "Vào showroom",
     "skip": "Bỏ qua",
     "sceneLoading": "Đang dựng showroom: {percent}%",
-    "overview": "Toàn cảnh sảnh",
+    "home": "Về góc ban đầu",
+    "floors": "Chọn tầng",
+    "floor1": "Tầng 1",
+    "floor2": "Tầng 2",
+    "collection1": "Bộ sưu tập chính",
+    "collection2": "Bộ sưu tập cao cấp",
     "mode2d": "Chế độ 2D",
     "mode3d": "Chế độ 3D",
     "noWebgl": "Thiết bị của bạn không hỗ trợ 3D.",
@@ -28,7 +33,7 @@
     "prev": "Xe trước",
     "next": "Xe sau",
     "search": "Tìm xe",
-    "keys": "Dùng ← → để chuyển xe, Enter để mở, Esc để quay lại, kéo chuột để xoay.",
+    "keys": "Kéo để nhìn quanh, ← → chuyển xe, Shift + ← → xoay góc nhìn, Enter mở xe, Esc về góc ban đầu.",
     "list": "Danh sách xe trong sảnh",
     "modelError": "Không tải được mô hình",
     "details": "Xem chi tiết",
@@ -513,7 +518,8 @@
         "duplicate_vin": "Số VIN này đã được dùng cho xe khác.",
         "needs_cover": "Cần ảnh bìa trước khi hiện xe: hãy thêm ít nhất một ảnh và đặt ảnh bìa.",
         "needs_description": "Cần mô tả tiếng Việt trước khi hiện xe.",
-        "license_required": "Giấy phép mô hình không hợp lệ: cần giấy phép cho phép dùng thương mại, tác giả và trang nguồn."
+        "license_required": "Giấy phép mô hình không hợp lệ: cần giấy phép cho phép dùng thương mại, tác giả và trang nguồn.",
+        "spot_taken": "Chỗ này vừa có xe khác. Hãy chọn chỗ còn trống."
       }
     },
     "brands": {
@@ -639,12 +645,20 @@
       "hint": "Bắt buộc đủ bốn trường trước khi gắn mô hình 3D. Chỉ nhận giấy phép cho phép dùng thương mại."
     },
     "slot": {
-      "posX": "Vị trí X (m)",
-      "posY": "Vị trí Y (m)",
-      "posZ": "Vị trí Z (m)",
-      "rotY": "Góc xoay quanh trục Y (radian)",
-      "scale": "Tỉ lệ",
-      "hint": "Toạ độ từ -1000 đến 1000, góc từ -2π đến 2π (khoảng ±6,28), tỉ lệ lớn hơn 0 và tối đa 100."
+      "legend": "Chọn chỗ cho xe",
+      "floor1": "Tầng 1, Bộ sưu tập chính",
+      "floor2": "Tầng 2, Bộ sưu tập cao cấp",
+      "entrance": "Cửa kính",
+      "desk": "Quầy",
+      "void": "Thông tầng",
+      "free": "Trống",
+      "freeSpot": "Chỗ {spot}, trống",
+      "takenSpot": "Chỗ {spot}, đang có {car}",
+      "current": "Xe này",
+      "none": "Không trưng bày trong sảnh",
+      "swap": "Khi lưu, {car} sẽ chuyển sang chỗ {spot}.",
+      "full": "Chỗ đang có xe khác thì chưa chọn được, vì xe này chưa có chỗ để đổi.",
+      "hint": "Cửa kính ở phía dưới sơ đồ. Khách đứng ngoài thấy rõ nhất chỗ T1, T4 và T5."
     },
     "publish": {
       "show": "Hiện xe",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SPOT_IDS } from "@/lib/lobby/spots";
 import { Constants } from "@/types/database";
 
 const TEXT_MAX = 5000;
@@ -109,17 +110,9 @@ export const specsSchema = z.object({
   transmission: z.string().trim().max(100).transform(emptyToNull),
 });
 
-const coordinate = z.number().min(-1000).max(1000);
-
-export const slotSchema = z.object({
-  posX: coordinate,
-  posY: coordinate,
-  posZ: coordinate,
-  rotY: z
-    .number()
-    .min(-2 * Math.PI)
-    .max(2 * Math.PI),
-  scale: z.number().gt(0).max(100),
+/** A car's place in the hall; blank: not in the hall. */
+export const spotSchema = z.object({
+  spot: z.union([z.literal("").transform(() => null), z.enum(SPOT_IDS)]),
 });
 
 export const licenseSchema = z.object({
@@ -134,5 +127,4 @@ export type ModelInput = z.input<typeof modelSchema>;
 export type OptionInput = z.input<typeof optionSchema>;
 export type CarInput = z.input<typeof carSchema>;
 export type SpecsInput = z.input<typeof specsSchema>;
-export type SlotInput = z.input<typeof slotSchema>;
 export type LicenseInput = z.input<typeof licenseSchema>;

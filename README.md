@@ -94,15 +94,15 @@ Hai mục chưa đạt (LCP của `/cars` và trang chi tiết, khung hình đ�
 
 ## Nghiệm thu giao diện đợt 2
 
-Đo ngày 23/12/2026. Cột "Demo" đo trên `https://showroom-demo-theta.vercel.app` sau khi merge [PR 36](https://github.com/BoyTay/ShowRoomCar3D/pull/36). Cột "Sau bước nghiệm thu" đo bản build production chạy trên máy (HTTP/2), vì các chỗ sửa cuối chưa lên demo. 4G chậm là 1,44 Mbit/s, trễ 562 ms, CPU chậm 4 lần.
+Đo ngày 24/12/2026 trên demo `https://showroom-demo-theta.vercel.app`, sau khi merge [PR 37](https://github.com/BoyTay/ShowRoomCar3D/pull/37). 4G chậm là 1,44 Mbit/s, trễ 562 ms, CPU chậm 4 lần.
 
-| Tiêu chí | Cách kiểm | Demo | Sau bước nghiệm thu |
-| --- | --- | --- | --- |
-| LCP mobile ≤ 2,5 giây | Lighthouse 12 mobile, 3 lần, trung vị | `/cars` 2,49 s và trang chi tiết 2,16 s: đạt. `/` 2,87 s: chưa đạt | `/` vẫn chưa đạt theo ước tính của Lighthouse: 2,85 s. Khi áp mạng 4G chậm thật lên trình duyệt, `/` từ 2,86 s còn 2,32 s |
-| Khung hình đầu của mặt tiền 3D ≤ 5 giây trên 4G chậm | mốc `facade-first-frame`, bộ nhớ đệm trống, 3 lần | Chưa đạt: 6,98 s và 7,01 s, riêng lượt đầu 14,5 s | Chưa đạt: 5,83 s (trước khi sửa, cũng trên máy: 6,66 s) |
-| Cảnh đi vào ≥ 30 FPS trên đồ hoạ tích hợp | ép Chromium dùng Intel UHD, 1366×768, 3 lần | Không đo | Đạt: 60 FPS khi đứng ngoài và khi đi vào, giây chậm nhất trong sảnh 59 FPS |
-| Mã thêm vào trang khách ≤ 15 KB, không tính cảnh 3D | JS và CSS nén brotli, so với bản trước đợt 2 | Không đo | Đạt: thêm 5,6 KB ở `/cars`, 5,3 KB ở trang chi tiết |
-| Chuyển động có bản rút gọn, dùng được bằng bàn phím, không lỗi AA | `motion.spec.ts`, `lobby.spec.ts`, `a11y.spec.ts` | Lighthouse Accessibility 100 ở cả ba trang | Đạt: 78/78 bài E2E |
-| Không còn lỗi thiết kế theo impeccable | `impeccable detect` trên `/`, `/cars`, trang chi tiết, `/login` | Không đo | Đạt: 0 lỗi. Trên mã nguồn có 2 cảnh báo nhầm (dấu tích của ô chọn, vạch mặt kính trong sơ đồ sảnh) |
+| Tiêu chí | Cách kiểm | Kết quả |
+| --- | --- | --- |
+| LCP mobile ≤ 2,5 giây | Lighthouse 12 mobile, trung vị (`/cars` 8 lần, hai trang kia 3 lần) | Trang chi tiết đạt: 1,73 s. `/cars` chưa đạt: 2,63 s (2,47 đến 2,77). `/` chưa đạt: 2,78 s (2,09 đến 2,95). Trước PR 37, `/` là 2,87 s |
+| Khung hình đầu của mặt tiền 3D ≤ 5 giây trên 4G chậm | mốc `facade-first-frame`, bộ nhớ đệm trống, 3 lần | Chưa đạt: 6,12 s và 6,15 s, riêng lượt đầu 13,3 s. Trước PR 37: 6,98 s và 7,01 s, riêng lượt đầu 14,5 s |
+| Cảnh đi vào ≥ 30 FPS trên đồ hoạ tích hợp | bản build trên máy, ép Chromium dùng Intel UHD, 1366×768, 3 lần | Đạt: 60 FPS khi đứng ngoài và khi đi vào, giây chậm nhất trong sảnh 59 FPS |
+| Mã thêm vào trang khách ≤ 15 KB, không tính cảnh 3D | bản build trên máy, JS và CSS nén brotli, so với bản trước đợt 2 | Đạt: thêm 5,6 KB ở `/cars`, 5,3 KB ở trang chi tiết |
+| Chuyển động có bản rút gọn, dùng được bằng bàn phím, không lỗi AA | `motion.spec.ts`, `lobby.spec.ts`, `a11y.spec.ts`, Lighthouse Accessibility | Đạt: 78/78 bài E2E, Lighthouse 100 ở cả ba trang |
+| Không còn lỗi thiết kế theo impeccable | bản build trên máy, `impeccable detect` trên `/`, `/cars`, trang chi tiết, `/login` | Đạt: 0 lỗi. Trên mã nguồn có 2 cảnh báo nhầm (dấu tích của ô chọn, vạch mặt kính trong sơ đồ sảnh) |
 
-Còn mở: LCP của trang chủ theo Lighthouse, và khung hình đầu của cảnh 3D trên 4G chậm. Trong lúc 3D đang tải, khách thấy ảnh chụp mặt tiền.
+Còn mở: LCP của `/` và `/cars` vượt ngưỡng 0,1 đến 0,3 giây, và khung hình đầu của cảnh 3D trên 4G chậm. Trong lúc 3D đang tải, khách thấy ảnh chụp mặt tiền.

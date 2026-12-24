@@ -22,6 +22,8 @@ export type CameraRig = {
   zoom(dir: 1 | -1): void;
   /** Whether a car is in the picture. */
   sees(slug: string): boolean;
+  /** Puts the label over its car now, without waiting for a frame. */
+  follow(): void;
 };
 
 export type LobbyState = {

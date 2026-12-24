@@ -213,6 +213,10 @@ export function Facade({
     invalidate();
   }, [paint, quality, cars, gl, invalidate]);
 
+  const follow = useEffectEvent(() => {
+    if (scene.current) followLabel(scene.current);
+  });
+
   useEffect(() => {
     if (phase === "entering") {
       if (still) gate.getState().skip();
@@ -232,8 +236,10 @@ export function Facade({
         invalidate();
       },
       sees: (slug: string) => Boolean(scene.current?.above(slug)),
+      follow,
     };
     s.setCamera(rig);
+    follow();
     return () => {
       const now = store.getState();
       if (now.camera === rig) now.setCamera(null);

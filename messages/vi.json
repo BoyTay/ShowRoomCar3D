@@ -144,7 +144,8 @@
     "directions": "Chỉ đường",
     "sendEmail": "Gửi email",
     "mapAlt": "Bản đồ đầu đường Khe Sanh, gần vòng xoay Hùng Vương và Trần Hưng Đạo, Đà Lạt",
-    "mapCredit": "Bản đồ: OpenFreeMap, © OpenMapTiles, dữ liệu từ <link>OpenStreetMap</link>"
+    "mapCredit": "Bản đồ: OpenFreeMap, © OpenMapTiles, dữ liệu từ <link>OpenStreetMap</link>",
+    "depositTerms": "Quy định đặt cọc"
   },
   "NotFound": {
     "title": "Không tìm thấy trang",
@@ -166,7 +167,8 @@
     "menu": "Menu",
     "openMenu": "Mở menu",
     "closeMenu": "Đóng menu",
-    "favorites": "Xe yêu thích"
+    "favorites": "Xe yêu thích",
+    "orders": "Đơn đặt cọc"
   },
   "Auth": {
     "email": "Email",
@@ -226,7 +228,7 @@
     "draft": "Bản nháp, chưa có hiệu lực pháp lý. Nội dung chính thức sẽ được hoàn thiện trước khi website nhận thanh toán thật.",
     "terms": {
       "title": "Điều khoản sử dụng",
-      "body": "Website trưng bày xe và nhận đặt cọc trực tuyến. Thông tin xe, giá và tình trạng chỉ có giá trị theo dữ liệu trên hệ thống tại thời điểm xem. Chính sách đặt cọc và hoàn cọc sẽ được công bố trước khi mở thanh toán thật."
+      "body": "Website trưng bày xe và nhận đặt cọc trực tuyến. Thông tin xe, giá và tình trạng chỉ có giá trị theo dữ liệu trên hệ thống tại thời điểm xem. Việc đặt cọc và hoàn cọc theo trang Quy định đặt cọc."
     },
     "privacy": {
       "title": "Chính sách quyền riêng tư",
@@ -271,7 +273,8 @@
     "nav": {
       "label": "Menu tài khoản",
       "profile": "Hồ sơ",
-      "favorites": "Yêu thích"
+      "favorites": "Yêu thích",
+      "orders": "Đơn đặt cọc"
     }
   },
   "Admin": {
@@ -454,8 +457,31 @@
     },
     "deposit": {
       "button": "Đặt cọc",
-      "soon": "Mở ở bản tiếp theo",
-      "unpublished": "Xe chưa được xuất bản nên chưa thể đặt cọc."
+      "continue": "Tiếp tục thanh toán",
+      "soon": "Chưa mở đặt cọc trực tuyến",
+      "note": "Cọc {percent} để giữ xe, hủy trong 24 giờ được hoàn đủ. <terms>Quy định đặt cọc</terms>",
+      "unpublished": "Xe chưa được xuất bản nên chưa thể đặt cọc.",
+      "title": "Đặt cọc {name}",
+      "close": "Đóng",
+      "price": "Giá xe",
+      "amount": "Tiền cọc ({percent})",
+      "rules": {
+        "hold": "Xe được giữ cho bạn {minutes} phút để thanh toán.",
+        "free": "Hủy trong 24 giờ sau khi thanh toán: hoàn 100% tiền cọc.",
+        "late": "Hủy sau 24 giờ: không hoàn tiền cọc.",
+        "showroom": "Showroom hủy đơn: hoàn 100% tiền cọc."
+      },
+      "sandbox": "Đây là cổng thanh toán thử nghiệm của VNPay, không trừ tiền thật. Đừng nhập thẻ thật.",
+      "agree": "Tôi đã đọc và đồng ý với <terms>quy định đặt cọc</terms>",
+      "submit": "Thanh toán qua VNPay",
+      "openOrder": "Mở đơn đó",
+      "errors": {
+        "not_agreed": "Bạn cần đồng ý với quy định đặt cọc trước khi thanh toán.",
+        "unavailable": "Xe vừa có người khác giữ chỗ hoặc không còn bán. Bạn tải lại trang để xem tình trạng mới.",
+        "other_pending": "Bạn đang có một đơn chờ thanh toán cho xe khác. Hãy thanh toán hoặc hủy đơn đó trước.",
+        "closed": "Showroom chưa mở đặt cọc trực tuyến.",
+        "failed": "Chưa tạo được đơn. Vui lòng thử lại."
+      }
     },
     "price": "Giá",
     "description": "Mô tả",
@@ -916,5 +942,75 @@
     "type": "Chữ",
     "heading": "Tiêu đề Archivo rộng",
     "body": "Chữ thường: Đường Nguyễn Huệ, giá 23.900.000.000 ₫, ngày 22/12."
+  },
+  "Orders": {
+    "title": "Đơn đặt cọc",
+    "empty": "Bạn chưa có đơn đặt cọc nào.",
+    "browse": "Xem danh sách xe",
+    "hiddenCar": "Xe không còn hiển thị",
+    "order": "Đơn {code}",
+    "placed": "Đơn {code}, tạo lúc {time}",
+    "summary": "Tóm tắt đơn",
+    "code": "Mã đơn",
+    "placedAt": "Tạo lúc",
+    "paidAt": "Thanh toán lúc",
+    "price": "Giá xe",
+    "deposit": "Tiền cọc",
+    "timeLeft": "Thời gian còn lại để thanh toán:",
+    "confirming": "VNPay đã nhận thanh toán. Chúng tôi đang chờ xác nhận, trang sẽ tự cập nhật.",
+    "pay": "Thanh toán qua VNPay",
+    "cancel": "Hủy đơn",
+    "backToCar": "Quay lại xe",
+    "terms": "Quy định đặt cọc",
+    "sandbox": "Cổng thanh toán thử nghiệm, không trừ tiền thật. Đừng nhập thẻ thật.",
+    "refundDue": "Chúng tôi nhận được một khoản thanh toán cho đơn này khi xe không còn giữ cho bạn, hoặc đơn đã được thanh toán trước đó. Showroom sẽ hoàn lại khoản đó. Cần hỗ trợ, bạn gọi {phone}.",
+    "status": {
+      "pending_payment": "Chờ thanh toán",
+      "deposit_paid": "Đã đặt cọc",
+      "cancelled": "Đã hủy",
+      "expired": "Hết hạn",
+      "refunded": "Đã hoàn cọc",
+      "completed": "Hoàn tất"
+    },
+    "heading": {
+      "pending_payment": "Xe đang được giữ cho bạn",
+      "deposit_paid": "Đã nhận tiền cọc",
+      "cancelled": "Đơn đã hủy",
+      "expired": "Đơn đã hết hạn",
+      "refunded": "Đã hoàn tiền cọc",
+      "completed": "Đơn đã hoàn tất"
+    },
+    "text": {
+      "pending_payment": "Thanh toán tiền cọc trước khi hết giờ. Hết giờ mà chưa thanh toán, xe được mở lại cho người khác.",
+      "deposit_paid": "Xe đã được giữ cho bạn và nhân viên sẽ liên hệ để hẹn làm thủ tục. Bạn được hoàn đủ tiền cọc nếu hủy trước {until}. Muốn hủy hoặc cần hỗ trợ, bạn gọi {phone}.",
+      "cancelled": "Xe đã được mở lại cho người khác.",
+      "expired": "Đơn chưa được thanh toán đúng hạn nên xe đã được mở lại. Nếu bạn vừa thanh toán, trang này sẽ cập nhật khi có xác nhận.",
+      "refunded": "Tiền cọc đã được hoàn về tài khoản bạn dùng để thanh toán.",
+      "completed": "Cảm ơn bạn đã mua xe tại showroom."
+    }
+  },
+  "DepositTerms": {
+    "title": "Quy định đặt cọc",
+    "sandbox": "Website đang dùng cổng thanh toán thử nghiệm của VNPay. Không có khoản tiền thật nào bị trừ, và đơn đặt ở đây không phải là giao dịch mua bán có hiệu lực.",
+    "amount": {
+      "title": "Số tiền cọc",
+      "body": "Tiền cọc bằng một tỷ lệ của giá xe, hiện là 5%. Số tiền chính xác hiện ra trước khi bạn thanh toán và không đổi sau khi đơn được tạo."
+    },
+    "hold": {
+      "title": "Giữ xe trong lúc thanh toán",
+      "body": "Khi bạn tạo đơn, xe được giữ cho bạn 15 phút. Quá thời gian đó mà chưa thanh toán, đơn hết hạn và xe được mở lại. Mỗi người chỉ có một đơn chờ thanh toán tại một thời điểm."
+    },
+    "cancel": {
+      "title": "Bạn hủy đơn",
+      "body": "Hủy trong vòng 24 giờ kể từ lúc thanh toán thành công, bạn được hoàn 100% tiền cọc. Hủy sau 24 giờ, tiền cọc không được hoàn. Trang đơn của bạn ghi rõ hạn hủy."
+    },
+    "refund": {
+      "title": "Khi thanh toán đến muộn",
+      "body": "Nếu tiền đến sau khi đơn hết hạn mà xe còn trống, đơn vẫn được nhận. Nếu xe đã có người khác giữ, showroom hoàn lại toàn bộ."
+    },
+    "showroom": {
+      "title": "Showroom hủy đơn",
+      "body": "Nếu showroom không giao được xe hoặc phải hủy đơn vì bất kỳ lý do nào, bạn được hoàn 100% tiền cọc."
+    }
   }
 }

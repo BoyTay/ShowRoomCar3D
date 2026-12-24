@@ -23,6 +23,7 @@ async function AccountGate({ children }: { children: React.ReactNode }) {
           items={[
             { href: "/account/profile", label: t("profile") },
             { href: "/account/favorites", label: t("favorites") },
+            { href: "/account/orders", label: t("orders") },
           ]}
         />
       </div>

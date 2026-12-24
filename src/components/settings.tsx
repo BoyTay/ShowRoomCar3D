@@ -2,6 +2,7 @@ import {
   IconHeart,
   IconLayoutDashboard,
   IconLogout,
+  IconReceipt,
   IconSettings,
   IconUser,
 } from "@tabler/icons-react";
@@ -114,6 +115,10 @@ async function AccountLinks() {
         <Link href="/account/favorites" className={ROW}>
           <IconHeart aria-hidden="true" />
           {t("favorites")}
+        </Link>
+        <Link href="/account/orders" className={ROW}>
+          <IconReceipt aria-hidden="true" />
+          {t("orders")}
         </Link>
       </nav>
     </div>

@@ -14,11 +14,9 @@ import { createPublicSupabase } from "@/lib/supabase/public";
  * Invalidated by tag from the admin Server Actions (see lib/catalog/cache.ts);
  * the lifetime only covers changes made outside them.
  *
- * Caveat: `cars.status` is also changed by the DB trigger sync_car_status when
- * an order moves (held, paid, expired). The deposit flow must expire
- * `car-id:<id>` (revalidateTag(carIdTag(id), { expire: 0 }) from a Route
- * Handler or cron) on every such change, or move the status and deposit button
- * of the page into a dynamic hole. Until then the page lags by up to a minute.
+ * Orders change `cars.status` too (trigger sync_car_status). The server expires
+ * the car then (expireCarStatus); only an order that ran out in the database,
+ * with nobody watching it, shows up to a minute late.
  */
 export async function getPublicCarDetail(
   slug: string,

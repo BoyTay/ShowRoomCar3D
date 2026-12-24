@@ -103,6 +103,9 @@ export async function SiteFooter() {
             {t("disclaimer")}
           </p>
           <nav aria-label={t("legal")} className="flex flex-wrap gap-x-6">
+            <Link href="/deposit-terms" className={LINK}>
+              {t("depositTerms")}
+            </Link>
             <Link href="/terms" className={LINK}>
               {t("terms")}
             </Link>

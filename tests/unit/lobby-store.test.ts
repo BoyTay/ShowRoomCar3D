@@ -120,7 +120,13 @@ describe("camera rig in the store", () => {
 
   test("go reaches the registered rig", () => {
     const store = init([car("a")]);
-    const rig = { go: vi.fn(), turn: vi.fn(), zoom: vi.fn(), sees: vi.fn() };
+    const rig = {
+      go: vi.fn(),
+      turn: vi.fn(),
+      zoom: vi.fn(),
+      sees: vi.fn(),
+      follow: vi.fn(),
+    };
     store.getState().setCamera(rig);
     store.getState().go({ car: "L4", open: true }, false);
     expect(rig.go).toHaveBeenCalledWith({ car: "L4", open: true }, false);

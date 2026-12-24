@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import type { Ref } from "react";
+import { useLayoutEffect, type Ref } from "react";
 import type { StoreApi } from "zustand/vanilla";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -117,6 +117,8 @@ function LabelCard({ car }: { car: LobbyCar }) {
 /**
  * Name and price of the car that is pointed at (or has the keyboard's focus)
  * and is not the open one. The scene moves the box over the car every frame.
+ * A new car gets a new box, placed before it is seen: one left where the last
+ * label was could take the mouse away from the car.
  */
 export function CarLabel({ ref }: { ref: Ref<HTMLDivElement> }) {
   const car = useLobby((s) =>
@@ -124,8 +126,18 @@ export function CarLabel({ ref }: { ref: Ref<HTMLDivElement> }) {
       ? s.cars.find((c) => c.slug === s.hoveredSlug)
       : undefined,
   );
+  const store = useLobbyStore();
+  const slug = car?.slug;
+  useLayoutEffect(() => {
+    if (slug) store.getState().camera?.follow();
+  }, [slug, store]);
   return (
-    <div ref={ref} className="absolute top-0 left-0 w-max">
+    <div
+      key={slug}
+      ref={ref}
+      data-label={slug}
+      className="invisible absolute top-0 left-0 w-max"
+    >
       {car ? <LabelCard car={car} /> : null}
     </div>
   );

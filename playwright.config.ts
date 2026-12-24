@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+import { FAKE_VNPAY_ENV } from "./scripts/fake-vnpay.mjs";
 
 // Local runs read the Supabase keys from .env.local; CI exports them instead.
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
@@ -36,10 +37,19 @@ export default defineConfig({
     },
   ],
   // Tests run against the production build: `npm run build` first.
-  webServer: {
-    command: "npm run start",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-  },
+  // The payment gateway is a stand-in, never the real one.
+  webServer: [
+    {
+      command: "node scripts/fake-vnpay.mjs",
+      url: "http://localhost:4010",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: "npm run start",
+      env: FAKE_VNPAY_ENV,
+      url: "http://localhost:3000",
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+  ],
 });

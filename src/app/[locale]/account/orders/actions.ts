@@ -1,0 +1,151 @@
+"use server";
+
+import { getLocale } from "next-intl/server";
+import { headers } from "next/headers";
+import { redirect as redirectOut } from "next/navigation";
+import { z } from "zod";
+import { getPathname, redirect } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { needsConsent } from "@/lib/auth/consent";
+import { getCurrentUser, type CurrentUser } from "@/lib/auth/current-user";
+import { safeNextPath } from "@/lib/auth/safe-next";
+import { expireCarStatus } from "@/lib/catalog/cache";
+import { reconcileOrder } from "@/lib/orders/settle";
+import { orderCode } from "@/lib/orders/state";
+import { getMyOrder } from "@/lib/orders/queries";
+import { clientIp, paymentProvider } from "@/lib/payments";
+import { absoluteUrl } from "@/lib/site-url";
+import { createAdminSupabase } from "@/lib/supabase/admin";
+
+export type DepositError =
+  "not_agreed" | "unavailable" | "other_pending" | "closed" | "failed";
+export type DepositState = { error: DepositError; orderId?: string } | null;
+
+const id = z.uuid();
+const field = (formData: FormData, name: string) =>
+  String(formData.get(name) ?? "");
+
+/** The signed-in customer, or a redirect to sign in and come back to `next`. */
+async function customer(next: string): Promise<CurrentUser> {
+  const [user, locale] = await Promise.all([getCurrentUser(), getLocale()]);
+  if (!user) {
+    const back = safeNextPath(next, getPathname({ href: "/cars", locale }));
+    return redirect({
+      href: { pathname: "/login", query: { next: back } },
+      locale,
+    });
+  }
+  if (needsConsent(user.profile)) return redirect({ href: "/consent", locale });
+  return user;
+}
+
+/** A new payment on a waiting order: the gateway's address, or null when it waits no more. */
+async function paymentUrl(
+  userId: string,
+  orderId: string,
+): Promise<string | null> {
+  const provider = paymentProvider();
+  if (!provider) return null;
+  const db = createAdminSupabase();
+  const [{ data: payment, error }, { data: order }, locale, h] =
+    await Promise.all([
+      db
+        .rpc("start_payment", {
+          p_user: userId,
+          p_order: orderId,
+          p_provider: provider.name,
+        })
+        .maybeSingle(),
+      db.from("orders").select("expires_at").eq("id", orderId).single(),
+      getLocale() as Promise<Locale>,
+      headers(),
+    ]);
+  if (error) throw new Error("start_payment failed", { cause: error });
+  if (!payment || !order?.expires_at) return null;
+  return provider.payUrl({
+    ref: payment.transaction_ref,
+    amount: payment.amount,
+    createdAt: new Date(payment.created_at),
+    expiresAt: new Date(order.expires_at),
+    description: `Dat coc don ${orderCode(orderId)}`,
+    ip: clientIp(h),
+    locale,
+    returnUrl: absoluteUrl(`/api/payments/return/${locale}`),
+  });
+}
+
+/** Holds the car for the customer and sends them to the gateway. */
+export async function placeDeposit(
+  _prev: DepositState,
+  formData: FormData,
+): Promise<DepositState> {
+  const user = await customer(field(formData, "next"));
+  const carId = id.safeParse(field(formData, "carId"));
+  if (!carId.success) return { error: "unavailable" };
+  if (field(formData, "agree") !== "on") return { error: "not_agreed" };
+  if (!paymentProvider()) return { error: "closed" };
+
+  let url: string | null;
+  try {
+    const { data, error } = await createAdminSupabase()
+      .rpc("create_deposit_order", { p_user: user.id, p_car: carId.data })
+      .single();
+    if (error) throw new Error("create_deposit_order failed", { cause: error });
+    // Also when it is not available: what the page showed was out of date.
+    expireCarStatus(carId.data);
+    if (data.result === "other_pending")
+      return { error: "other_pending", orderId: data.order_id };
+    if (data.result === "unavailable") return { error: "unavailable" };
+    url = await paymentUrl(user.id, data.order_id);
+  } catch (error) {
+    console.error("placeDeposit failed", error);
+    return { error: "failed" };
+  }
+  if (!url) return { error: "unavailable" };
+  redirectOut(url);
+}
+
+const orderPath = (orderId: string) => `/account/orders/${orderId}`;
+
+/** Another try at paying a waiting order. */
+export async function payOrder(formData: FormData): Promise<void> {
+  const user = await customer("/account/orders");
+  const orderId = id.parse(field(formData, "orderId"));
+  const url = await paymentUrl(user.id, orderId);
+  if (url) redirectOut(url);
+  redirect({ href: orderPath(orderId), locale: await getLocale() });
+}
+
+/** Lets the car go before paying. */
+export async function cancelOrder(formData: FormData): Promise<void> {
+  const user = await customer("/account/orders");
+  const orderId = id.parse(field(formData, "orderId"));
+  const { error } = await createAdminSupabase().rpc("cancel_pending_order", {
+    p_user: user.id,
+    p_order: orderId,
+  });
+  if (error) throw new Error("cancel_pending_order failed", { cause: error });
+  const order = await getMyOrder(user.id, orderId);
+  if (order?.car) expireCarStatus(order.car.id);
+  redirect({ href: orderPath(orderId), locale: await getLocale() });
+}
+
+/**
+ * For the order's page while it waits: looks the payment up, and says whether
+ * the order still waits.
+ */
+export async function checkOrder(orderId: string): Promise<boolean> {
+  const user = await getCurrentUser();
+  if (!user || !id.safeParse(orderId).success) return false;
+  const order = await getMyOrder(user.id, orderId);
+  if (!order) return false;
+  if (order.status !== "pending_payment" && order.status !== "expired")
+    return false;
+  try {
+    await reconcileOrder(orderId, clientIp(await headers()));
+  } catch (error) {
+    console.error("payment lookup failed", error);
+  }
+  if (order.status === "expired" && order.car) expireCarStatus(order.car.id);
+  return (await getMyOrder(user.id, orderId))?.status === "pending_payment";
+}

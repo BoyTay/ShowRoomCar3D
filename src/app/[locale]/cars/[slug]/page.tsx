@@ -14,7 +14,13 @@ import { LobbyGrid } from "@/components/lobby/lobby-grid";
 import { PanoramaViewer } from "@/components/catalog/panorama-viewer";
 import { Price } from "@/components/catalog/price";
 import { StatusBadge } from "@/components/catalog/status-badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  Deposit,
+  DepositClosed,
+  DepositNote,
+  MyHold,
+} from "@/components/orders/deposit";
 import { Notice } from "@/components/ui/notice";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
@@ -151,12 +157,9 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
 
   const { car, brand, model, specs, media } = detail;
   const name = `${brand.name} ${model.name}`;
-  // Status and the deposit button come from the cached public read, so they can
-  // lag by up to a minute. Order and deposit code must either expire the car's
-  // `car-id:<id>` tag whenever it changes cars.status (the sync_car_status
-  // trigger does so in the DB, outside any Server Action) or move this into a
-  // dynamic <Suspense> hole. The deposit check itself must stay authoritative
-  // on the server.
+  // The status comes from the cached public read. Orders expire it when they
+  // change it (expireCarStatus); an order that ran out in the database can
+  // still show for up to a minute. The database decides who gets the car.
   const status = statusBadge(car.status);
   const depositOpen = canDeposit(car);
 
@@ -319,16 +322,15 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
             ) : null}
             <div className="flex items-center gap-2.5">
               {depositOpen ? (
-                // GĐ4 wires the real deposit flow; until then the button is inert.
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  disabled
-                  className="flex-1"
-                >
-                  {t("deposit.button")}
-                </Button>
+                <Suspense fallback={<DepositClosed />}>
+                  <Deposit
+                    car={{ id: car.id, slug: car.slug, name, price: car.price }}
+                  />
+                </Suspense>
+              ) : car.status === "holding" ? (
+                <Suspense fallback={null}>
+                  <MyHold carId={car.id} />
+                </Suspense>
               ) : null}
               {/* A draft (staff preview) cannot be favourited. */}
               {car.is_published ? (
@@ -341,13 +343,15 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
               className="text-muted-foreground text-sm"
               role={status ? "status" : undefined}
             >
-              {depositOpen
-                ? t("deposit.soon")
-                : !car.is_published
-                  ? t("deposit.unpublished")
-                  : status
-                    ? t(`statusBand.${status}`)
-                    : null}
+              {depositOpen ? (
+                <Suspense fallback={<span className="invisible">…</span>}>
+                  <DepositNote />
+                </Suspense>
+              ) : !car.is_published ? (
+                t("deposit.unpublished")
+              ) : status ? (
+                t(`statusBand.${status}`)
+              ) : null}
             </p>
           </div>
         </div>

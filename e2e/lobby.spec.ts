@@ -359,6 +359,24 @@ function parseCarName(name: string) {
   return { brandModel: match[1]!, year: match[2]!, price };
 }
 
+// The hall on a slow machine is hard to see from outside: say how it was.
+test.afterEach(async ({ page }, info) => {
+  if (info.status === info.expectedStatus) return;
+  const state = await page
+    .evaluate(() => ({
+      root: {
+        ...document.querySelector<HTMLElement>("[data-quality]")?.dataset,
+      },
+      hall: {
+        ...document.querySelector<HTMLElement>("[data-camera-moving]")?.dataset,
+      },
+      cursor: document.body.style.cursor,
+      label: document.querySelector<HTMLElement>("[data-label]")?.outerHTML,
+    }))
+    .catch(String);
+  console.log("hall state:", JSON.stringify(state));
+});
+
 test("nhãn xe khi focus, đổi tiền tệ và rê chuột", async ({ page }) => {
   await openHall(page);
   const order = await walkSlugs(page);

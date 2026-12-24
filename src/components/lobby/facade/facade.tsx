@@ -213,6 +213,10 @@ export function Facade({
     invalidate();
   }, [paint, quality, cars, gl, invalidate]);
 
+  const follow = useEffectEvent(() => {
+    if (scene.current) followLabel(scene.current);
+  });
+
   useEffect(() => {
     if (phase === "entering") {
       if (still) gate.getState().skip();
@@ -232,8 +236,10 @@ export function Facade({
         invalidate();
       },
       sees: (slug: string) => Boolean(scene.current?.above(slug)),
+      follow,
     };
     s.setCamera(rig);
+    follow();
     return () => {
       const now = store.getState();
       if (now.camera === rig) now.setCamera(null);
@@ -347,14 +353,16 @@ export function Facade({
 
   function followLabel(facade: Scene) {
     const box = labelRef.current;
-    if (!box || !hovered) return;
-    const at = size.width < 768 ? null : facade.above(hovered);
+    const slug = box?.dataset.label;
+    if (!box || !slug) return;
+    const at = size.width < 768 ? null : facade.above(slug);
     // Kept inside the picture; a car out of sight has its label at the foot.
     const x = at
       ? Math.min(size.width - 130, Math.max(130, at[0]))
       : size.width / 2;
     const y = at ? Math.max(190, at[1] - DOT_GAP) : size.height - DOCK;
     box.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+    box.style.visibility = "visible";
   }
 
   /** A dot over each car in sight, but not over the one the visitor is at. */

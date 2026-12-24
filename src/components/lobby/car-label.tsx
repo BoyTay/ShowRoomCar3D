@@ -117,6 +117,8 @@ function LabelCard({ car }: { car: LobbyCar }) {
 /**
  * Name and price of the car that is pointed at (or has the keyboard's focus)
  * and is not the open one. The scene moves the box over the car every frame.
+ * A new car gets a new box, out of sight until the scene has placed it: one
+ * left where the last label was could take the mouse away from the car.
  */
 export function CarLabel({ ref }: { ref: Ref<HTMLDivElement> }) {
   const car = useLobby((s) =>
@@ -125,7 +127,12 @@ export function CarLabel({ ref }: { ref: Ref<HTMLDivElement> }) {
       : undefined,
   );
   return (
-    <div ref={ref} className="absolute top-0 left-0 w-max">
+    <div
+      key={car?.slug}
+      ref={ref}
+      data-label={car?.slug}
+      className="invisible absolute top-0 left-0 w-max"
+    >
       {car ? <LabelCard car={car} /> : null}
     </div>
   );

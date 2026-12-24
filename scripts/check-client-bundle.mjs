@@ -20,7 +20,7 @@ const SECRET_KEY = /sb_secret_[A-Za-z0-9_-]{16,}/;
 /** Any JWT; flagged when its payload claims the service_role. */
 const JWT = /eyJ[A-Za-z0-9_-]{8,}\.(eyJ[A-Za-z0-9_-]{8,})\.[A-Za-z0-9_-]{8,}/g;
 
-const exactValues = ["SUPABASE_SECRET_KEY", "CRON_SECRET"]
+const exactValues = ["SUPABASE_SECRET_KEY", "CRON_SECRET", "VNPAY_HASH_SECRET"]
   .map((name) => ({ name, value: process.env[name] }))
   .filter(({ value }) => value && value.length >= 8);
 

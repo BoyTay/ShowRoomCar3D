@@ -30,6 +30,7 @@
 | `NEXT_PUBLIC_SITE_URL` | có | `.env.local` | URL của môi trường | |
 | `SUPABASE_SECRET_KEY` | **không** | `.env.local` | như trên | |
 | `CRON_SECRET` | **không** | `.env.local` | Production | `CRON_SECRET` |
+| `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` | **không** | `.env.local` (để trống thì nút Đặt cọc khoá) | Production, khoá thử nghiệm | (không) |
 
 Dùng **publishable key** (`sb_publishable_…`) và **secret key** (`sb_secret_…`) mới trong Dashboard → Project Settings → API Keys, không dùng `anon`/`service_role` JWT cũ. Lấy giá trị local bằng `npx supabase status`.
 

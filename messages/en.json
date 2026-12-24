@@ -144,7 +144,8 @@
     "directions": "Get directions",
     "sendEmail": "Send an email",
     "mapAlt": "Map of the start of Khe Sanh street, near the Hùng Vương and Trần Hưng Đạo roundabout, Đà Lạt",
-    "mapCredit": "Map: OpenFreeMap, © OpenMapTiles, data from <link>OpenStreetMap</link>"
+    "mapCredit": "Map: OpenFreeMap, © OpenMapTiles, data from <link>OpenStreetMap</link>",
+    "depositTerms": "Deposit terms"
   },
   "NotFound": {
     "title": "Page not found",
@@ -166,7 +167,8 @@
     "menu": "Menu",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "favorites": "Favorite cars"
+    "favorites": "Favorite cars",
+    "orders": "Deposit orders"
   },
   "Auth": {
     "email": "Email",
@@ -226,7 +228,7 @@
     "draft": "Draft, not legally binding. The final text will be published before the site accepts real payments.",
     "terms": {
       "title": "Terms of use",
-      "body": "This website showcases cars and takes online deposits. Car details, prices and availability are valid only as shown by the system at the time you view them. The deposit and refund policy will be published before real payments open."
+      "body": "This website showcases cars and takes online deposits. Car details, prices and availability are valid only as shown by the system at the time you view them. Deposits and refunds follow the Deposit terms page."
     },
     "privacy": {
       "title": "Privacy policy",
@@ -271,7 +273,8 @@
     "nav": {
       "label": "Account menu",
       "profile": "Profile",
-      "favorites": "Favorites"
+      "favorites": "Favorites",
+      "orders": "Deposit orders"
     }
   },
   "Admin": {
@@ -454,8 +457,31 @@
     },
     "deposit": {
       "button": "Reserve with deposit",
-      "soon": "Available in a later release",
-      "unpublished": "This car is not published, so it cannot take a deposit."
+      "continue": "Continue to payment",
+      "soon": "Online deposits are not open yet",
+      "note": "A {percent} deposit holds the car, refunded in full if you cancel within 24 hours. <terms>Deposit terms</terms>",
+      "unpublished": "This car is not published, so it cannot take a deposit.",
+      "title": "Deposit for {name}",
+      "close": "Close",
+      "price": "Car price",
+      "amount": "Deposit ({percent})",
+      "rules": {
+        "hold": "We hold the car for you for {minutes} minutes while you pay.",
+        "free": "Cancel within 24 hours of paying: 100% of the deposit is refunded.",
+        "late": "Cancel after 24 hours: the deposit is not refunded.",
+        "showroom": "The showroom cancels: 100% of the deposit is refunded."
+      },
+      "sandbox": "This is VNPay's test gateway and takes no real money. Do not enter a real card.",
+      "agree": "I have read and agree to the <terms>deposit terms</terms>",
+      "submit": "Pay with VNPay",
+      "openOrder": "Open that order",
+      "errors": {
+        "not_agreed": "Please agree to the deposit terms before paying.",
+        "unavailable": "Someone else has just reserved this car, or it is no longer for sale. Reload the page to see its status.",
+        "other_pending": "You already have an order waiting for payment on another car. Pay for it or cancel it first.",
+        "closed": "The showroom has not opened online deposits yet.",
+        "failed": "We could not create the order. Please try again."
+      }
     },
     "price": "Price",
     "description": "Description",
@@ -916,5 +942,75 @@
     "type": "Type",
     "heading": "Wide Archivo heading",
     "body": "Body text: Nguyễn Huệ street, price 23,900,000,000 ₫, 22 December."
+  },
+  "Orders": {
+    "title": "Deposit orders",
+    "empty": "You have no deposit orders yet.",
+    "browse": "Browse cars",
+    "hiddenCar": "Car no longer listed",
+    "order": "Order {code}",
+    "placed": "Order {code}, placed {time}",
+    "summary": "Order summary",
+    "code": "Order",
+    "placedAt": "Placed",
+    "paidAt": "Paid",
+    "price": "Car price",
+    "deposit": "Deposit",
+    "timeLeft": "Time left to pay:",
+    "confirming": "VNPay has received your payment. We are waiting for its confirmation and this page will update by itself.",
+    "pay": "Pay with VNPay",
+    "cancel": "Cancel order",
+    "backToCar": "Back to the car",
+    "terms": "Deposit terms",
+    "sandbox": "Test gateway, no real money is taken. Do not enter a real card.",
+    "refundDue": "We received a payment for this order when the car was no longer held for you, or the order was already paid. The showroom will refund that payment. For help, call {phone}.",
+    "status": {
+      "pending_payment": "Waiting for payment",
+      "deposit_paid": "Deposit paid",
+      "cancelled": "Cancelled",
+      "expired": "Expired",
+      "refunded": "Refunded",
+      "completed": "Completed"
+    },
+    "heading": {
+      "pending_payment": "The car is held for you",
+      "deposit_paid": "Deposit received",
+      "cancelled": "Order cancelled",
+      "expired": "Order expired",
+      "refunded": "Deposit refunded",
+      "completed": "Order completed"
+    },
+    "text": {
+      "pending_payment": "Pay the deposit before the time runs out. After that the car is open to others again.",
+      "deposit_paid": "The car is reserved for you and our staff will contact you about the paperwork. You get the full deposit back if you cancel before {until}. To cancel or get help, call {phone}.",
+      "cancelled": "The car is open to others again.",
+      "expired": "The order was not paid in time, so the car is open again. If you have just paid, this page will update once the payment is confirmed.",
+      "refunded": "The deposit has been returned to the account you paid from.",
+      "completed": "Thank you for buying from our showroom."
+    }
+  },
+  "DepositTerms": {
+    "title": "Deposit terms",
+    "sandbox": "This website uses VNPay's test gateway. No real money is taken, and an order placed here is not a binding sale.",
+    "amount": {
+      "title": "Deposit amount",
+      "body": "The deposit is a share of the car's price, currently 5%. You see the exact amount before you pay, and it does not change once the order is placed."
+    },
+    "hold": {
+      "title": "Holding the car while you pay",
+      "body": "When you place an order, the car is held for you for 15 minutes. If it is not paid by then, the order expires and the car is open again. Each person can have one order waiting for payment at a time."
+    },
+    "cancel": {
+      "title": "If you cancel",
+      "body": "Cancel within 24 hours of a successful payment and you get 100% of the deposit back. After 24 hours the deposit is not refunded. Your order page shows the deadline."
+    },
+    "refund": {
+      "title": "If your payment arrives late",
+      "body": "If the money arrives after the order expired and the car is still free, the order is accepted. If someone else holds the car by then, the showroom refunds you in full."
+    },
+    "showroom": {
+      "title": "If the showroom cancels",
+      "body": "If the showroom cannot deliver the car or has to cancel for any reason, you get 100% of the deposit back."
+    }
   }
 }

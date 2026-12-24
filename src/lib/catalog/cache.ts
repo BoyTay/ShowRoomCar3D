@@ -1,4 +1,4 @@
-import { updateTag } from "next/cache";
+import { revalidateTag, updateTag } from "next/cache";
 
 /**
  * Cache tags of the public car detail (see getPublicCarDetail). Every cached
@@ -24,6 +24,15 @@ export function invalidateCar(carId: string): void {
   updateTag(carIdTag(carId));
   updateTag(CAR_MISS_TAG);
   updateTag(LOBBY_TAG);
+}
+
+/**
+ * The same for an order that changed the car's status, from Server Actions and
+ * route handlers alike.
+ */
+export function expireCarStatus(carId: string): void {
+  revalidateTag(carIdTag(carId), { expire: 0 });
+  revalidateTag(LOBBY_TAG, { expire: 0 });
 }
 
 /** Expires every cached public car, for changes shared by many cars (brand, model). */

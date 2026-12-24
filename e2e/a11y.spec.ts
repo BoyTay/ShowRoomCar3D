@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { addCar, clearOrders, removeCars } from "./helpers/orders";
 import { openSettings } from "./helpers/settings";
 import {
   ADMIN,
@@ -52,6 +53,34 @@ test("/account/favorites không có lỗi truy cập", async ({ page }) => {
   // Settled state: the list (or its empty message) has replaced the loading text.
   await expect(page.getByText("Đang tải danh sách yêu thích…")).toHaveCount(0);
   await expectNoViolations(page);
+});
+
+test("đặt cọc: hộp thoại, trang đơn và quy định không có lỗi truy cập", async ({
+  page,
+}) => {
+  await clearOrders();
+  const car = await addCar();
+  try {
+    await signIn(page, GUEST_A);
+    await page.goto(`/cars/${car.slug}`);
+    await page.getByRole("button", { name: "Đặt cọc" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expectNoViolations(page);
+    await dialog.getByRole("checkbox").check();
+    await dialog.getByRole("button", { name: "Thanh toán qua VNPay" }).click();
+    await page.getByRole("button", { name: "Hủy giao dịch" }).click();
+    await expect(page.getByRole("timer")).toBeVisible();
+    await expectNoViolations(page);
+    await page.goto("/account/orders");
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
+    await expectNoViolations(page);
+    await page.goto("/deposit-terms");
+    await expectNoViolations(page);
+  } finally {
+    await clearOrders();
+    await removeCars([car.id]);
+  }
 });
 
 test("/admin/cars không có lỗi truy cập", async ({ page }) => {

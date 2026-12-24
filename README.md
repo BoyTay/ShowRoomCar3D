@@ -31,6 +31,19 @@ Tài khoản thử (chỉ local và CI, mật khẩu `Showroom!Test2026`): `admi
 | `npm run glb:fixtures` | sinh lại tệp mẫu GLB và ảnh cho unit test (`tests/fixtures`) |
 | `npm run glb:optimize -- <vào> <ra.glb> [--map …] [--list]` | chuẩn hoá mô hình GLB (xem runbook GLB) |
 
+## Đặt cọc qua VNPay
+
+Website chỉ dùng cổng **thử nghiệm** (sandbox) của VNPay, không có tiền thật. Khi chưa có khoá, nút Đặt cọc tự khoá lại.
+
+| Biến môi trường | Lấy ở đâu |
+| --- | --- |
+| `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` | email của VNPay sau khi đăng ký ở `https://sandbox.vnpayment.vn/devreg/` |
+
+- Điền trong `.env.local` khi chạy trên máy và trong Vercel cho bản demo. Không gửi khoá qua chat, không commit.
+- Địa chỉ nhận tin báo (IPN) để khai với VNPay: `https://<tên miền>/api/payments/webhook/vnpay`. Máy cá nhân không nhận được IPN, nên khi khách quay về, máy chủ hỏi lại VNPay.
+- Thử không cần khoá: `node scripts/fake-vnpay.mjs` mở một cổng giả ở `localhost:4010`; các biến cần đặt nằm đầu tệp đó. Bài E2E `deposit.spec.ts` tự chạy cổng này.
+- Đơn quá hạn được `pg_cron` đóng mỗi phút trong cơ sở dữ liệu (việc `expire-orders`).
+
 ## Tài liệu vận hành
 
 - [Môi trường và biến](docs/runbooks/environments.md)

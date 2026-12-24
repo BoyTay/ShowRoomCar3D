@@ -25,3 +25,29 @@ export function serverEnv(): ServerEnv {
   cached = result.data;
   return cached;
 }
+
+/** A variable left empty, as in .env.example, counts as not set. */
+const orUnset = (value: unknown) => (value === "" ? undefined : value);
+const optional = z.preprocess(orUnset, z.string().optional());
+const urlOr = (fallback: string) =>
+  z.preprocess(orUnset, z.url().default(fallback));
+
+const vnpayEnvSchema = z.object({
+  tmnCode: optional,
+  hashSecret: optional,
+  // VNPay's test gateway: no real money.
+  payUrl: urlOr("https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"),
+  apiUrl: urlOr("https://sandbox.vnpayment.vn/merchant_webapi/api/transaction"),
+});
+
+/**
+ * The payment gateway's settings, all optional. Apart from serverEnv: car
+ * pages ask for them, also where the other secrets are not set (previews).
+ */
+export const vnpayEnv = () =>
+  vnpayEnvSchema.parse({
+    tmnCode: process.env.VNPAY_TMN_CODE,
+    hashSecret: process.env.VNPAY_HASH_SECRET,
+    payUrl: process.env.VNPAY_PAY_URL,
+    apiUrl: process.env.VNPAY_API_URL,
+  });

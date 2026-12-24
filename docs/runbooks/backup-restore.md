@@ -58,6 +58,7 @@ Dev đã có schema từ migration nên chỉ cần nạp dữ liệu. Actions �
 
 ## Giới hạn cần biết
 
+- Bản sao lưu không có việc hẹn giờ của `pg_cron`. Sau khi khôi phục lên một project mới, chạy lại trong SQL Editor: `select cron.schedule('expire-orders', '* * * * *', 'select private.expire_orders()');`
 - **Storage không nằm trong bản sao lưu.** pg_dump không chứa tệp, và bảng nội bộ của schema `storage` không khôi phục được bằng role `postgres`, nên data dump chỉ lấy `public` và `auth`. Ảnh đại diện (Task 13) mất được thì người dùng tải lại; sao lưu Storage làm ở Giai đoạn 2 khi có tệp GLB.
 - **GitHub tắt workflow định kỳ sau 60 ngày repo không có hoạt động.** Khi đó keepalive, exchange-rates và backup ngừng chạy mà không báo. Cách bật lại: Actions → chọn workflow → **Enable workflow**, rồi Run workflow một lần. Đặt lịch nhắc 50 ngày nếu repo ít commit.
 - Artifact chỉ giữ 14 ngày; muốn giữ lâu hơn thì tải về và cất nơi khác (vẫn ở dạng `.gpg`).

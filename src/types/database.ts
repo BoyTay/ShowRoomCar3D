@@ -317,14 +317,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "car_id": string,"created_at": string,"deposit_amount": number,"expires_at": string | null,"id": string,"saved_config_id": string | null,"status": Database["public"]['Enums']["order_status"],"total_price": number,"updated_at": string,"user_id": string
+                    "car_id": string,"created_at": string,"deposit_amount": number,"expires_at": string | null,"id": string,"paid_at": string | null,"policy_accepted_at": string | null,"saved_config_id": string | null,"status": Database["public"]['Enums']["order_status"],"total_price": number,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "car_id": string,"created_at"?: string,"deposit_amount": number,"expires_at"?: string | null,"id"?: string,"saved_config_id"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"total_price": number,"updated_at"?: string,"user_id": string
+                    "car_id": string,"created_at"?: string,"deposit_amount": number,"expires_at"?: string | null,"id"?: string,"paid_at"?: string | null,"policy_accepted_at"?: string | null,"saved_config_id"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"total_price": number,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "car_id"?: string,"created_at"?: string,"deposit_amount"?: number,"expires_at"?: string | null,"id"?: string,"saved_config_id"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"total_price"?: number,"updated_at"?: string,"user_id"?: string
+                    "car_id"?: string,"created_at"?: string,"deposit_amount"?: number,"expires_at"?: string | null,"id"?: string,"paid_at"?: string | null,"policy_accepted_at"?: string | null,"saved_config_id"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"total_price"?: number,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -355,14 +355,14 @@ isOneToOne: false
                   ]
                 },"payments": {
                   Row: {
-                    "amount": number,"created_at": string,"id": string,"order_id": string,"provider": string,"raw": Json | null,"status": Database["public"]['Enums']["payment_status"],"transaction_ref": string,"updated_at": string
+                    "amount": number,"created_at": string,"id": string,"order_id": string,"provider": string,"raw": Json | null,"refund_due": boolean,"status": Database["public"]['Enums']["payment_status"],"transaction_ref": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"created_at"?: string,"id"?: string,"order_id": string,"provider": string,"raw"?: Json | null,"status"?: Database["public"]['Enums']["payment_status"],"transaction_ref": string,"updated_at"?: string
+                    "amount": number,"created_at"?: string,"id"?: string,"order_id": string,"provider": string,"raw"?: Json | null,"refund_due"?: boolean,"status"?: Database["public"]['Enums']["payment_status"],"transaction_ref": string,"updated_at"?: string
                   }
                   Update: {
-                    "amount"?: number,"created_at"?: string,"id"?: string,"order_id"?: string,"provider"?: string,"raw"?: Json | null,"status"?: Database["public"]['Enums']["payment_status"],"transaction_ref"?: string,"updated_at"?: string
+                    "amount"?: number,"created_at"?: string,"id"?: string,"order_id"?: string,"provider"?: string,"raw"?: Json | null,"refund_due"?: boolean,"status"?: Database["public"]['Enums']["payment_status"],"transaction_ref"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -537,12 +537,44 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "place_car":
+            "cancel_pending_order":
+{ Args: { "p_order": string,"p_user": string }; Returns: boolean
+                           },
+"create_deposit_order":
+{ Args: { "p_car": string,"p_user": string }; Returns: {
+              "order_id": string,"result": string
+            }[]
+                           },
+"place_car":
 { Args: { "p_car_id": string,"p_spot"?: string }; Returns: undefined
                            },
 "save_config_option":
 { Args: { "p_id"?: string,"p_is_default": boolean,"p_material_key": string,"p_model_id": string,"p_name": unknown,"p_price_delta": number,"p_type": Database["public"]['Enums']["option_type"],"p_value_hex"?: string }; Returns: string
-                           }
+                           },
+"settle_payment":
+{ Args: { "p_amount": number,"p_event": string,"p_payload": Json,"p_provider": string,"p_ref": string,"p_success": boolean }; Returns: {
+              "car_id": string,"order_id": string,"result": string
+            }[]
+                           },
+"start_payment":
+{ Args: { "p_order": string,"p_provider": string,"p_user": string }; Returns: {
+              "amount": number,
+"created_at": string,
+"id": string,
+"order_id": string,
+"provider": string,
+"raw": Json | null,
+"refund_due": boolean,
+"status": Database["public"]['Enums']["payment_status"],
+"transaction_ref": string,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "payments"
+        isOneToOne: false
+        isSetofReturn: true
+      } }
           }
           Enums: {
             "body_type": "coupe"|"convertible"|"roadster"|"sedan"|"suv"|"hatchback","booking_status": "pending"|"confirmed"|"rejected"|"cancelled"|"completed","car_condition": "new"|"used","car_status": "available"|"holding"|"reserved"|"sold","conversation_kind": "staff"|"bot","conversation_status": "open"|"handed_off"|"closed","fuel_type": "petrol"|"diesel"|"hybrid"|"electric","inquiry_status": "new"|"in_progress"|"closed","media_type": "image"|"video"|"panorama","option_type": "paint"|"wheel"|"interior","order_status": "pending_payment"|"deposit_paid"|"cancelled"|"expired"|"refunded"|"completed","payment_status": "pending"|"succeeded"|"failed"|"refunded","sender_type": "customer"|"staff"|"bot","user_role": "customer"|"staff"|"admin"

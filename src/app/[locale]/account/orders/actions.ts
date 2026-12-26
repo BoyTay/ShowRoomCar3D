@@ -1,6 +1,7 @@
 "use server";
 
 import { getLocale } from "next-intl/server";
+import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { redirect as redirectOut } from "next/navigation";
 import { z } from "zod";
@@ -10,6 +11,7 @@ import { needsConsent } from "@/lib/auth/consent";
 import { getCurrentUser, type CurrentUser } from "@/lib/auth/current-user";
 import { safeNextPath } from "@/lib/auth/safe-next";
 import { expireCarStatus } from "@/lib/catalog/cache";
+import { refundOrder } from "@/lib/orders/refund";
 import { reconcileOrder } from "@/lib/orders/settle";
 import { orderCode } from "@/lib/orders/state";
 import { getMyOrder } from "@/lib/orders/queries";
@@ -19,6 +21,8 @@ import { createAdminSupabase } from "@/lib/supabase/admin";
 
 export type DepositError =
   "not_agreed" | "unavailable" | "other_pending" | "closed" | "failed";
+export type CancelError = "too_late" | "closed" | "failed";
+export type CancelState = { error: CancelError } | null;
 export type DepositState = { error: DepositError; orderId?: string } | null;
 
 const id = z.uuid();
@@ -128,6 +132,58 @@ export async function cancelOrder(formData: FormData): Promise<void> {
   const order = await getMyOrder(user.id, orderId);
   if (order?.car) expireCarStatus(order.car.id);
   redirect({ href: orderPath(orderId), locale: await getLocale() });
+}
+
+/**
+ * Gives up a paid order. `refund` is what the page promised: when the 24 hours
+ * ran out in between, nothing is cancelled and the customer decides again.
+ */
+export async function cancelPaidOrder(
+  _prev: CancelState,
+  formData: FormData,
+): Promise<CancelState> {
+  const user = await customer("/account/orders");
+  const orderId = id.safeParse(field(formData, "orderId"));
+  if (!orderId.success) return { error: "closed" };
+
+  try {
+    const { data, error } = await createAdminSupabase()
+      .rpc("cancel_order", {
+        p_order: orderId.data,
+        p_actor: user.id,
+        p_by: "customer",
+        p_expect_refund: field(formData, "refund") === "1",
+      })
+      .single();
+    if (error) throw new Error("cancel_order failed", { cause: error });
+    if (data.result === "too_late") {
+      refresh();
+      return { error: "too_late" };
+    }
+    if (data.result !== "cancelled") return { error: "closed" };
+    expireCarStatus(data.car_id);
+    if (data.refund) await sendRefund(orderId.data, user.id);
+  } catch (error) {
+    console.error("cancelPaidOrder failed", error);
+    return { error: "failed" };
+  }
+  return redirect({
+    href: orderPath(orderId.data),
+    locale: await getLocale(),
+  });
+}
+
+/** The order is cancelled by now: a refund that fails waits for staff. */
+async function sendRefund(orderId: string, userId: string): Promise<void> {
+  try {
+    await refundOrder(orderId, {
+      id: userId,
+      by: "customer",
+      ip: clientIp(await headers()),
+    });
+  } catch (error) {
+    console.error("refund failed", error);
+  }
 }
 
 /**

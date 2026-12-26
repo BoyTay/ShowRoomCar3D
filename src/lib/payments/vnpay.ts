@@ -51,12 +51,13 @@ export function vnpayTime(date: Date): string {
     .slice(0, 14);
 }
 
-const queryResponse = z.record(
+const apiResponse = z.record(
   z.string(),
   z.union([z.string(), z.number(), z.null()]).transform((v) => `${v ?? ""}`),
 );
 
-const QUERY_SIGNED = [
+/** What VNPay signs in every answer of its API, in this order. */
+const ANSWER_SIGNED = [
   "vnp_ResponseId",
   "vnp_Command",
   "vnp_ResponseCode",
@@ -70,9 +71,18 @@ const QUERY_SIGNED = [
   "vnp_TransactionType",
   "vnp_TransactionStatus",
   "vnp_OrderInfo",
+];
+/** And after those, in the answer about a payment. */
+const QUERY_SIGNED = [
+  ...ANSWER_SIGNED,
   "vnp_PromotionCode",
   "vnp_PromotionAmount",
 ];
+
+/** Already asked to give this payment back: as good as a yes. */
+const REFUND_ASKED = "94";
+/** The transaction status of a refund that was turned down. */
+const REFUND_REFUSED = "09";
 
 function outcome(
   payload: Record<string, string>,
@@ -96,6 +106,35 @@ export function vnpayProvider(
   config: VnpayConfig,
   fetchImpl: typeof fetch = fetch,
 ): PaymentProvider {
+  /** Asks VNPay's API. Only an OK is signed for sure, so only that is checked. */
+  async function call(
+    body: Record<string, string>,
+    signed: string,
+    answerSigned: string[],
+  ): Promise<Record<string, string>> {
+    const what = `VNPay ${body.vnp_Command}`;
+    const response = await fetchImpl(config.apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...body,
+        vnp_SecureHash: sign(signed, config.hashSecret),
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) throw new Error(`${what}: HTTP ${response.status}`);
+    const answer = apiResponse.parse(await response.json());
+    const data = answerSigned.map((key) => answer[key] ?? "").join("|");
+    if (
+      answer.vnp_ResponseCode === OK &&
+      !sameHash(answer.vnp_SecureHash ?? "", sign(data, config.hashSecret))
+    ) {
+      throw new Error(`${what}: wrong signature`);
+    }
+    return answer;
+  }
+
   return {
     name: "vnpay",
 
@@ -146,34 +185,56 @@ export function vnpayProvider(
         vnp_IpAddr: ip,
         vnp_OrderInfo: `Truy van ${ref}`,
       };
-      const signed = Object.values(body).join("|");
-      const response = await fetchImpl(config.apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...body,
-          vnp_SecureHash: sign(signed, config.hashSecret),
-        }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      if (!response.ok) throw new Error(`VNPay query: HTTP ${response.status}`);
-      const answer = queryResponse.parse(await response.json());
+      const answer = await call(
+        body,
+        Object.values(body).join("|"),
+        QUERY_SIGNED,
+      );
       // Anything else (91: no such transaction) means the customer has not
       // paid, or VNPay could not look.
       if (answer.vnp_ResponseCode !== OK) return null;
-      const data = QUERY_SIGNED.map((key) => answer[key] ?? "").join("|");
-      if (
-        !sameHash(answer.vnp_SecureHash ?? "", sign(data, config.hashSecret))
-      ) {
-        throw new Error("VNPay query: wrong signature");
-      }
       if (
         answer.vnp_TxnRef !== ref ||
         !FINAL.has(answer.vnp_TransactionStatus ?? "")
       )
         return null;
       return outcome(answer, answer.vnp_TransactionStatus === OK);
+    },
+
+    async refund({ ref, amount, createdAt, transactionNo, by, ip }) {
+      const body = {
+        vnp_RequestId: randomUUID().replaceAll("-", ""),
+        vnp_Version: VERSION,
+        vnp_Command: "refund",
+        vnp_TmnCode: config.tmnCode,
+        vnp_TransactionType: "02",
+        vnp_TxnRef: ref,
+        vnp_Amount: String(amount * 100),
+        vnp_TransactionNo: transactionNo,
+        vnp_TransactionDate: vnpayTime(createdAt),
+        vnp_CreateBy: by,
+        vnp_CreateDate: vnpayTime(new Date()),
+        vnp_IpAddr: ip,
+        vnp_OrderInfo: `Hoan coc ${ref}`,
+      };
+      const answer = await call(
+        body,
+        Object.values(body).join("|"),
+        ANSWER_SIGNED,
+      );
+      const code = answer.vnp_ResponseCode || "99";
+      if (code === REFUND_ASKED) return { error: null, payload: answer };
+      if (code !== OK) return { error: code, payload: answer };
+      if (answer.vnp_TxnRef !== ref) {
+        throw new Error("VNPay refund: answer about another payment");
+      }
+      return {
+        error:
+          answer.vnp_TransactionStatus === REFUND_REFUSED
+            ? REFUND_REFUSED
+            : null,
+        payload: answer,
+      };
     },
   };
 }

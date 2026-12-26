@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { cancelOrder, payOrder } from "@/app/[locale]/account/orders/actions";
+import { CancelPaid } from "@/components/orders/cancel-paid";
 import { OrderStatusBadge } from "@/components/orders/order-status";
 import { OrderWatch } from "@/components/orders/order-watch";
 import { SubmitButton } from "@/components/orders/submit-button";
@@ -19,7 +20,12 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { formatMoney } from "@/lib/money";
 import { formatDateTime } from "@/lib/orders/format";
 import { getMyOrder, orderCarName, type MyOrder } from "@/lib/orders/queries";
-import { freeCancelUntil, orderCode, shownStatus } from "@/lib/orders/state";
+import {
+  freeCancelUntil,
+  orderCode,
+  shownPayment,
+  shownStatus,
+} from "@/lib/orders/state";
 import { SHOWROOM } from "@/lib/showroom";
 
 type Props = PageProps<"/[locale]/account/orders/[id]">;
@@ -74,6 +80,64 @@ async function Waiting({
   );
 }
 
+/** Paid: until when it can be cancelled for free, and the way to do it. */
+async function Paid({ order, paidAt }: { order: MyOrder; paidAt: string }) {
+  const [t, locale] = await Promise.all([
+    getTranslations("Orders"),
+    getLocale().then((l) => l as Locale),
+  ]);
+  const until = freeCancelUntil(paidAt);
+  const free = new Date() < until;
+  return (
+    <>
+      <p className="leading-relaxed">
+        {t("text.deposit_paid", { phone: SHOWROOM.phoneShown })}
+      </p>
+      <p className="leading-relaxed">
+        {t(free ? "cancelPaid.free" : "cancelPaid.late", {
+          until: formatDateTime(until, locale),
+        })}
+      </p>
+      <CancelPaid
+        orderId={order.id}
+        free={free}
+        amount={formatMoney(order.deposit_amount, "VND", locale)}
+      />
+    </>
+  );
+}
+
+/** Cancelled after paying: by whom, and what happens to the deposit. */
+async function Cancelled({ order }: { order: MyOrder }) {
+  const t = await getTranslations("Orders");
+  // The deposit itself, not only a second payment made by mistake.
+  const due = order.payments
+    .filter((p) => p.status === "succeeded")
+    .every((p) => p.refund_due);
+  return (
+    <>
+      {order.cancelled_by === "showroom" ? (
+        <p className="leading-relaxed">
+          {t("byShowroom")}{" "}
+          {order.cancel_reason
+            ? t("reason", { reason: order.cancel_reason })
+            : null}
+        </p>
+      ) : null}
+      {order.paid_at && order.status === "cancelled" ? (
+        due ? (
+          <Notice tone="warning">
+            {t("refunding", { phone: SHOWROOM.phoneShown })}
+          </Notice>
+        ) : (
+          <p className="leading-relaxed">{t("forfeited")}</p>
+        )
+      ) : null}
+      <p className="leading-relaxed">{t(`text.${order.status}`)}</p>
+    </>
+  );
+}
+
 async function OrderBody({ params, searchParams }: Props) {
   const [{ id }, { returned }, t, locale, user] = await Promise.all([
     params,
@@ -90,7 +154,14 @@ async function OrderBody({ params, searchParams }: Props) {
 
   const status = shownStatus(order, new Date());
   const name = orderCarName(order) ?? t("hiddenCar");
-  const refundDue = order.payments.some((p) => p.refund_due);
+  // Money that came in without a car for it; a cancelled deposit is told apart.
+  const refundDue =
+    order.payments.some((p) => p.refund_due) &&
+    !(order.paid_at && order.status === "cancelled");
+  // The tries without an answer say nothing to the customer.
+  const payments = order.payments
+    .filter((p) => p.status !== "pending")
+    .toSorted((a, b) => a.created_at.localeCompare(b.created_at));
   const rows: [string, string][] = [
     [t("code"), orderCode(order.id)],
     [t("placedAt"), formatDateTime(order.created_at, locale)],
@@ -116,17 +187,18 @@ async function OrderBody({ params, searchParams }: Props) {
         ) : null}
         {status === "pending_payment" ? (
           <Waiting order={order} returned={returned === "1"} />
+        ) : status === "deposit_paid" && order.paid_at ? (
+          <Paid order={order} paidAt={order.paid_at} />
+        ) : status === "cancelled" || status === "refunded" ? (
+          <Cancelled order={order} />
         ) : (
           <p className="leading-relaxed">
-            {status === "deposit_paid" && order.paid_at
-              ? t("text.deposit_paid", {
-                  until: formatDateTime(freeCancelUntil(order.paid_at), locale),
-                  phone: SHOWROOM.phoneShown,
-                })
-              : t(`text.${status}`)}
+            {t(`text.${status}`, { phone: SHOWROOM.phoneShown })}
           </p>
         )}
-        {status === "expired" || status === "cancelled" ? (
+        {status === "expired" ||
+        status === "cancelled" ||
+        status === "refunded" ? (
           <Link
             href={order.car ? `/cars/${order.car.slug}` : "/cars"}
             className={buttonVariants({ size: "lg" })}
@@ -163,6 +235,31 @@ async function OrderBody({ params, searchParams }: Props) {
             </div>
           ))}
         </dl>
+        {payments.length > 0 ? (
+          <>
+            <h3 className="border-t pt-4 font-semibold">
+              {t("payments.title")}
+            </h3>
+            <ul className="flex flex-col gap-2.5 text-[0.9375rem]">
+              {payments.map((payment) => (
+                <li
+                  key={payment.id}
+                  className="flex flex-wrap items-baseline justify-between gap-x-6"
+                >
+                  <span className="text-muted-foreground">
+                    {formatDateTime(payment.created_at, locale)}
+                  </span>
+                  <span className="text-right font-medium tabular-nums">
+                    {formatMoney(payment.amount, "VND", locale)}
+                    <span className="text-muted-foreground block font-normal">
+                      {t(`payments.${shownPayment(payment)}`)}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
       </section>
     </div>
   );

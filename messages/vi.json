@@ -286,6 +286,8 @@
     "undo": "Hoàn tác",
     "nav": {
       "home": "Tổng quan",
+      "sales": "Bán hàng",
+      "orders": "Đơn đặt cọc",
       "stock": "Kho xe",
       "cars": "Xe",
       "hall": "Sảnh trưng bày",
@@ -304,8 +306,8 @@
       "billion": "tỷ đồng",
       "likes": "Lượt yêu thích",
       "likesUnit": "lượt yêu thích",
-      "tasks": "Có {count} việc cần làm để kho xe hoàn chỉnh.",
-      "allDone": "Kho xe đã hoàn chỉnh.",
+      "tasks": "Có {count} việc cần làm.",
+      "allDone": "Không còn việc nào cần làm.",
       "noCars": "Chưa có xe nào. Bấm Thêm xe để bắt đầu.",
       "todo": "Việc cần làm",
       "seeMissing": "Xem xe thiếu dữ liệu",
@@ -317,7 +319,11 @@
       "hallWaiting": "{count} xe chưa có chỗ trong sảnh",
       "more": "Còn {count} xe nữa trong danh sách xe.",
       "liked": "Được thích nhiều",
-      "noLikes": "Chưa có khách nào lưu xe yêu thích."
+      "noLikes": "Chưa có khách nào lưu xe yêu thích.",
+      "refunds": "{count} khoản cọc cần hoàn",
+      "refundsText": "Khách đang chờ nhận lại tiền",
+      "paidOrders": "{count} đơn đã đặt cọc",
+      "paidOrdersText": "Liên hệ khách để làm thủ tục"
     },
     "users": {
       "title": "Người dùng",
@@ -982,11 +988,38 @@
     },
     "text": {
       "pending_payment": "Thanh toán tiền cọc trước khi hết giờ. Hết giờ mà chưa thanh toán, xe được mở lại cho người khác.",
-      "deposit_paid": "Xe đã được giữ cho bạn và nhân viên sẽ liên hệ để hẹn làm thủ tục. Bạn được hoàn đủ tiền cọc nếu hủy trước {until}. Muốn hủy hoặc cần hỗ trợ, bạn gọi {phone}.",
+      "deposit_paid": "Xe đã được giữ cho bạn và nhân viên sẽ liên hệ để hẹn làm thủ tục. Cần hỗ trợ, bạn gọi {phone}.",
       "cancelled": "Xe đã được mở lại cho người khác.",
       "expired": "Đơn chưa được thanh toán đúng hạn nên xe đã được mở lại. Nếu bạn vừa thanh toán, trang này sẽ cập nhật khi có xác nhận.",
-      "refunded": "Tiền cọc đã được hoàn về tài khoản bạn dùng để thanh toán.",
+      "refunded": "VNPay đã nhận lệnh hoàn tiền. Tiền về tài khoản bạn dùng để thanh toán, thời gian tùy ngân hàng của bạn.",
       "completed": "Cảm ơn bạn đã mua xe tại showroom."
+    },
+    "refunding": "Bạn được hoàn đủ tiền cọc. Lệnh hoàn chưa gửi được qua VNPay, nhân viên sẽ gửi lại. Cần hỗ trợ, bạn gọi {phone}.",
+    "forfeited": "Bạn hủy khi đã quá 24 giờ kể từ lúc thanh toán nên tiền cọc không được hoàn.",
+    "byShowroom": "Showroom đã hủy đơn này.",
+    "reason": "Lý do: {reason}",
+    "cancelPaid": {
+      "free": "Hủy trước {until}, bạn được hoàn đủ tiền cọc.",
+      "late": "Hạn hủy để được hoàn cọc là {until}, đã qua. Hủy bây giờ thì tiền cọc không được hoàn.",
+      "title": "Hủy đơn đặt cọc?",
+      "askFree": "Bạn được hoàn đủ {amount}. Xe được mở lại cho người khác ngay.",
+      "askLate": "Bạn mất {amount} tiền cọc vì đã quá 24 giờ kể từ lúc thanh toán. Xe được mở lại cho người khác ngay.",
+      "keep": "Giữ đơn",
+      "confirmFree": "Hủy và nhận lại tiền cọc",
+      "confirmLate": "Hủy và mất tiền cọc",
+      "errors": {
+        "too_late": "Vừa hết hạn 24 giờ nên tiền cọc không còn được hoàn. Đơn của bạn vẫn còn nguyên.",
+        "closed": "Đơn này không còn hủy được. Hãy tải lại trang.",
+        "failed": "Chưa hủy được đơn. Hãy thử lại."
+      }
+    },
+    "payments": {
+      "title": "Lịch sử thanh toán",
+      "succeeded": "Đã nhận",
+      "failed": "Không thành công",
+      "refund_due": "Chờ hoàn",
+      "refunded": "Đã hoàn",
+      "pending": "Chưa có kết quả"
     }
   },
   "DepositTerms": {
@@ -994,15 +1027,15 @@
     "sandbox": "Website đang dùng cổng thanh toán thử nghiệm của VNPay. Không có khoản tiền thật nào bị trừ, và đơn đặt ở đây không phải là giao dịch mua bán có hiệu lực.",
     "amount": {
       "title": "Số tiền cọc",
-      "body": "Tiền cọc bằng một tỷ lệ của giá xe, hiện là 5%. Số tiền chính xác hiện ra trước khi bạn thanh toán và không đổi sau khi đơn được tạo."
+      "body": "Tiền cọc bằng một tỷ lệ của giá xe, hiện là {percent}. Số tiền chính xác hiện ra trước khi bạn thanh toán và không đổi sau khi đơn được tạo."
     },
     "hold": {
       "title": "Giữ xe trong lúc thanh toán",
-      "body": "Khi bạn tạo đơn, xe được giữ cho bạn 15 phút. Quá thời gian đó mà chưa thanh toán, đơn hết hạn và xe được mở lại. Mỗi người chỉ có một đơn chờ thanh toán tại một thời điểm."
+      "body": "Khi bạn tạo đơn, xe được giữ cho bạn {minutes} phút. Quá thời gian đó mà chưa thanh toán, đơn hết hạn và xe được mở lại. Mỗi người chỉ có một đơn chờ thanh toán tại một thời điểm."
     },
     "cancel": {
       "title": "Bạn hủy đơn",
-      "body": "Hủy trong vòng 24 giờ kể từ lúc thanh toán thành công, bạn được hoàn 100% tiền cọc. Hủy sau 24 giờ, tiền cọc không được hoàn. Trang đơn của bạn ghi rõ hạn hủy."
+      "body": "Hủy trong vòng 24 giờ kể từ lúc thanh toán thành công, bạn được hoàn 100% tiền cọc. Hủy sau 24 giờ, tiền cọc không được hoàn. Bạn tự hủy trên trang đơn, nơi ghi rõ hạn hủy. Tiền hoàn về tài khoản bạn đã dùng để thanh toán."
     },
     "refund": {
       "title": "Khi thanh toán đến muộn",
@@ -1011,6 +1044,115 @@
     "showroom": {
       "title": "Showroom hủy đơn",
       "body": "Nếu showroom không giao được xe hoặc phải hủy đơn vì bất kỳ lý do nào, bạn được hoàn 100% tiền cọc."
+    }
+  },
+  "AdminOrders": {
+    "title": "Đơn đặt cọc",
+    "intro": "Theo dõi đơn, hoàn cọc và ghi nhận xe đã bán.",
+    "tabs": "Lọc theo trạng thái",
+    "show": {
+      "all": "Tất cả",
+      "paid": "Đã đặt cọc",
+      "refund": "Cần hoàn tiền",
+      "pending": "Chờ thanh toán",
+      "completed": "Đã bán",
+      "ended": "Đã kết thúc"
+    },
+    "empty": "Không có đơn nào ở mục này.",
+    "pageEmpty": "Trang này không có đơn nào.",
+    "firstPage": "Về trang đầu",
+    "pageOf": "Trang {page}/{pages}, {total} đơn",
+    "prev": "Trang trước",
+    "next": "Trang sau",
+    "columns": {
+      "car": "Xe",
+      "customer": "Khách",
+      "deposit": "Tiền cọc",
+      "status": "Trạng thái"
+    },
+    "open": "Mở đơn {code}",
+    "needsRefund": "Cần hoàn tiền",
+    "back": "Đơn đặt cọc",
+    "order": "Đơn {code}",
+    "customer": "Khách hàng",
+    "name": "Tên",
+    "email": "Email",
+    "phone": "Điện thoại",
+    "none": "Chưa có",
+    "openCar": "Mở trang xe",
+    "details": "Chi tiết đơn",
+    "placedAt": "Tạo lúc",
+    "expiresAt": "Giữ xe đến",
+    "paidAt": "Thanh toán lúc",
+    "freeUntil": "Khách hủy được hoàn đến",
+    "cancelledAt": "Hủy lúc",
+    "by": {
+      "customer": "Khách hủy",
+      "showroom": "Showroom hủy"
+    },
+    "reason": "Lý do",
+    "price": "Giá xe",
+    "deposit": "Tiền cọc",
+    "payments": "Các lần thanh toán",
+    "noPayments": "Khách chưa thanh toán lần nào.",
+    "ref": "Mã tham chiếu VNPay",
+    "payment": {
+      "pending": "Chưa có kết quả",
+      "succeeded": "Đã nhận",
+      "failed": "Không thành công",
+      "refund_due": "Cần hoàn",
+      "refunded": "Đã hoàn"
+    },
+    "refunded": "Hoàn lúc {time}",
+    "refund": "Hoàn tiền",
+    "refundAgain": "Hoàn tiền lại",
+    "refundTitle": "Hoàn {amount} cho khách?",
+    "refundText": "Lệnh hoàn được gửi tới VNPay. Tiền về tài khoản khách đã dùng để thanh toán.",
+    "refundError": "VNPay chưa nhận lệnh hoàn gần nhất: {why}",
+    "why": {
+      "02": "mã kết nối của showroom không hợp lệ.",
+      "03": "dữ liệu gửi đi sai định dạng.",
+      "09": "giao dịch hoàn tiền bị từ chối.",
+      "91": "không tìm thấy giao dịch.",
+      "95": "giao dịch này không thành công bên VNPay.",
+      "97": "chữ ký không hợp lệ.",
+      "no_answer": "VNPay không trả lời. Gửi lại không làm hoàn tiền hai lần.",
+      "other": "mã lỗi {code}."
+    },
+    "complete": "Đã bán xe",
+    "completeTitle": "Ghi nhận xe đã bán?",
+    "completeText": "Đơn được đóng lại và xe chuyển sang đã bán. Việc này không hoàn tác được.",
+    "cancel": "Hủy đơn",
+    "cancelTitle": "Hủy đơn {code}?",
+    "cancelPaid": "Khách được hoàn đủ {amount} và xe được mở lại cho người khác.",
+    "cancelWaiting": "Khách chưa trả tiền. Xe được mở lại cho người khác.",
+    "reasonLabel": "Lý do hủy (khách đọc được)",
+    "done": {
+      "cancelled": "Đã hủy đơn.",
+      "cancelled_refunded": "Đã hủy đơn, VNPay đã nhận lệnh hoàn tiền.",
+      "cancelled_refund_failed": "Đã hủy đơn nhưng VNPay chưa nhận lệnh hoàn. Hãy bấm Hoàn tiền lại.",
+      "completed": "Đã ghi nhận xe đã bán.",
+      "refunded": "VNPay đã nhận lệnh hoàn tiền."
+    },
+    "errors": {
+      "forbidden": "Bạn không có quyền làm việc này.",
+      "invalid": "Dữ liệu chưa hợp lệ.",
+      "closed": "Đơn đã đổi trạng thái. Trang vừa được tải lại.",
+      "refund_refused": "VNPay không nhận lệnh hoàn. Lý do ghi ở phần thanh toán.",
+      "refund_busy": "Khoản này đang được hoàn hoặc đã hoàn xong. Đợi 2 phút rồi thử lại.",
+      "gateway_off": "Chưa nối với VNPay nên chưa hoàn tiền được.",
+      "failed": "Chưa lưu được. Hãy thử lại."
+    },
+    "settings": {
+      "title": "Quy định đặt cọc",
+      "text": "Chỉ áp dụng cho đơn tạo sau khi lưu.",
+      "percent": "Tiền cọc (% giá xe)",
+      "percentHint": "Từ 1 đến 50",
+      "minutes": "Giữ xe khi thanh toán (phút)",
+      "minutesHint": "Từ 5 đến 60",
+      "save": "Lưu quy định",
+      "saved": "Đã lưu quy định đặt cọc.",
+      "invalid": "Tiền cọc từ 1 đến 50%, giữ xe từ 5 đến 60 phút, đều là số nguyên."
     }
   }
 }

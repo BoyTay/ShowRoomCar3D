@@ -41,7 +41,10 @@ Website chỉ dùng cổng **thử nghiệm** (sandbox) của VNPay, không có 
 
 - Điền trong `.env.local` khi chạy trên máy và trong Vercel cho bản demo. Không gửi khoá qua chat, không commit.
 - Địa chỉ nhận tin báo (IPN) để khai với VNPay: `https://<tên miền>/api/payments/webhook/vnpay`. Máy cá nhân không nhận được IPN, nên khi khách quay về, máy chủ hỏi lại VNPay.
-- Thử không cần khoá: `node scripts/fake-vnpay.mjs` mở một cổng giả ở `localhost:4010`; các biến cần đặt nằm đầu tệp đó. Bài E2E `deposit.spec.ts` tự chạy cổng này.
+- Thử không cần khoá: `node scripts/fake-vnpay.mjs` mở một cổng giả ở `localhost:4010`; các biến cần đặt nằm đầu tệp đó. Các bài E2E `deposit.spec.ts` và `order-refunds.spec.ts` tự chạy cổng này.
+- Hoàn tiền: khách hủy trong 24 giờ, hoặc showroom hủy, thì máy chủ gửi lệnh hoàn tới VNPay ngay. VNPay từ chối hoặc không trả lời thì khoản đó nằm ở `/admin/orders?show=refund`, nhân viên bấm Hoàn tiền lại. Gửi lại không làm hoàn tiền hai lần.
+- Tỷ lệ cọc (1 đến 50%) và thời gian giữ xe (5 đến 60 phút): quản trị viên chỉnh ở cuối trang `/admin/orders`.
+- Mọi lần hủy, hoàn tiền, ghi nhận đã bán và đổi quy định đều ghi vào `audit_logs`.
 - Đơn quá hạn được `pg_cron` đóng mỗi phút trong cơ sở dữ liệu (việc `expire-orders`).
 
 ## Tài liệu vận hành

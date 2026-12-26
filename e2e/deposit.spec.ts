@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addCar, clearOrders, removeCars } from "./helpers/orders";
+import {
+  addCar,
+  agreeAndPay,
+  clearOrders,
+  openGateway,
+  removeCars,
+} from "./helpers/orders";
 import {
   adminClient,
   GUEST_A,
@@ -28,21 +34,6 @@ test.afterEach(async () => {
   await removeCars(cars.splice(0));
 });
 
-async function agreeAndPay(page: Page) {
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("checkbox").check();
-  await dialog.getByRole("button", { name: "Thanh toán qua VNPay" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Cổng thanh toán giả" }),
-  ).toBeVisible();
-}
-
-async function openGateway(page: Page) {
-  await page.goto(CAR);
-  await page.getByRole("button", { name: "Đặt cọc" }).click();
-  await agreeAndPay(page);
-}
-
 const heading = (page: Page, name: string) =>
   page.getByRole("heading", { level: 1, name });
 
@@ -63,7 +54,7 @@ test("khách chưa đăng nhập: đăng nhập rồi đặt cọc và thanh to�
   await page.getByRole("button", { name: "Trả tiền", exact: true }).click();
 
   await expect(heading(page, "Đã nhận tiền cọc")).toBeVisible();
-  await expect(page.getByText(/hủy trước/)).toBeVisible();
+  await expect(page.getByText(/^Hủy trước/)).toBeVisible();
   // The public page knows at once.
   await page.goto(CAR);
   await expect(page.getByText("Xe đã có người đặt cọc.")).toBeVisible();
@@ -75,14 +66,14 @@ test("khách chưa đăng nhập: đăng nhập rồi đặt cọc và thanh to�
 
 test("VNPay không báo về: hỏi lại VNPay và vẫn ghi nhận", async ({ page }) => {
   await signIn(page, GUEST_A);
-  await openGateway(page);
+  await openGateway(page, CAR);
   await page.getByRole("button", { name: "Trả tiền, không báo về" }).click();
   await expect(heading(page, "Đã nhận tiền cọc")).toBeVisible();
 });
 
 test("hủy ở cổng thanh toán, thử lại, rồi hủy đơn", async ({ page }) => {
   await signIn(page, GUEST_A);
-  await openGateway(page);
+  await openGateway(page, CAR);
   await page.getByRole("button", { name: "Hủy giao dịch" }).click();
   await expect(heading(page, "Xe đang được giữ cho bạn")).toBeVisible();
   await expect(page.getByRole("timer")).toHaveText(/^1[45]:\d\d$/);
@@ -101,7 +92,7 @@ test("hủy ở cổng thanh toán, thử lại, rồi hủy đơn", async ({ pa
 
 test("một đơn chờ mỗi khách; hết giờ thì đơn hết hạn", async ({ page }) => {
   await signIn(page, GUEST_A);
-  await openGateway(page);
+  await openGateway(page, CAR);
 
   await page.goto(await newCar());
   await page.getByRole("button", { name: "Đặt cọc" }).click();
@@ -126,7 +117,7 @@ test("không xem được đơn của người khác; tin báo sai chữ ký b�
   request,
 }) => {
   await signIn(page, GUEST_A);
-  await openGateway(page);
+  await openGateway(page, CAR);
   const { data: order } = await adminClient()
     .from("orders")
     .select("id")

@@ -5,6 +5,7 @@ import {
   IconHome,
   IconLayoutGrid,
   IconPlus,
+  IconReceipt2,
   IconStack2,
   IconUsers,
 } from "@tabler/icons-react";
@@ -37,6 +38,16 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
 
   const groups: NavGroup[] = [
     { items: [{ href: "/admin", label: t("nav.home"), icon: <IconHome /> }] },
+    {
+      label: t("nav.sales"),
+      items: [
+        {
+          href: "/admin/orders",
+          label: t("nav.orders"),
+          icon: <IconReceipt2 />,
+        },
+      ],
+    },
     {
       label: t("nav.stock"),
       items: [

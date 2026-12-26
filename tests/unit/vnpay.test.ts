@@ -188,3 +188,92 @@ describe("query", () => {
     await expect(ask({}, 500)).rejects.toThrow(/500/);
   });
 });
+
+describe("refund", () => {
+  const answer = (over: Record<string, string> = {}, secret = SECRET) => {
+    const fields = {
+      vnp_ResponseId: "r2",
+      vnp_Command: "refund",
+      vnp_ResponseCode: "00",
+      vnp_Message: "OK",
+      vnp_TmnCode: "TEST0001",
+      vnp_TxnRef: "abc123",
+      vnp_Amount: "50000000000",
+      vnp_BankCode: "NCB",
+      vnp_PayDate: "20261225103105",
+      vnp_TransactionNo: "14000002",
+      vnp_TransactionType: "02",
+      vnp_TransactionStatus: "05",
+      vnp_OrderInfo: "x",
+      ...over,
+    };
+    return {
+      ...fields,
+      vnp_SecureHash: sign(Object.values(fields).join("|"), secret),
+    };
+  };
+  const ask = async (body: unknown, status = 200) => {
+    const fetchImpl = vi.fn(async () => Response.json(body, { status }));
+    const result = await vnpayProvider(config, fetchImpl).refund({
+      ref: "abc123",
+      amount: 500_000_000,
+      createdAt: request.createdAt,
+      transactionNo: "14000001",
+      by: "customer",
+      ip: "127.0.0.1",
+    });
+    return { result, fetchImpl };
+  };
+
+  it("asks for the whole payment, signed in the documented order", async () => {
+    const { result, fetchImpl } = await ask(answer());
+    expect(result.error).toBeNull();
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    const { vnp_SecureHash, ...body } = JSON.parse(init.body as string);
+    expect(body).toMatchObject({
+      vnp_TransactionType: "02",
+      vnp_Amount: "50000000000",
+      vnp_TransactionDate: "20261225003005",
+    });
+    expect(vnp_SecureHash).toBe(
+      sign(
+        [
+          body.vnp_RequestId,
+          "2.1.0",
+          "refund",
+          "TEST0001",
+          "02",
+          "abc123",
+          "50000000000",
+          "14000001",
+          "20261225003005",
+          "customer",
+          body.vnp_CreateDate,
+          "127.0.0.1",
+          body.vnp_OrderInfo,
+        ].join("|"),
+        SECRET,
+      ),
+    );
+  });
+
+  it("takes 'already asked' for a yes, so trying again is safe", async () => {
+    expect((await ask({ vnp_ResponseCode: "94" })).result.error).toBeNull();
+  });
+
+  it("tells why it was refused", async () => {
+    expect((await ask({ vnp_ResponseCode: "95" })).result.error).toBe("95");
+    expect(
+      (await ask(answer({ vnp_TransactionStatus: "09" }))).result.error,
+    ).toBe("09");
+  });
+
+  it("throws when the answer cannot be trusted", async () => {
+    await expect(ask(answer({}, "other"))).rejects.toThrow(/signature/);
+    await expect(ask(answer({ vnp_TxnRef: "zzz" }))).rejects.toThrow(/another/);
+    await expect(ask({}, 502)).rejects.toThrow(/502/);
+  });
+});

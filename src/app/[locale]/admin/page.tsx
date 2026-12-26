@@ -1,4 +1,9 @@
-import { IconChevronRight, IconLayoutGrid } from "@tabler/icons-react";
+import {
+  IconChevronRight,
+  IconLayoutGrid,
+  IconReceipt2,
+  IconReceiptRefund,
+} from "@tabler/icons-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -6,6 +11,7 @@ import { PageHead } from "@/components/admin/parts";
 import { Thumb } from "@/components/admin/thumb";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
+import { countOrders } from "@/lib/admin/orders";
 import { readStock } from "@/lib/admin/read-stock";
 import { lacks } from "@/lib/admin/stock";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -28,7 +34,7 @@ async function Overview() {
     getFormatter(),
   ]);
   if (!user || !hasRole(user.role, "staff")) notFound();
-  const cars = await readStock();
+  const [cars, orders] = await Promise.all([readStock(), countOrders()]);
 
   const shown = cars.filter((c) => c.published).length;
   const worth = cars.reduce((sum, c) => sum + c.price, 0) / 1e9;
@@ -53,7 +59,23 @@ async function Overview() {
   const free = SPOT_IDS.length - placed;
   const homeless = cars.length - placed;
   const hallTask = free > 0 && homeless > 0;
-  const tasks = unfinished.length + (hallTask ? 1 : 0);
+  const orderTasks = [
+    {
+      count: orders.refund,
+      href: "/admin/orders?show=refund",
+      icon: <IconReceiptRefund />,
+      title: t("refunds", { count: orders.refund }),
+      text: t("refundsText"),
+    },
+    {
+      count: orders.paid,
+      href: "/admin/orders?show=paid",
+      icon: <IconReceipt2 />,
+      title: t("paidOrders", { count: orders.paid }),
+      text: t("paidOrdersText"),
+    },
+  ].filter(({ count }) => count > 0);
+  const tasks = unfinished.length + (hallTask ? 1 : 0) + orderTasks.length;
 
   const liked = cars
     .filter((c) => c.likes > 0)
@@ -118,6 +140,20 @@ async function Overview() {
             </p>
           ) : (
             <ul className="divide-y">
+              {orderTasks.map(({ href, icon, title, text }) => (
+                <li key={href}>
+                  <Link href={href} className={row}>
+                    <Thumb src={null} icon={icon} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{title}</span>
+                      <span className="text-muted-foreground block text-[0.9375rem]">
+                        {text}
+                      </span>
+                    </span>
+                    {arrow}
+                  </Link>
+                </li>
+              ))}
               {hallTask ? (
                 <li>
                   <Link href="/admin/hall" className={row}>

@@ -12,6 +12,7 @@ const SERVER_ONLY = [
   "AdminCatalog",
   "AdminComponents",
   "AdminHall",
+  "AdminOrders",
   "Footer",
   "Legal",
   "Metadata",

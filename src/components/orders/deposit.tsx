@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { formatMoney } from "@/lib/money";
+import { formatPercent } from "@/lib/orders/format";
 import { getDepositSettings, getMyPendingOrder } from "@/lib/orders/queries";
 import { DEPOSIT_ANCHOR, depositOf } from "@/lib/orders/state";
 import { paymentProvider } from "@/lib/payments";
@@ -66,10 +67,7 @@ export async function Deposit({
       name={car.name}
       price={formatMoney(car.price, "VND", locale)}
       deposit={formatMoney(deposit, "VND", locale)}
-      percent={new Intl.NumberFormat(locale, {
-        style: "percent",
-        maximumFractionDigits: 2,
-      }).format(rate)}
+      percent={formatPercent(rate, locale)}
       holdMinutes={holdMinutes}
     />
   );
@@ -85,10 +83,7 @@ export async function DepositNote() {
   ]);
   if (!paymentProvider()) return t("soon");
   return t.rich("note", {
-    percent: new Intl.NumberFormat(locale, {
-      style: "percent",
-      maximumFractionDigits: 2,
-    }).format(rate),
+    percent: formatPercent(rate, locale),
     terms: (chunks) => (
       <Link
         href="/deposit-terms"

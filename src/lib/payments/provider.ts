@@ -23,7 +23,25 @@ export type PayRequest = {
   returnUrl: string;
 };
 
-/** A payment gateway. Refunds join it with the refund screens. */
+export type RefundRequest = {
+  /** The payment to give back: payments.transaction_ref. */
+  ref: string;
+  /** VND; always the whole payment. */
+  amount: number;
+  createdAt: Date;
+  /** The gateway's own number of the payment, when it gave one. */
+  transactionNo: string;
+  by: "customer" | "staff";
+  ip: string;
+};
+
+/** `error` is null once the gateway took the refund, else its code. */
+export type RefundOutcome = {
+  error: string | null;
+  payload: Record<string, string>;
+};
+
+/** A payment gateway. */
 export interface PaymentProvider {
   readonly name: string;
   /** Address of the gateway's page for this payment. */
@@ -36,4 +54,9 @@ export interface PaymentProvider {
     createdAt: Date;
     ip: string;
   }): Promise<PaymentOutcome | null>;
+  /**
+   * Gives a payment back in full. Asking again is safe: the gateway knows what
+   * it already gave back. Throws when it did not answer.
+   */
+  refund(request: RefundRequest): Promise<RefundOutcome>;
 }

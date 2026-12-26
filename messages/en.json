@@ -286,6 +286,8 @@
     "undo": "Undo",
     "nav": {
       "home": "Overview",
+      "sales": "Sales",
+      "orders": "Deposit orders",
       "stock": "Stock",
       "cars": "Cars",
       "hall": "Showroom hall",
@@ -304,8 +306,8 @@
       "billion": "billion VND",
       "likes": "Favourites",
       "likesUnit": "favourites",
-      "tasks": "{count, plural, one {# thing} other {# things}} to do to complete the stock.",
-      "allDone": "The stock is complete.",
+      "tasks": "{count, plural, one {# thing} other {# things}} to do.",
+      "allDone": "Nothing left to do.",
       "noCars": "No cars yet. Press Add car to start.",
       "todo": "To do",
       "seeMissing": "See cars with missing data",
@@ -317,7 +319,11 @@
       "hallWaiting": "{count, plural, one {# car has} other {# cars have}} no place in the hall",
       "more": "{count} more in the car list.",
       "liked": "Most liked",
-      "noLikes": "No customer has saved a car yet."
+      "noLikes": "No customer has saved a car yet.",
+      "refunds": "{count, plural, one {# deposit} other {# deposits}} to refund",
+      "refundsText": "The customer is waiting for the money",
+      "paidOrders": "{count, plural, one {# order} other {# orders}} with a paid deposit",
+      "paidOrdersText": "Contact the customer about the paperwork"
     },
     "users": {
       "title": "Users",
@@ -982,11 +988,38 @@
     },
     "text": {
       "pending_payment": "Pay the deposit before the time runs out. After that the car is open to others again.",
-      "deposit_paid": "The car is reserved for you and our staff will contact you about the paperwork. You get the full deposit back if you cancel before {until}. To cancel or get help, call {phone}.",
+      "deposit_paid": "The car is reserved for you and our staff will contact you about the paperwork. For help, call {phone}.",
       "cancelled": "The car is open to others again.",
       "expired": "The order was not paid in time, so the car is open again. If you have just paid, this page will update once the payment is confirmed.",
-      "refunded": "The deposit has been returned to the account you paid from.",
+      "refunded": "VNPay has accepted the refund. The money goes back to the account you paid from; how long it takes depends on your bank.",
       "completed": "Thank you for buying from our showroom."
+    },
+    "refunding": "You get the full deposit back. The refund could not be sent through VNPay yet, and our staff will send it again. For help, call {phone}.",
+    "forfeited": "You cancelled more than 24 hours after paying, so the deposit is not refunded.",
+    "byShowroom": "The showroom cancelled this order.",
+    "reason": "Reason: {reason}",
+    "cancelPaid": {
+      "free": "Cancel before {until} and you get the full deposit back.",
+      "late": "The deadline for a refund was {until}. If you cancel now, the deposit is not refunded.",
+      "title": "Cancel this order?",
+      "askFree": "You get the full {amount} back. The car opens to others at once.",
+      "askLate": "You lose the {amount} deposit because more than 24 hours have passed since you paid. The car opens to others at once.",
+      "keep": "Keep order",
+      "confirmFree": "Cancel and get a refund",
+      "confirmLate": "Cancel and lose the deposit",
+      "errors": {
+        "too_late": "The 24 hours have just run out, so the deposit can no longer be refunded. Your order is unchanged.",
+        "closed": "This order can no longer be cancelled. Please reload the page.",
+        "failed": "The order was not cancelled. Please try again."
+      }
+    },
+    "payments": {
+      "title": "Payments",
+      "succeeded": "Received",
+      "failed": "Unsuccessful",
+      "refund_due": "Waiting for refund",
+      "refunded": "Refunded",
+      "pending": "No result yet"
     }
   },
   "DepositTerms": {
@@ -994,15 +1027,15 @@
     "sandbox": "This website uses VNPay's test gateway. No real money is taken, and an order placed here is not a binding sale.",
     "amount": {
       "title": "Deposit amount",
-      "body": "The deposit is a share of the car's price, currently 5%. You see the exact amount before you pay, and it does not change once the order is placed."
+      "body": "The deposit is a share of the car's price, currently {percent}. You see the exact amount before you pay, and it does not change once the order is placed."
     },
     "hold": {
       "title": "Holding the car while you pay",
-      "body": "When you place an order, the car is held for you for 15 minutes. If it is not paid by then, the order expires and the car is open again. Each person can have one order waiting for payment at a time."
+      "body": "When you place an order, the car is held for you for {minutes} minutes. If it is not paid by then, the order expires and the car is open again. Each person can have one order waiting for payment at a time."
     },
     "cancel": {
       "title": "If you cancel",
-      "body": "Cancel within 24 hours of a successful payment and you get 100% of the deposit back. After 24 hours the deposit is not refunded. Your order page shows the deadline."
+      "body": "Cancel within 24 hours of a successful payment and you get 100% of the deposit back. After 24 hours the deposit is not refunded. You cancel on your order page, which shows the deadline. Refunds go to the account you paid from."
     },
     "refund": {
       "title": "If your payment arrives late",
@@ -1011,6 +1044,115 @@
     "showroom": {
       "title": "If the showroom cancels",
       "body": "If the showroom cannot deliver the car or has to cancel for any reason, you get 100% of the deposit back."
+    }
+  },
+  "AdminOrders": {
+    "title": "Deposit orders",
+    "intro": "Follow orders, refund deposits and record sold cars.",
+    "tabs": "Filter by status",
+    "show": {
+      "all": "All",
+      "paid": "Deposit paid",
+      "refund": "To refund",
+      "pending": "Waiting for payment",
+      "completed": "Sold",
+      "ended": "Ended"
+    },
+    "empty": "No orders here.",
+    "pageEmpty": "There are no orders on this page.",
+    "firstPage": "Go to the first page",
+    "pageOf": "Page {page}/{pages}, {total, plural, one {# order} other {# orders}}",
+    "prev": "Previous page",
+    "next": "Next page",
+    "columns": {
+      "car": "Car",
+      "customer": "Customer",
+      "deposit": "Deposit",
+      "status": "Status"
+    },
+    "open": "Open order {code}",
+    "needsRefund": "To refund",
+    "back": "Deposit orders",
+    "order": "Order {code}",
+    "customer": "Customer",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "none": "Not given",
+    "openCar": "Open the car",
+    "details": "Order details",
+    "placedAt": "Placed",
+    "expiresAt": "Held until",
+    "paidAt": "Paid",
+    "freeUntil": "Refundable if cancelled by",
+    "cancelledAt": "Cancelled",
+    "by": {
+      "customer": "By the customer",
+      "showroom": "By the showroom"
+    },
+    "reason": "Reason",
+    "price": "Car price",
+    "deposit": "Deposit",
+    "payments": "Payments",
+    "noPayments": "The customer has not tried to pay yet.",
+    "ref": "VNPay reference",
+    "payment": {
+      "pending": "No result yet",
+      "succeeded": "Received",
+      "failed": "Unsuccessful",
+      "refund_due": "To refund",
+      "refunded": "Refunded"
+    },
+    "refunded": "Refunded {time}",
+    "refund": "Refund",
+    "refundAgain": "Refund again",
+    "refundTitle": "Refund {amount} to the customer?",
+    "refundText": "The refund is sent to VNPay. The money goes back to the account the customer paid from.",
+    "refundError": "VNPay did not accept the last refund: {why}",
+    "why": {
+      "02": "the showroom's merchant code is not valid.",
+      "03": "the data sent has a wrong format.",
+      "09": "the refund was turned down.",
+      "91": "the transaction was not found.",
+      "95": "this transaction did not succeed at VNPay.",
+      "97": "the signature is not valid.",
+      "no_answer": "VNPay did not answer. Sending it again does not refund twice.",
+      "other": "error code {code}."
+    },
+    "complete": "Car sold",
+    "completeTitle": "Record this car as sold?",
+    "completeText": "The order is closed and the car is marked as sold. This cannot be undone.",
+    "cancel": "Cancel order",
+    "cancelTitle": "Cancel order {code}?",
+    "cancelPaid": "The customer gets the full {amount} back and the car opens to others.",
+    "cancelWaiting": "The customer has not paid. The car opens to others.",
+    "reasonLabel": "Reason (the customer can read it)",
+    "done": {
+      "cancelled": "Order cancelled.",
+      "cancelled_refunded": "Order cancelled, and VNPay accepted the refund.",
+      "cancelled_refund_failed": "Order cancelled, but VNPay did not accept the refund. Press Refund again.",
+      "completed": "Car recorded as sold.",
+      "refunded": "VNPay accepted the refund."
+    },
+    "errors": {
+      "forbidden": "You are not allowed to do this.",
+      "invalid": "The data is not valid.",
+      "closed": "The order has changed. The page was just reloaded.",
+      "refund_refused": "VNPay did not accept the refund. The reason is under Payments.",
+      "refund_busy": "This refund is in progress or already done. Wait 2 minutes, then try again.",
+      "gateway_off": "VNPay is not connected, so refunds are not possible yet.",
+      "failed": "Not saved. Please try again."
+    },
+    "settings": {
+      "title": "Deposit rules",
+      "text": "Applies only to orders placed after you save.",
+      "percent": "Deposit (% of car price)",
+      "percentHint": "From 1 to 50",
+      "minutes": "Hold while paying (minutes)",
+      "minutesHint": "From 5 to 60",
+      "save": "Save rules",
+      "saved": "Deposit rules saved.",
+      "invalid": "The deposit is 1 to 50% and the hold is 5 to 60 minutes, both whole numbers."
     }
   }
 }

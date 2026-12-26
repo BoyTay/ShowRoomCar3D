@@ -28,6 +28,15 @@ export function freeCancelUntil(paidAt: string): Date {
   return new Date(new Date(paidAt).getTime() + FREE_CANCEL_HOURS * 3_600_000);
 }
 
+type PaymentState = {
+  status: Database["public"]["Enums"]["payment_status"];
+  refund_due: boolean;
+};
+
+/** A payment's status as shown: money that still has to go back stands out. */
+export const shownPayment = (payment: PaymentState) =>
+  payment.refund_due ? "refund_due" : payment.status;
+
 /** What customer and staff call an order: the start of its id. */
 export const orderCode = (id: string) => id.slice(0, 8).toUpperCase();
 

@@ -4,13 +4,14 @@ import { createPublicSupabase } from "@/lib/supabase/public";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { DEFAULT_DEPOSIT_RATE, DEFAULT_HOLD_MINUTES } from "./state";
 
-/** Expire it when staff change the rate or the hold time. */
+/** Expired when an admin changes the rate or the hold time. */
 export const DEPOSIT_SETTINGS_TAG = "deposit-settings";
 
 const ORDER =
   `id, status, total_price, deposit_amount, expires_at, paid_at, created_at,
+  cancelled_by, cancel_reason,
   car:cars(id, slug, year, thumbnail_url, model:car_models(name, brand:brands(name))),
-  payments(status, refund_due, created_at)` as const;
+  payments(id, status, amount, refund_due, created_at)` as const;
 
 /** The customer's own orders, newest first. Staff may read all of them, hence the filter. */
 export async function listMyOrders(userId: string) {
@@ -80,8 +81,7 @@ export async function getDepositSettings(): Promise<{
 }
 
 /** "Solvane Aria GT 2025"; null once the showroom hid the car. */
-export function orderCarName(order: MyOrder): string | null {
-  const { car } = order;
+export function orderCarName({ car }: Pick<MyOrder, "car">): string | null {
   return car?.model
     ? `${car.model.brand?.name ?? ""} ${car.model.name} ${car.year}`.trim()
     : null;

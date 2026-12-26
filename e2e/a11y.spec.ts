@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { addCar, clearOrders, removeCars } from "./helpers/orders";
+import { addCar, clearOrders, openGateway, removeCars } from "./helpers/orders";
 import { openSettings } from "./helpers/settings";
 import {
   ADMIN,
@@ -76,6 +76,41 @@ test("đặt cọc: hộp thoại, trang đơn và quy định không có lỗi 
     await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
     await expectNoViolations(page);
     await page.goto("/deposit-terms");
+    await expectNoViolations(page);
+  } finally {
+    await clearOrders();
+    await removeCars([car.id]);
+  }
+});
+
+test("đơn đã trả tiền, với khách và với quản trị, không có lỗi truy cập", async ({
+  page,
+}) => {
+  await clearOrders();
+  const car = await addCar();
+  try {
+    await signIn(page, GUEST_A);
+    await openGateway(page, `/cars/${car.slug}`);
+    await page.getByRole("button", { name: "Trả tiền", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "Đã nhận tiền cọc" }),
+    ).toBeVisible();
+    await expectNoViolations(page);
+    const id = new URL(page.url()).pathname.split("/").pop();
+    await page.getByRole("button", { name: "Hủy đơn" }).click();
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+    await expectNoViolations(page);
+
+    await page.context().clearCookies();
+    await signIn(page, ADMIN);
+    await page.goto("/admin/orders");
+    await expect(
+      page.getByRole("button", { name: "Lưu quy định" }),
+    ).toBeVisible();
+    await expectNoViolations(page);
+    await page.goto(`/admin/orders/${id}`);
+    await page.getByRole("button", { name: "Hủy đơn" }).click();
+    await expect(page.getByRole("alertdialog")).toBeVisible();
     await expectNoViolations(page);
   } finally {
     await clearOrders();

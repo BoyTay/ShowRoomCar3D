@@ -1,3 +1,4 @@
+import { expect, type Page } from "@playwright/test";
 import {
   adminClient,
   GUEST_A,
@@ -45,7 +46,7 @@ export async function clearOrders(email = GUEST_A) {
     .from("notifications")
     .delete()
     .eq("user_id", user!.id)
-    .eq("type", "deposit_paid")
+    .in("type", ["deposit_paid", "deposit_refunded", "order_cancelled"])
     .throwOnError();
   const { data: orders } = await db
     .from("orders")
@@ -63,4 +64,21 @@ export async function clearOrders(email = GUEST_A) {
     .throwOnError();
   await db.from("payments").delete().in("order_id", ids).throwOnError();
   await db.from("orders").delete().in("id", ids).throwOnError();
+}
+
+/** In the open deposit dialog: accept the terms and go to the gateway. */
+export async function agreeAndPay(page: Page) {
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("checkbox").check();
+  await dialog.getByRole("button", { name: "Thanh toán qua VNPay" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Cổng thanh toán giả" }),
+  ).toBeVisible();
+}
+
+/** From a car's page to the stand-in gateway. */
+export async function openGateway(page: Page, car: string) {
+  await page.goto(car);
+  await page.getByRole("button", { name: "Đặt cọc" }).click();
+  await agreeAndPay(page);
 }

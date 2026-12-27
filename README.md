@@ -47,6 +47,13 @@ Website chỉ dùng cổng **thử nghiệm** (sandbox) của VNPay, không có 
 - Mọi lần hủy, hoàn tiền, ghi nhận đã bán và đổi quy định đều ghi vào `audit_logs`.
 - Đơn quá hạn được `pg_cron` đóng mỗi phút trong cơ sở dữ liệu (việc `expire-orders`).
 
+## Lịch lái thử
+
+- Khách đặt từ trang xe: mỗi lượt 1 giờ, thứ hai đến thứ bảy, 8:00 đến 17:00 (giờ Việt Nam), trước ít nhất 2 giờ và tối đa 14 ngày. Mỗi khách có tối đa 3 lịch sắp tới, mỗi xe một lịch.
+- Quy tắc nằm ở `private.is_test_drive_slot` trong cơ sở dữ liệu và `src/lib/bookings/slots.ts`. Đổi giờ mở cửa thì sửa cả hai.
+- Nhân viên xác nhận, đổi giờ, từ chối và ghi nhận đã lái thử ở `/admin/bookings`. Xe chuyển sang đã bán thì các lịch sắp tới của xe tự bị từ chối.
+- Website chưa gửi email. Khách xem kết quả ở `/account/bookings`.
+
 ## Tài liệu vận hành
 
 - [Môi trường và biến](docs/runbooks/environments.md)

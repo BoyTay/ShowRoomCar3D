@@ -46,7 +46,14 @@ export async function clearOrders(email = GUEST_A) {
     .from("notifications")
     .delete()
     .eq("user_id", user!.id)
-    .in("type", ["deposit_paid", "deposit_refunded", "order_cancelled"])
+    .in("type", [
+      "deposit_paid",
+      "deposit_refunded",
+      "order_cancelled",
+      "booking_confirmed",
+      "booking_moved",
+      "booking_rejected",
+    ])
     .throwOnError();
   const { data: orders } = await db
     .from("orders")

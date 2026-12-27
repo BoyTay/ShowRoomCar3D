@@ -5,11 +5,10 @@ import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { redirect as redirectOut } from "next/navigation";
 import { z } from "zod";
-import { getPathname, redirect } from "@/i18n/navigation";
+import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { needsConsent } from "@/lib/auth/consent";
-import { getCurrentUser, type CurrentUser } from "@/lib/auth/current-user";
-import { safeNextPath } from "@/lib/auth/safe-next";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { requireCustomer } from "@/lib/auth/customer";
 import { expireCarStatus } from "@/lib/catalog/cache";
 import { refundOrder } from "@/lib/orders/refund";
 import { reconcileOrder } from "@/lib/orders/settle";
@@ -28,20 +27,6 @@ export type DepositState = { error: DepositError; orderId?: string } | null;
 const id = z.uuid();
 const field = (formData: FormData, name: string) =>
   String(formData.get(name) ?? "");
-
-/** The signed-in customer, or a redirect to sign in and come back to `next`. */
-async function customer(next: string): Promise<CurrentUser> {
-  const [user, locale] = await Promise.all([getCurrentUser(), getLocale()]);
-  if (!user) {
-    const back = safeNextPath(next, getPathname({ href: "/cars", locale }));
-    return redirect({
-      href: { pathname: "/login", query: { next: back } },
-      locale,
-    });
-  }
-  if (needsConsent(user.profile)) return redirect({ href: "/consent", locale });
-  return user;
-}
 
 /** A new payment on a waiting order: the gateway's address, or null when it waits no more. */
 async function paymentUrl(
@@ -83,7 +68,7 @@ export async function placeDeposit(
   _prev: DepositState,
   formData: FormData,
 ): Promise<DepositState> {
-  const user = await customer(field(formData, "next"));
+  const user = await requireCustomer(field(formData, "next"));
   const carId = id.safeParse(field(formData, "carId"));
   if (!carId.success) return { error: "unavailable" };
   if (field(formData, "agree") !== "on") return { error: "not_agreed" };
@@ -113,7 +98,7 @@ const orderPath = (orderId: string) => `/account/orders/${orderId}`;
 
 /** Another try at paying a waiting order. */
 export async function payOrder(formData: FormData): Promise<void> {
-  const user = await customer("/account/orders");
+  const user = await requireCustomer("/account/orders");
   const orderId = id.parse(field(formData, "orderId"));
   const url = await paymentUrl(user.id, orderId);
   if (url) redirectOut(url);
@@ -122,7 +107,7 @@ export async function payOrder(formData: FormData): Promise<void> {
 
 /** Lets the car go before paying. */
 export async function cancelOrder(formData: FormData): Promise<void> {
-  const user = await customer("/account/orders");
+  const user = await requireCustomer("/account/orders");
   const orderId = id.parse(field(formData, "orderId"));
   const { error } = await createAdminSupabase().rpc("cancel_pending_order", {
     p_user: user.id,
@@ -142,7 +127,7 @@ export async function cancelPaidOrder(
   _prev: CancelState,
   formData: FormData,
 ): Promise<CancelState> {
-  const user = await customer("/account/orders");
+  const user = await requireCustomer("/account/orders");
   const orderId = id.safeParse(field(formData, "orderId"));
   if (!orderId.success) return { error: "closed" };
 

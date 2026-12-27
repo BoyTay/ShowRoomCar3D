@@ -274,7 +274,8 @@
       "label": "Menu tài khoản",
       "profile": "Hồ sơ",
       "favorites": "Yêu thích",
-      "orders": "Đơn đặt cọc"
+      "orders": "Đơn đặt cọc",
+      "bookings": "Lịch lái thử"
     }
   },
   "Admin": {
@@ -295,7 +296,8 @@
       "brands": "Hãng",
       "system": "Hệ thống",
       "users": "Người dùng",
-      "components": "Thành phần"
+      "components": "Thành phần",
+      "bookings": "Lịch lái thử"
     },
     "home": {
       "title": "Tổng quan",
@@ -323,7 +325,9 @@
       "refunds": "{count} khoản cọc cần hoàn",
       "refundsText": "Khách đang chờ nhận lại tiền",
       "paidOrders": "{count} đơn đã đặt cọc",
-      "paidOrdersText": "Liên hệ khách để làm thủ tục"
+      "paidOrdersText": "Liên hệ khách để làm thủ tục",
+      "bookings": "{count} lịch lái thử chờ xác nhận",
+      "bookingsText": "Khách đang chờ showroom trả lời"
     },
     "users": {
       "title": "Người dùng",
@@ -1153,6 +1157,103 @@
       "save": "Lưu quy định",
       "saved": "Đã lưu quy định đặt cọc.",
       "invalid": "Tiền cọc từ 1 đến 50%, giữ xe từ 5 đến 60 phút, đều là số nguyên."
+    }
+  },
+  "Bookings": {
+    "title": "Lịch lái thử",
+    "empty": "Bạn chưa có lịch lái thử nào.",
+    "browse": "Xem danh sách xe",
+    "hiddenCar": "Xe không còn hiển thị",
+    "booked": "Đã gửi yêu cầu lái thử. Lịch có hiệu lực khi showroom xác nhận, kết quả hiện ở trang này. Cần gấp, bạn gọi {phone}.",
+    "time": "{from} đến {to}, {day}",
+    "reason": "Lý do: {reason}",
+    "sold": "xe đã bán",
+    "status": {
+      "pending": "Chờ xác nhận",
+      "confirmed": "Đã xác nhận",
+      "rejected": "Showroom từ chối",
+      "cancelled": "Bạn đã hủy",
+      "completed": "Đã lái thử",
+      "lapsed": "Đã qua giờ"
+    },
+    "picker": {
+      "day": "Chọn ngày",
+      "hour": "Chọn giờ",
+      "taken": "đã có người đặt",
+      "full": "Xe này đã kín lịch trong 14 ngày tới. Bạn gọi showroom để hẹn ngày khác."
+    },
+    "dialog": {
+      "button": "Đặt lịch lái thử",
+      "mine": "Xem lịch lái thử của bạn",
+      "title": "Lái thử {name}",
+      "close": "Đóng",
+      "text": "Mỗi lượt 1 giờ tại showroom. Lịch có hiệu lực khi nhân viên xác nhận.",
+      "phone": "Số điện thoại để showroom gọi",
+      "note": "Ghi chú (không bắt buộc)",
+      "submit": "Gửi yêu cầu lái thử",
+      "errors": {
+        "unavailable": "Xe này không còn nhận lịch lái thử.",
+        "bad_time": "Giờ này không còn đặt được. Bạn chọn giờ khác.",
+        "already": "Bạn đã có lịch lái thử xe này.",
+        "busy": "Bạn đã có lịch lái thử xe khác vào giờ này.",
+        "too_many": "Bạn đang có 3 lịch lái thử sắp tới. Hãy hủy bớt một lịch trước khi đặt thêm.",
+        "taken": "Giờ này vừa có người đặt. Bạn chọn giờ khác.",
+        "bad_phone": "Số điện thoại cần 9 đến 15 chữ số.",
+        "failed": "Chưa gửi được yêu cầu. Vui lòng thử lại."
+      }
+    },
+    "cancel": {
+      "button": "Hủy lịch",
+      "title": "Hủy lịch lái thử?",
+      "keep": "Giữ lịch",
+      "errors": {
+        "closed": "Lịch này không còn hủy được. Hãy tải lại trang.",
+        "failed": "Chưa hủy được lịch. Hãy thử lại."
+      }
+    }
+  },
+  "AdminBookings": {
+    "title": "Lịch lái thử",
+    "intro": "Xác nhận, đổi giờ và ghi nhận khách đã lái thử.",
+    "tabs": "Lọc lịch lái thử",
+    "show": {
+      "upcoming": "Sắp tới",
+      "pending": "Chờ xác nhận",
+      "past": "Đã qua"
+    },
+    "empty": {
+      "upcoming": "Không có lịch lái thử nào sắp tới.",
+      "pending": "Không có lịch nào chờ xác nhận.",
+      "past": "Chưa có lịch nào đã qua."
+    },
+    "firstPage": "Trang này trống. Về trang đầu",
+    "pageOf": "Trang {page}/{pages}, {total} lịch",
+    "prev": "Trang trước",
+    "next": "Trang sau",
+    "note": "Khách ghi: {note}",
+    "refusedFor": "Lý do từ chối: {reason}",
+    "confirm": "Xác nhận",
+    "complete": "Đã lái thử",
+    "move": "Đổi giờ",
+    "moveTitle": "Đổi giờ lái thử",
+    "moveText": "{what}. Hãy thống nhất giờ mới với khách trước, lịch được xác nhận ngay khi lưu.",
+    "moveAction": "Lưu giờ mới",
+    "reject": "Từ chối",
+    "rejectTitle": "Từ chối lịch lái thử?",
+    "reasonLabel": "Lý do (khách đọc được)",
+    "done": {
+      "confirmed": "Đã xác nhận lịch lái thử.",
+      "rejected": "Đã từ chối lịch lái thử.",
+      "completed": "Đã ghi nhận khách lái thử.",
+      "moved": "Đã đổi giờ và xác nhận lịch."
+    },
+    "errors": {
+      "forbidden": "Bạn không có quyền làm việc này.",
+      "invalid": "Dữ liệu chưa hợp lệ.",
+      "closed": "Lịch đã đổi trạng thái. Trang vừa được tải lại.",
+      "taken": "Giờ này đã có lịch khác của xe. Hãy chọn giờ khác.",
+      "bad_time": "Giờ này không còn đặt được. Hãy chọn giờ khác.",
+      "failed": "Chưa lưu được. Hãy thử lại."
     }
   }
 }

@@ -8,6 +8,7 @@ import type { Messages } from "next-intl";
  */
 const SERVER_ONLY = [
   "Admin",
+  "AdminBookings",
   "AdminCars",
   "AdminCatalog",
   "AdminComponents",

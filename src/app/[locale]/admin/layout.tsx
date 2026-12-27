@@ -1,5 +1,6 @@
 import {
   IconBadgeTm,
+  IconCalendarEvent,
   IconCar,
   IconComponents,
   IconHome,
@@ -45,6 +46,11 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
           href: "/admin/orders",
           label: t("nav.orders"),
           icon: <IconReceipt2 />,
+        },
+        {
+          href: "/admin/bookings",
+          label: t("nav.bookings"),
+          icon: <IconCalendarEvent />,
         },
       ],
     },

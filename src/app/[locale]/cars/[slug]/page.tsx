@@ -16,6 +16,10 @@ import { Price } from "@/components/catalog/price";
 import { StatusBadge } from "@/components/catalog/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
+  TestDrive,
+  TestDrivePlaceholder,
+} from "@/components/bookings/test-drive";
+import {
   Deposit,
   DepositClosed,
   DepositNote,
@@ -339,6 +343,11 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
                 </Suspense>
               ) : null}
             </div>
+            {car.is_published && car.status !== "sold" ? (
+              <Suspense fallback={<TestDrivePlaceholder />}>
+                <TestDrive car={{ id: car.id, slug: car.slug, name }} />
+              </Suspense>
+            ) : null}
             <p
               className="text-muted-foreground text-sm"
               role={status ? "status" : undefined}

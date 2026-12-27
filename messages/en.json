@@ -274,7 +274,8 @@
       "label": "Account menu",
       "profile": "Profile",
       "favorites": "Favorites",
-      "orders": "Deposit orders"
+      "orders": "Deposit orders",
+      "bookings": "Test drives"
     }
   },
   "Admin": {
@@ -295,7 +296,8 @@
       "brands": "Brands",
       "system": "System",
       "users": "Users",
-      "components": "Components"
+      "components": "Components",
+      "bookings": "Test drives"
     },
     "home": {
       "title": "Overview",
@@ -323,7 +325,9 @@
       "refunds": "{count, plural, one {# deposit} other {# deposits}} to refund",
       "refundsText": "The customer is waiting for the money",
       "paidOrders": "{count, plural, one {# order} other {# orders}} with a paid deposit",
-      "paidOrdersText": "Contact the customer about the paperwork"
+      "paidOrdersText": "Contact the customer about the paperwork",
+      "bookings": "{count, plural, one {# test drive} other {# test drives}} to confirm",
+      "bookingsText": "Customers are waiting for an answer"
     },
     "users": {
       "title": "Users",
@@ -1153,6 +1157,103 @@
       "save": "Save rules",
       "saved": "Deposit rules saved.",
       "invalid": "The deposit is 1 to 50% and the hold is 5 to 60 minutes, both whole numbers."
+    }
+  },
+  "Bookings": {
+    "title": "Test drives",
+    "empty": "You have no test drives yet.",
+    "browse": "Browse cars",
+    "hiddenCar": "This car is no longer listed",
+    "booked": "Your request was sent. The visit counts once the showroom confirms it, and the answer appears on this page. If it is urgent, call {phone}.",
+    "time": "{from} to {to}, {day}",
+    "reason": "Reason: {reason}",
+    "sold": "the car was sold",
+    "status": {
+      "pending": "To be confirmed",
+      "confirmed": "Confirmed",
+      "rejected": "Declined",
+      "cancelled": "Cancelled by you",
+      "completed": "Completed",
+      "lapsed": "Time passed"
+    },
+    "picker": {
+      "day": "Choose a day",
+      "hour": "Choose a time",
+      "taken": "already booked",
+      "full": "This car is fully booked for the next 14 days. Call the showroom to arrange another day."
+    },
+    "dialog": {
+      "button": "Book a test drive",
+      "mine": "See your test drive",
+      "title": "Test drive the {name}",
+      "close": "Close",
+      "text": "Each visit is 1 hour at the showroom. It counts once our staff confirm it.",
+      "phone": "Phone number we can call",
+      "note": "Note (optional)",
+      "submit": "Request test drive",
+      "errors": {
+        "unavailable": "This car no longer takes test drives.",
+        "bad_time": "That time can no longer be booked. Choose another.",
+        "already": "You already have a test drive for this car.",
+        "busy": "You already have a test drive of another car at that time.",
+        "too_many": "You have 3 test drives coming up. Cancel one before booking another.",
+        "taken": "Someone just booked that time. Choose another.",
+        "bad_phone": "The phone number needs 9 to 15 digits.",
+        "failed": "Your request was not sent. Please try again."
+      }
+    },
+    "cancel": {
+      "button": "Cancel visit",
+      "title": "Cancel this test drive?",
+      "keep": "Keep it",
+      "errors": {
+        "closed": "This visit can no longer be cancelled. Reload the page.",
+        "failed": "The visit was not cancelled. Please try again."
+      }
+    }
+  },
+  "AdminBookings": {
+    "title": "Test drives",
+    "intro": "Confirm visits, change their time and note the ones that took place.",
+    "tabs": "Filter test drives",
+    "show": {
+      "upcoming": "Upcoming",
+      "pending": "To confirm",
+      "past": "Past"
+    },
+    "empty": {
+      "upcoming": "No test drives coming up.",
+      "pending": "Nothing to confirm.",
+      "past": "No past test drives yet."
+    },
+    "firstPage": "This page is empty. Go to the first page",
+    "pageOf": "Page {page}/{pages}, {total} visits",
+    "prev": "Previous",
+    "next": "Next",
+    "note": "Customer note: {note}",
+    "refusedFor": "Declined because: {reason}",
+    "confirm": "Confirm",
+    "complete": "Took place",
+    "move": "Change time",
+    "moveTitle": "Change the time",
+    "moveText": "{what}. Agree the new time with the customer first: saving confirms the visit.",
+    "moveAction": "Save new time",
+    "reject": "Decline",
+    "rejectTitle": "Decline this test drive?",
+    "reasonLabel": "Reason (the customer reads it)",
+    "done": {
+      "confirmed": "Test drive confirmed.",
+      "rejected": "Test drive declined.",
+      "completed": "Test drive noted as completed.",
+      "moved": "Time changed and visit confirmed."
+    },
+    "errors": {
+      "forbidden": "You are not allowed to do this.",
+      "invalid": "Some details are not valid.",
+      "closed": "This visit has changed. The page was just reloaded.",
+      "taken": "This car already has a visit at that time. Choose another.",
+      "bad_time": "That time can no longer be booked. Choose another.",
+      "failed": "Nothing was saved. Please try again."
     }
   }
 }

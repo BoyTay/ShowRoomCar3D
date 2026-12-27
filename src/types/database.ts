@@ -479,14 +479,14 @@ isOneToOne: true
                   ]
                 },"test_drive_bookings": {
                   Row: {
-                    "car_id": string,"created_at": string,"customer_note": string | null,"ends_at": string,"id": string,"scheduled_at": string,"staff_note": string | null,"status": Database["public"]['Enums']["booking_status"],"updated_at": string,"user_id": string
+                    "car_id": string,"created_at": string,"customer_note": string | null,"ends_at": string,"id": string,"phone": string | null,"scheduled_at": string,"staff_note": string | null,"status": Database["public"]['Enums']["booking_status"],"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "car_id": string,"created_at"?: string,"customer_note"?: string | null,"ends_at": string,"id"?: string,"scheduled_at": string,"staff_note"?: string | null,"status"?: Database["public"]['Enums']["booking_status"],"updated_at"?: string,"user_id": string
+                    "car_id": string,"created_at"?: string,"customer_note"?: string | null,"ends_at": string,"id"?: string,"phone"?: string | null,"scheduled_at": string,"staff_note"?: string | null,"status"?: Database["public"]['Enums']["booking_status"],"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "car_id"?: string,"created_at"?: string,"customer_note"?: string | null,"ends_at"?: string,"id"?: string,"scheduled_at"?: string,"staff_note"?: string | null,"status"?: Database["public"]['Enums']["booking_status"],"updated_at"?: string,"user_id"?: string
+                    "car_id"?: string,"created_at"?: string,"customer_note"?: string | null,"ends_at"?: string,"id"?: string,"phone"?: string | null,"scheduled_at"?: string,"staff_note"?: string | null,"status"?: Database["public"]['Enums']["booking_status"],"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -560,6 +560,11 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"book_test_drive":
+{ Args: { "p_car": string,"p_note"?: string,"p_phone": string,"p_start": string,"p_user": string }; Returns: {
+              "booking_id": string,"result": string
+            }[]
+                           },
 "cancel_order":
 { Args: { "p_actor": string,"p_by": string,"p_expect_refund"?: boolean,"p_order": string,"p_reason"?: string }; Returns: {
               "car_id": string,"refund": boolean,"result": string
@@ -567,6 +572,9 @@ isOneToOne: false
                            },
 "cancel_pending_order":
 { Args: { "p_order": string,"p_user": string }; Returns: boolean
+                           },
+"cancel_test_drive":
+{ Args: { "p_booking": string,"p_user": string }; Returns: boolean
                            },
 "complete_order":
 { Args: { "p_actor": string,"p_order": string }; Returns: {
@@ -578,8 +586,14 @@ isOneToOne: false
               "order_id": string,"result": string
             }[]
                            },
+"decide_test_drive":
+{ Args: { "p_actor": string,"p_booking": string,"p_note"?: string,"p_to": Database["public"]['Enums']["booking_status"] }; Returns: boolean
+                           },
 "finish_refund":
 { Args: { "p_actor": string,"p_error": string,"p_payload": Json,"p_payment": string }; Returns: boolean
+                           },
+"move_test_drive":
+{ Args: { "p_actor": string,"p_booking": string,"p_start": string }; Returns: string
                            },
 "place_car":
 { Args: { "p_car_id": string,"p_spot"?: string }; Returns: undefined

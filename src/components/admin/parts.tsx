@@ -119,6 +119,36 @@ export function Pill({
   );
 }
 
+/** Filters of a list, each with how many it holds. */
+export function FilterTabs({
+  label,
+  items,
+}: {
+  label: string;
+  items: { href: Href; text: string; count: number; current: boolean }[];
+}) {
+  return (
+    <nav
+      aria-label={label}
+      className="flex [scrollbar-width:none] gap-1 overflow-x-auto rounded-lg border p-2"
+    >
+      {items.map(({ href, text, count, current }) => (
+        <Link
+          key={text}
+          href={href}
+          aria-current={current ? "true" : undefined}
+          className="text-muted-foreground hover:text-foreground aria-[current]:bg-border aria-[current]:text-foreground flex h-11 shrink-0 items-center gap-1.5 rounded-md px-3.5 text-[0.9375rem] font-medium whitespace-nowrap outline-offset-[-2px] transition-colors lg:h-10"
+        >
+          {text}
+          <span className="text-muted-foreground font-normal tabular-nums">
+            {count}
+          </span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 /** Previous and next page, with where we are between them. */
 export function Pager({
   label,

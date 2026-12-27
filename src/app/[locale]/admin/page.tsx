@@ -1,4 +1,5 @@
 import {
+  IconCalendarEvent,
   IconChevronRight,
   IconLayoutGrid,
   IconReceipt2,
@@ -14,6 +15,7 @@ import { Link } from "@/i18n/navigation";
 import { countOrders } from "@/lib/admin/orders";
 import { readStock } from "@/lib/admin/read-stock";
 import { lacks } from "@/lib/admin/stock";
+import { countBookings } from "@/lib/bookings/queries";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
 import { SPOT_IDS } from "@/lib/lobby/spots";
@@ -34,7 +36,11 @@ async function Overview() {
     getFormatter(),
   ]);
   if (!user || !hasRole(user.role, "staff")) notFound();
-  const [cars, orders] = await Promise.all([readStock(), countOrders()]);
+  const [cars, orders, bookings] = await Promise.all([
+    readStock(),
+    countOrders(),
+    countBookings(),
+  ]);
 
   const shown = cars.filter((c) => c.published).length;
   const worth = cars.reduce((sum, c) => sum + c.price, 0) / 1e9;
@@ -73,6 +79,13 @@ async function Overview() {
       icon: <IconReceipt2 />,
       title: t("paidOrders", { count: orders.paid }),
       text: t("paidOrdersText"),
+    },
+    {
+      count: bookings.pending,
+      href: "/admin/bookings?show=pending",
+      icon: <IconCalendarEvent />,
+      title: t("bookings", { count: bookings.pending }),
+      text: t("bookingsText"),
     },
   ].filter(({ count }) => count > 0);
   const tasks = unfinished.length + (hallTask ? 1 : 0) + orderTasks.length;

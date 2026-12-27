@@ -2,7 +2,14 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DepositSettings } from "@/components/admin/deposit-settings";
-import { PageHead, Pager, Pill, Row, RowList } from "@/components/admin/parts";
+import {
+  FilterTabs,
+  PageHead,
+  Pager,
+  Pill,
+  Row,
+  RowList,
+} from "@/components/admin/parts";
 import { Thumb } from "@/components/admin/thumb";
 import { OrderStatusBadge } from "@/components/orders/order-status";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -59,24 +66,15 @@ async function Orders({ searchParams }: { searchParams: Promise<Search> }) {
 
   return (
     <>
-      <nav
-        aria-label={t("tabs")}
-        className="flex [scrollbar-width:none] gap-1 overflow-x-auto rounded-lg border p-2"
-      >
-        {ORDER_TABS.map((key) => (
-          <Link
-            key={key}
-            href={href({ tab: key })}
-            aria-current={key === tab ? "true" : undefined}
-            className="text-muted-foreground hover:text-foreground aria-[current]:bg-border aria-[current]:text-foreground flex h-11 shrink-0 items-center gap-1.5 rounded-md px-3.5 text-[0.9375rem] font-medium whitespace-nowrap outline-offset-[-2px] transition-colors lg:h-10"
-          >
-            {t(`show.${key}`)}
-            <span className="text-muted-foreground font-normal tabular-nums">
-              {counts[key]}
-            </span>
-          </Link>
-        ))}
-      </nav>
+      <FilterTabs
+        label={t("tabs")}
+        items={ORDER_TABS.map((key) => ({
+          href: href({ tab: key }),
+          text: t(`show.${key}`),
+          count: counts[key],
+          current: key === tab,
+        }))}
+      />
 
       {orders.length === 0 ? (
         <p className="text-muted-foreground rounded-lg border px-4 py-12 text-center">

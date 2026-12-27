@@ -118,6 +118,42 @@ test("đơn đã trả tiền, với khách và với quản trị, không có l
   }
 });
 
+test("lịch lái thử, với khách và với quản trị, không có lỗi truy cập", async ({
+  page,
+}) => {
+  await clearOrders();
+  const car = await addCar();
+  try {
+    await signIn(page, GUEST_A);
+    await page.goto(`/cars/${car.slug}`);
+    await page.getByRole("button", { name: "Đặt lịch lái thử" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog
+      .getByRole("group", { name: "Chọn ngày" })
+      .getByRole("radio")
+      .nth(1)
+      .check();
+    await dialog.getByRole("radio", { name: "10:00" }).check();
+    await expectNoViolations(page);
+    await dialog.getByLabel("Số điện thoại").fill("0947636963");
+    await dialog.getByRole("button", { name: "Gửi yêu cầu" }).click();
+    await expect(page.getByRole("status")).toContainText("Đã gửi yêu cầu");
+    await expectNoViolations(page);
+
+    await page.context().clearCookies();
+    await signIn(page, STAFF);
+    await page.goto("/admin/bookings");
+    await expect(page.getByRole("button", { name: "Đổi giờ" })).toBeVisible();
+    await expectNoViolations(page);
+    await page.getByRole("button", { name: "Đổi giờ" }).click();
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+    await expectNoViolations(page);
+  } finally {
+    await removeCars([car.id]);
+    await clearOrders();
+  }
+});
+
 test("/admin/cars không có lỗi truy cập", async ({ page }) => {
   await signIn(page, STAFF);
   await page.goto("/admin/cars");

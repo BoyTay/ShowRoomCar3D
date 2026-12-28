@@ -2,7 +2,11 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
 import { z } from "zod";
-import { OrderActions, RefundButton } from "@/components/admin/order-actions";
+import {
+  OrderActions,
+  RecordRefundButton,
+  RefundButton,
+} from "@/components/admin/order-actions";
 import { BackLink } from "@/components/admin/parts";
 import { OrderStatusBadge } from "@/components/orders/order-status";
 import { buttonVariants } from "@/components/ui/button";
@@ -195,19 +199,30 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
                       </span>
                     </div>
                     {payment.refund_due ? (
-                      <RefundButton
-                        paymentId={payment.id}
-                        amount={money(payment.amount)}
-                        again={payment.refund_error !== null}
-                      />
+                      <div className="flex flex-wrap gap-2.5">
+                        <RefundButton
+                          paymentId={payment.id}
+                          amount={money(payment.amount)}
+                          again={payment.refund_error !== null}
+                        />
+                        <RecordRefundButton
+                          paymentId={payment.id}
+                          amount={money(payment.amount)}
+                        />
+                      </div>
                     ) : null}
                   </div>
                   <p className="text-muted-foreground text-sm break-all">
                     {t("ref")}: {payment.transaction_ref}
                   </p>
                   {payment.refunded_at ? (
-                    <p className="text-sm">
-                      {t("refunded", { time: time(payment.refunded_at) })}
+                    <p className="text-sm break-words">
+                      {payment.refund_reference
+                        ? t("refundedByHand", {
+                            time: time(payment.refunded_at),
+                            reference: payment.refund_reference,
+                          })
+                        : t("refunded", { time: time(payment.refunded_at) })}
                     </p>
                   ) : null}
                   {payment.refund_due && payment.refund_error ? (

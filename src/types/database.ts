@@ -355,14 +355,14 @@ isOneToOne: false
                   ]
                 },"payments": {
                   Row: {
-                    "amount": number,"created_at": string,"id": string,"order_id": string,"provider": string,"raw": Json | null,"refund_due": boolean,"refund_error": string | null,"refund_raw": Json | null,"refund_started_at": string | null,"refunded_at": string | null,"status": Database["public"]['Enums']["payment_status"],"transaction_ref": string,"updated_at": string
+                    "amount": number,"created_at": string,"id": string,"order_id": string,"provider": string,"raw": Json | null,"refund_due": boolean,"refund_error": string | null,"refund_raw": Json | null,"refund_reference": string | null,"refund_started_at": string | null,"refunded_at": string | null,"status": Database["public"]['Enums']["payment_status"],"transaction_ref": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"created_at"?: string,"id"?: string,"order_id": string,"provider": string,"raw"?: Json | null,"refund_due"?: boolean,"refund_error"?: string | null,"refund_raw"?: Json | null,"refund_started_at"?: string | null,"refunded_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"transaction_ref": string,"updated_at"?: string
+                    "amount": number,"created_at"?: string,"id"?: string,"order_id": string,"provider": string,"raw"?: Json | null,"refund_due"?: boolean,"refund_error"?: string | null,"refund_raw"?: Json | null,"refund_reference"?: string | null,"refund_started_at"?: string | null,"refunded_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"transaction_ref": string,"updated_at"?: string
                   }
                   Update: {
-                    "amount"?: number,"created_at"?: string,"id"?: string,"order_id"?: string,"provider"?: string,"raw"?: Json | null,"refund_due"?: boolean,"refund_error"?: string | null,"refund_raw"?: Json | null,"refund_started_at"?: string | null,"refunded_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"transaction_ref"?: string,"updated_at"?: string
+                    "amount"?: number,"created_at"?: string,"id"?: string,"order_id"?: string,"provider"?: string,"raw"?: Json | null,"refund_due"?: boolean,"refund_error"?: string | null,"refund_raw"?: Json | null,"refund_reference"?: string | null,"refund_started_at"?: string | null,"refunded_at"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"transaction_ref"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -548,6 +548,7 @@ isOneToOne: false
 "refund_due": boolean,
 "refund_error": string | null,
 "refund_raw": Json | null,
+"refund_reference": string | null,
 "refund_started_at": string | null,
 "refunded_at": string | null,
 "status": Database["public"]['Enums']["payment_status"],
@@ -598,6 +599,9 @@ isOneToOne: false
 "place_car":
 { Args: { "p_car_id": string,"p_spot"?: string }; Returns: undefined
                            },
+"record_refund":
+{ Args: { "p_actor": string,"p_payment": string,"p_reference": string }; Returns: boolean
+                           },
 "save_config_option":
 { Args: { "p_id"?: string,"p_is_default": boolean,"p_material_key": string,"p_model_id": string,"p_name": unknown,"p_price_delta": number,"p_type": Database["public"]['Enums']["option_type"],"p_value_hex"?: string }; Returns: string
                            },
@@ -617,6 +621,7 @@ isOneToOne: false
 "refund_due": boolean,
 "refund_error": string | null,
 "refund_raw": Json | null,
+"refund_reference": string | null,
 "refund_started_at": string | null,
 "refunded_at": string | null,
 "status": Database["public"]['Enums']["payment_status"],

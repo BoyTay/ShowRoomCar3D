@@ -12,6 +12,10 @@
 - Supabase CLI **3.5.0**, ghim trong `devDependencies`, gọi bằng `npx supabase …`. CLI v3 dùng `supabase/config.jsonc`, mặc định chạy local và hỏi trước khi đổi project thật.
 - Docker Desktop phải chạy trước `npm run db:start`.
 
+## VNPay sandbox chỉ nhận kết nối từ Việt Nam
+
+Kiểm ngày 2026-12-28: `sandbox.vnpayment.vn` trả lời máy chủ ở Việt Nam, còn máy ở nước khác (kể cả Nhật, nơi demo chạy) bị treo. Trên demo, khách vẫn đặt cọc được vì trình duyệt mở VNPay từ Việt Nam và VNPay tự báo kết quả về, nhưng lệnh hoàn tiền và lệnh hỏi kết quả hết giờ sau 10 giây. Nhân viên hoàn tiền ngoài website rồi bấm **Đã hoàn thủ công** trong đơn.
+
 ## Cổng local (từ `supabase status`)
 
 | Dịch vụ | Địa chỉ |

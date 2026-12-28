@@ -47,6 +47,15 @@ it("gives 24 hours from the payment", () => {
 });
 
 it("rounds the deposit to a whole dong, never to nothing", () => {
-  expect(depositOf(12_345_678_910, 0.05)).toBe(617_283_946);
-  expect(depositOf(1, 0.05)).toBe(1);
+  const max = 1_000_000_000;
+  expect(depositOf(12_345_678_910, 0.05, max).amount).toBe(617_283_946);
+  expect(depositOf(1, 0.05, max).amount).toBe(1);
+  expect(depositOf(20_000_000_000, 0.05, max)).toEqual({
+    amount: max,
+    capped: false,
+  });
+  expect(depositOf(20_000_000_100, 0.05, max)).toEqual({
+    amount: max,
+    capped: true,
+  });
 });

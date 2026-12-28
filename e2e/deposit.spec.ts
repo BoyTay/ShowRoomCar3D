@@ -48,7 +48,8 @@ test("khách chưa đăng nhập: đăng nhập rồi đặt cọc và thanh to�
 
   // The dialog opens by itself, with the terms and the amount.
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("Tiền cọc (5%)");
+  await expect(dialog).toContainText("Tiền cọc (mức tối đa)");
+  await expect(dialog).toContainText("50.000.000");
   await expect(dialog).toContainText("không trừ tiền thật");
   await agreeAndPay(page);
   await page.getByRole("button", { name: "Trả tiền", exact: true }).click();

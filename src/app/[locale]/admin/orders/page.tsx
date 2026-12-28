@@ -158,6 +158,7 @@ async function Orders({ searchParams }: { searchParams: Promise<Search> }) {
       {settings ? (
         <DepositSettings
           percent={Math.round(settings.rate * 100)}
+          max={Math.round(settings.max / 1_000_000)}
           minutes={settings.holdMinutes}
         />
       ) : null}

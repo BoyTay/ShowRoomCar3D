@@ -103,6 +103,31 @@ test("VNPay từ chối hoàn: nhân viên thấy lý do và hoàn lại", async
   await expect(page.getByText("Đã hoàn cọc", { exact: true })).toBeVisible();
 });
 
+test("VNPay không hoàn được: nhân viên ghi nhận đã hoàn thủ công", async ({
+  page,
+}) => {
+  const id = await payDeposit(page, "Trả tiền, từ chối hoàn lần đầu");
+  await cancelAsCustomer(page, "Hủy và nhận lại tiền cọc");
+  await expect(heading(page, "Đơn đã hủy")).toBeVisible();
+
+  await openAsStaff(page, id);
+  await page.getByRole("button", { name: "Đã hoàn thủ công" }).click();
+  const dialog = page.getByRole("alertdialog");
+  const confirm = dialog.getByRole("button", { name: "Đã hoàn thủ công" });
+  await expect(confirm).toBeDisabled();
+  await dialog.getByLabel(/Mã giao dịch/).fill("FT26362001");
+  await confirm.click();
+  await expect(page.getByRole("status")).toContainText("Đã ghi nhận khoản");
+  await expect(page.getByText(/Hoàn thủ công lúc .*FT26362001/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /Hoàn tiền/ })).toHaveCount(0);
+
+  await page.context().clearCookies();
+  await signIn(page, GUEST_A);
+  await page.goto(`/account/orders/${id}`);
+  await expect(heading(page, "Đã hoàn tiền cọc")).toBeVisible();
+  await expect(page.getByText("Mã giao dịch: FT26362001")).toBeVisible();
+});
+
 test("showroom hủy đơn: khách đọc được lý do và được hoàn tiền", async ({
   page,
 }) => {
@@ -138,21 +163,22 @@ test("ghi nhận xe đã bán", async ({ page }) => {
 test("admin đổi quy định cọc; nhân viên và khách không đổi được", async ({
   page,
 }) => {
-  const save = async (percent: string, minutes: string) => {
+  const save = async (percent: string, max: string, minutes: string) => {
     await page.goto("/admin/orders");
     await page.getByLabel("Tiền cọc (% giá xe)").fill(percent);
+    await page.getByLabel("Tiền cọc tối đa (triệu đồng)").fill(max);
     await page.getByLabel("Giữ xe khi thanh toán (phút)").fill(minutes);
     await page.getByRole("button", { name: "Lưu quy định" }).click();
     await expect(page.getByRole("status")).toContainText("Đã lưu quy định");
   };
   await signIn(page, ADMIN);
-  await save("7", "20");
+  await save("7", "60", "20");
   try {
     await page.goto("/deposit-terms");
-    await expect(page.getByText("hiện là 7%")).toBeVisible();
+    await expect(page.getByText("hiện là 7%")).toContainText("60.000.000");
     await expect(page.getByText("giữ cho bạn 20 phút")).toBeVisible();
   } finally {
-    await save("5", "15");
+    await save("5", "50", "15");
   }
 
   await page.context().clearCookies();

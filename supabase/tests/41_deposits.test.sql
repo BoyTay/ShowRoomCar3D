@@ -13,6 +13,9 @@ create function pg_temp.order_of(p_step text) returns uuid language sql as
 create function pg_temp.pay(p_ref text, p_amount bigint, p_ok boolean, p_event text) returns text
 language sql as $$ select result from public.settle_payment('vnpay', p_ref, p_amount, p_ok, p_event, '{}') $$;
 
+-- High enough to leave the amounts below alone; 44 tests the ceiling.
+update app_settings set value = '1000000000' where key = 'max_deposit';
+
 -- Create -------------------------------------------------------------------------
 insert into got select 'a-x', c.result, c.order_id from ids, create_deposit_order(a, x) c;
 select is((select result from got where step = 'a-x'), 'created', 'a free car can be ordered');

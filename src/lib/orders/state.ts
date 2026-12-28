@@ -8,6 +8,7 @@ export const FREE_CANCEL_HOURS = 24;
 /** Used when app_settings has no value; the database falls back to the same. */
 export const DEFAULT_DEPOSIT_RATE = 0.05;
 export const DEFAULT_HOLD_MINUTES = 15;
+export const DEFAULT_MAX_DEPOSIT = 50_000_000;
 
 /**
  * The status to show. The job that expires orders runs once a minute, so an
@@ -40,9 +41,14 @@ export const shownPayment = (payment: PaymentState) =>
 /** What customer and staff call an order: the start of its id. */
 export const orderCode = (id: string) => id.slice(0, 8).toUpperCase();
 
-/** Same rounding as create_deposit_order, which decides the real amount. */
-export const depositOf = (price: number, rate: number) =>
-  Math.max(1, Math.round(price * rate));
+/**
+ * Same sum as create_deposit_order, which decides the real amount. `capped`:
+ * the share of the price would be more than the ceiling.
+ */
+export function depositOf(price: number, rate: number, max: number) {
+  const share = Math.max(1, Math.round(price * rate));
+  return { amount: Math.min(share, max), capped: share > max };
+}
 
 /** "14:05" of the time left; never negative. */
 export function timeLeft(until: Date, now: Date): string {

@@ -31,7 +31,8 @@ export function DepositDialog({
   name: string;
   price: string;
   deposit: string;
-  percent: string;
+  /** Null when the ceiling applies instead. */
+  percent: string | null;
   holdMinutes: number;
 }) {
   const t = useTranslations("Car.deposit");
@@ -82,7 +83,7 @@ export function DepositDialog({
             <dt className="text-muted-foreground">{t("price")}</dt>
             <dd className="text-right">{price}</dd>
             <dt className="self-center font-medium">
-              {t("amount", { percent })}
+              {percent ? t("amount", { percent }) : t("amountMax")}
             </dt>
             <dd className="font-heading text-right text-2xl font-semibold">
               {deposit}

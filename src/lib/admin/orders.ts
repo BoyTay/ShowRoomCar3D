@@ -85,7 +85,7 @@ export async function getOrder(id: string) {
       `id, status, total_price, deposit_amount, expires_at, paid_at, created_at,
       cancelled_at, cancelled_by, cancel_reason, ${CAR}, ${CUSTOMER},
       payments(id, status, amount, refund_due, refund_error, refunded_at,
-        transaction_ref, created_at)` as const,
+        refund_reference, transaction_ref, created_at)` as const,
     )
     .eq("id", id)
     .maybeSingle();

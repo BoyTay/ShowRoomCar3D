@@ -9,12 +9,15 @@ import { Label } from "@/components/ui/label";
 import { Notice } from "@/components/ui/notice";
 import { useToast } from "./toaster";
 
-/** The deposit's share of the price and how long a car is held. Admins only. */
+/** The deposit's share of the price, its ceiling and how long a car is held. Admins only. */
 export function DepositSettings({
   percent,
+  max,
   minutes,
 }: {
   percent: number;
+  /** In millions of VND. */
+  max: number;
   minutes: number;
 }) {
   const t = useTranslations("AdminOrders");
@@ -28,6 +31,7 @@ export function DepositSettings({
 
   const fields = [
     { name: "percent", value: percent, min: 1, max: 50 },
+    { name: "max", value: max, min: 1, max: 1000 },
     { name: "minutes", value: minutes, min: 5, max: 60 },
   ] as const;
   return (

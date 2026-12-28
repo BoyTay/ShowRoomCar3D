@@ -2,16 +2,20 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicSupabase } from "@/lib/supabase/public";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { DEFAULT_DEPOSIT_RATE, DEFAULT_HOLD_MINUTES } from "./state";
+import {
+  DEFAULT_DEPOSIT_RATE,
+  DEFAULT_HOLD_MINUTES,
+  DEFAULT_MAX_DEPOSIT,
+} from "./state";
 
-/** Expired when an admin changes the rate or the hold time. */
+/** Expired when an admin changes the deposit rules. */
 export const DEPOSIT_SETTINGS_TAG = "deposit-settings";
 
 const ORDER =
   `id, status, total_price, deposit_amount, expires_at, paid_at, created_at,
   cancelled_by, cancel_reason,
   car:cars(id, slug, year, thumbnail_url, model:car_models(name, brand:brands(name))),
-  payments(id, status, amount, refund_due, created_at)` as const;
+  payments(id, status, amount, refund_due, refund_reference, created_at)` as const;
 
 /** The customer's own orders, newest first. Staff may read all of them, hence the filter. */
 export async function listMyOrders(userId: string) {
@@ -60,9 +64,10 @@ export async function getMyPendingOrder(
   return data?.id ?? null;
 }
 
-/** Deposit rate and hold time as staff set them; the same for everyone. */
+/** The deposit rules as an admin set them; the same for everyone. */
 export async function getDepositSettings(): Promise<{
   rate: number;
+  max: number;
   holdMinutes: number;
 }> {
   "use cache";
@@ -71,11 +76,12 @@ export async function getDepositSettings(): Promise<{
   const { data } = await createPublicSupabase()
     .from("app_settings")
     .select("key, value")
-    .in("key", ["deposit_rate", "hold_minutes"]);
+    .in("key", ["deposit_rate", "max_deposit", "hold_minutes"]);
   const value = (key: string, fallback: number) =>
     Number(data?.find((row) => row.key === key)?.value ?? fallback);
   return {
     rate: value("deposit_rate", DEFAULT_DEPOSIT_RATE),
+    max: value("max_deposit", DEFAULT_MAX_DEPOSIT),
     holdMinutes: value("hold_minutes", DEFAULT_HOLD_MINUTES),
   };
 }

@@ -114,6 +114,9 @@ async function Cancelled({ order }: { order: MyOrder }) {
   const due = order.payments
     .filter((p) => p.status === "succeeded")
     .every((p) => p.refund_due);
+  const reference = order.payments.find(
+    (p) => p.refund_reference,
+  )?.refund_reference;
   return (
     <>
       {order.cancelled_by === "showroom" ? (
@@ -133,7 +136,11 @@ async function Cancelled({ order }: { order: MyOrder }) {
           <p className="leading-relaxed">{t("forfeited")}</p>
         )
       ) : null}
-      <p className="leading-relaxed">{t(`text.${order.status}`)}</p>
+      <p className="leading-relaxed break-words">
+        {order.status === "refunded" && reference
+          ? t("refundedByHand", { reference, phone: SHOWROOM.phoneShown })
+          : t(`text.${order.status}`)}
+      </p>
     </>
   );
 }

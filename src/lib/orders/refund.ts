@@ -61,6 +61,21 @@ export async function refundPayment(
   return outcome.error === null ? "refunded" : "refused";
 }
 
+/** Records a refund staff made outside the website. False: none to record. */
+export async function recordRefund(
+  paymentId: string,
+  actorId: string,
+  reference: string,
+): Promise<boolean> {
+  const { data, error } = await createAdminSupabase().rpc("record_refund", {
+    p_payment: paymentId,
+    p_actor: actorId,
+    p_reference: reference,
+  });
+  if (error) throw new Error("record_refund failed", { cause: error });
+  return data;
+}
+
 /** Sends every refund due on an order. True when none is left. */
 export async function refundOrder(
   orderId: string,

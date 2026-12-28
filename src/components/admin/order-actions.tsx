@@ -6,9 +6,11 @@ import {
   cancelByShowroom,
   completeOrder,
   type OrderResult,
+  recordManualRefund,
   sendRefund,
 } from "@/app/[locale]/admin/orders/actions";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Confirm } from "./confirm";
@@ -126,6 +128,56 @@ export function RefundButton({
         onClose={() => setOpen(false)}
         onConfirm={() => run(() => sendRefund(paymentId))}
       />
+    </>
+  );
+}
+
+/** Records a refund staff already made outside the website. */
+export function RecordRefundButton({
+  paymentId,
+  amount,
+}: {
+  paymentId: string;
+  amount: string;
+}) {
+  const t = useTranslations("AdminOrders");
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [reference, setReference] = useState("");
+  const [pending, run] = useStep();
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="outline"
+        loading={pending}
+        onClick={() => setOpen(true)}
+      >
+        {t("recordRefund")}
+      </Button>
+      <Confirm
+        open={open}
+        title={t("recordTitle", { amount })}
+        text={t("recordText")}
+        action={t("recordRefund")}
+        disabled={!reference.trim()}
+        onClose={() => setOpen(false)}
+        onConfirm={() =>
+          run(() => recordManualRefund({ paymentId, reference }))
+        }
+      >
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={id}>{t("referenceLabel")}</Label>
+          <Input
+            id={id}
+            value={reference}
+            maxLength={100}
+            required
+            autoComplete="off"
+            onChange={(e) => setReference(e.currentTarget.value)}
+          />
+        </div>
+      </Confirm>
     </>
   );
 }

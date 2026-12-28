@@ -8,7 +8,7 @@ import { auditOrFailed, staffOrNull } from "@/lib/admin/catalog-action";
 import { hasRole } from "@/lib/auth/roles";
 import { expireCarStatus } from "@/lib/catalog/cache";
 import { DEPOSIT_SETTINGS_TAG } from "@/lib/orders/queries";
-import { refundOrder, refundPayment } from "@/lib/orders/refund";
+import { recordRefund, refundOrder, refundPayment } from "@/lib/orders/refund";
 import { clientIp } from "@/lib/payments";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -30,7 +30,8 @@ export type OrderResult =
         | "cancelled_refunded"
         | "cancelled_refund_failed"
         | "completed"
-        | "refunded";
+        | "refunded"
+        | "refund_recorded";
     }
   | { ok: false; error: OrderError };
 
@@ -111,6 +112,32 @@ export async function sendRefund(paymentId: string): Promise<OrderResult> {
   }
 }
 
+const recordInput = z.object({
+  paymentId: z.uuid(),
+  reference: z.string().trim().min(1).max(100),
+});
+
+/** Staff gave the money back themselves, by bank transfer or at VNPay. */
+export async function recordManualRefund(input: {
+  paymentId: string;
+  reference: string;
+}): Promise<OrderResult> {
+  const user = await staffOrNull();
+  if (!user) return { ok: false, error: "forbidden" };
+  const parsed = recordInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { paymentId, reference } = parsed.data;
+  try {
+    const recorded = await recordRefund(paymentId, user.id, reference);
+    refresh();
+    return recorded
+      ? { ok: true, done: "refund_recorded" }
+      : { ok: false, error: "refund_busy" };
+  } catch (error) {
+    return failed("recordManualRefund", error);
+  }
+}
+
 /** The car changed hands. */
 export async function completeOrder(orderId: string): Promise<OrderResult> {
   const user = await staffOrNull();
@@ -129,6 +156,8 @@ export async function completeOrder(orderId: string): Promise<OrderResult> {
 
 const settingsInput = z.object({
   percent: z.coerce.number().int().min(1).max(50),
+  /** The ceiling, in millions of VND. */
+  max: z.coerce.number().int().min(1).max(1000),
   minutes: z.coerce.number().int().min(5).max(60),
 });
 
@@ -146,15 +175,17 @@ export async function saveDepositSettings(
     return { ok: false, error: "forbidden" };
   const parsed = settingsInput.safeParse({
     percent: formData.get("percent"),
+    max: formData.get("max"),
     minutes: formData.get("minutes"),
   });
   if (!parsed.success) return { ok: false, error: "invalid" };
-  const { percent, minutes } = parsed.data;
+  const { percent, max, minutes } = parsed.data;
 
   // Session client: the database checks the role as well.
   const db = await createServerSupabase();
   const { error } = await db.from("app_settings").upsert([
     { key: "deposit_rate", value: percent / 100, updated_by: user.id },
+    { key: "max_deposit", value: max * 1_000_000, updated_by: user.id },
     { key: "hold_minutes", value: minutes, updated_by: user.id },
   ]);
   if (error) {
@@ -166,7 +197,7 @@ export async function saveDepositSettings(
     actorId: user.id,
     action: "settings.deposit",
     entity: "app_settings",
-    details: { percent, minutes },
+    details: { percent, max, minutes },
   });
   if (audit) return { ok: false, error: "failed" };
   refresh();

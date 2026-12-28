@@ -35,7 +35,7 @@ export async function Deposit({
 }) {
   // The gateway's keys are read when asked, not when the page was built.
   await connection();
-  const [t, locale, user, { rate, holdMinutes }] = await Promise.all([
+  const [t, locale, user, { rate, max, holdMinutes }] = await Promise.all([
     getTranslations("Car.deposit"),
     getLocale().then((l) => l as Locale),
     getCurrentUser(),
@@ -60,14 +60,14 @@ export async function Deposit({
       </Link>
     );
   }
-  const deposit = depositOf(car.price, rate);
+  const { amount, capped } = depositOf(car.price, rate, max);
   return (
     <DepositDialog
       carId={car.id}
       name={car.name}
       price={formatMoney(car.price, "VND", locale)}
-      deposit={formatMoney(deposit, "VND", locale)}
-      percent={formatPercent(rate, locale)}
+      deposit={formatMoney(amount, "VND", locale)}
+      percent={capped ? null : formatPercent(rate, locale)}
       holdMinutes={holdMinutes}
     />
   );
@@ -76,14 +76,15 @@ export async function Deposit({
 /** One line under the button: the terms in short, or that deposits are not open. */
 export async function DepositNote() {
   await connection();
-  const [t, locale, { rate }] = await Promise.all([
+  const [t, locale, { rate, max }] = await Promise.all([
     getTranslations("Car.deposit"),
-    getLocale(),
+    getLocale().then((l) => l as Locale),
     getDepositSettings(),
   ]);
   if (!paymentProvider()) return t("soon");
   return t.rich("note", {
     percent: formatPercent(rate, locale),
+    max: formatMoney(max, "VND", locale),
     terms: (chunks) => (
       <Link
         href="/deposit-terms"

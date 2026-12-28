@@ -469,12 +469,13 @@
       "button": "Đặt cọc",
       "continue": "Tiếp tục thanh toán",
       "soon": "Chưa mở đặt cọc trực tuyến",
-      "note": "Cọc {percent} để giữ xe, hủy trong 24 giờ được hoàn đủ. <terms>Quy định đặt cọc</terms>",
+      "note": "Cọc {percent} giá xe, tối đa {max}. Hủy trong 24 giờ được hoàn đủ. <terms>Quy định đặt cọc</terms>",
       "unpublished": "Xe chưa được xuất bản nên chưa thể đặt cọc.",
       "title": "Đặt cọc {name}",
       "close": "Đóng",
       "price": "Giá xe",
       "amount": "Tiền cọc ({percent})",
+      "amountMax": "Tiền cọc (mức tối đa)",
       "rules": {
         "hold": "Xe được giữ cho bạn {minutes} phút để thanh toán.",
         "free": "Hủy trong 24 giờ sau khi thanh toán: hoàn 100% tiền cọc.",
@@ -998,6 +999,7 @@
       "refunded": "VNPay đã nhận lệnh hoàn tiền. Tiền về tài khoản bạn dùng để thanh toán, thời gian tùy ngân hàng của bạn.",
       "completed": "Cảm ơn bạn đã mua xe tại showroom."
     },
+    "refundedByHand": "Showroom đã hoàn tiền cọc cho bạn. Mã giao dịch: {reference}. Cần hỗ trợ, bạn gọi {phone}.",
     "refunding": "Bạn được hoàn đủ tiền cọc. Lệnh hoàn chưa gửi được qua VNPay, nhân viên sẽ gửi lại. Cần hỗ trợ, bạn gọi {phone}.",
     "forfeited": "Bạn hủy khi đã quá 24 giờ kể từ lúc thanh toán nên tiền cọc không được hoàn.",
     "byShowroom": "Showroom đã hủy đơn này.",
@@ -1031,7 +1033,7 @@
     "sandbox": "Website đang dùng cổng thanh toán thử nghiệm của VNPay. Không có khoản tiền thật nào bị trừ, và đơn đặt ở đây không phải là giao dịch mua bán có hiệu lực.",
     "amount": {
       "title": "Số tiền cọc",
-      "body": "Tiền cọc bằng một tỷ lệ của giá xe, hiện là {percent}. Số tiền chính xác hiện ra trước khi bạn thanh toán và không đổi sau khi đơn được tạo."
+      "body": "Tiền cọc bằng một tỷ lệ của giá xe, hiện là {percent}, nhưng không quá {max}. Số tiền chính xác hiện ra trước khi bạn thanh toán và không đổi sau khi đơn được tạo."
     },
     "hold": {
       "title": "Giữ xe trong lúc thanh toán",
@@ -1108,6 +1110,7 @@
       "refunded": "Đã hoàn"
     },
     "refunded": "Hoàn lúc {time}",
+    "refundedByHand": "Hoàn thủ công lúc {time}, mã giao dịch: {reference}",
     "refund": "Hoàn tiền",
     "refundAgain": "Hoàn tiền lại",
     "refundTitle": "Hoàn {amount} cho khách?",
@@ -1123,6 +1126,10 @@
       "no_answer": "VNPay không trả lời. Gửi lại không làm hoàn tiền hai lần.",
       "other": "mã lỗi {code}."
     },
+    "recordRefund": "Đã hoàn thủ công",
+    "recordTitle": "Đã hoàn {amount} cho khách?",
+    "recordText": "Chỉ dùng khi bạn đã chuyển khoản cho khách hoặc đã hoàn trên trang quản lý của VNPay. Website không gửi lệnh hoàn nào nữa. Việc này không hoàn tác được.",
+    "referenceLabel": "Mã giao dịch (khách đọc được)",
     "complete": "Đã bán xe",
     "completeTitle": "Ghi nhận xe đã bán?",
     "completeText": "Đơn được đóng lại và xe chuyển sang đã bán. Việc này không hoàn tác được.",
@@ -1134,9 +1141,10 @@
     "done": {
       "cancelled": "Đã hủy đơn.",
       "cancelled_refunded": "Đã hủy đơn, VNPay đã nhận lệnh hoàn tiền.",
-      "cancelled_refund_failed": "Đã hủy đơn nhưng VNPay chưa nhận lệnh hoàn. Hãy bấm Hoàn tiền lại.",
+      "cancelled_refund_failed": "Đã hủy đơn nhưng VNPay chưa nhận lệnh hoàn. Hãy bấm Hoàn tiền lại hoặc hoàn thủ công.",
       "completed": "Đã ghi nhận xe đã bán.",
-      "refunded": "VNPay đã nhận lệnh hoàn tiền."
+      "refunded": "VNPay đã nhận lệnh hoàn tiền.",
+      "refund_recorded": "Đã ghi nhận khoản hoàn thủ công."
     },
     "errors": {
       "forbidden": "Bạn không có quyền làm việc này.",
@@ -1152,11 +1160,13 @@
       "text": "Chỉ áp dụng cho đơn tạo sau khi lưu.",
       "percent": "Tiền cọc (% giá xe)",
       "percentHint": "Từ 1 đến 50",
+      "max": "Tiền cọc tối đa (triệu đồng)",
+      "maxHint": "Từ 1 đến 1000",
       "minutes": "Giữ xe khi thanh toán (phút)",
       "minutesHint": "Từ 5 đến 60",
       "save": "Lưu quy định",
       "saved": "Đã lưu quy định đặt cọc.",
-      "invalid": "Tiền cọc từ 1 đến 50%, giữ xe từ 5 đến 60 phút, đều là số nguyên."
+      "invalid": "Tiền cọc từ 1 đến 50%, tối đa từ 1 đến 1000 triệu đồng, giữ xe từ 5 đến 60 phút, đều là số nguyên."
     }
   },
   "Bookings": {

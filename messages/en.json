@@ -469,12 +469,13 @@
       "button": "Reserve with deposit",
       "continue": "Continue to payment",
       "soon": "Online deposits are not open yet",
-      "note": "A {percent} deposit holds the car, refunded in full if you cancel within 24 hours. <terms>Deposit terms</terms>",
+      "note": "A deposit of {percent} of the price, at most {max}, holds the car. It is refunded in full if you cancel within 24 hours. <terms>Deposit terms</terms>",
       "unpublished": "This car is not published, so it cannot take a deposit.",
       "title": "Deposit for {name}",
       "close": "Close",
       "price": "Car price",
       "amount": "Deposit ({percent})",
+      "amountMax": "Deposit (maximum)",
       "rules": {
         "hold": "We hold the car for you for {minutes} minutes while you pay.",
         "free": "Cancel within 24 hours of paying: 100% of the deposit is refunded.",
@@ -998,6 +999,7 @@
       "refunded": "VNPay has accepted the refund. The money goes back to the account you paid from; how long it takes depends on your bank.",
       "completed": "Thank you for buying from our showroom."
     },
+    "refundedByHand": "The showroom has refunded your deposit. Transaction number: {reference}. For help, call {phone}.",
     "refunding": "You get the full deposit back. The refund could not be sent through VNPay yet, and our staff will send it again. For help, call {phone}.",
     "forfeited": "You cancelled more than 24 hours after paying, so the deposit is not refunded.",
     "byShowroom": "The showroom cancelled this order.",
@@ -1031,7 +1033,7 @@
     "sandbox": "This website uses VNPay's test gateway. No real money is taken, and an order placed here is not a binding sale.",
     "amount": {
       "title": "Deposit amount",
-      "body": "The deposit is a share of the car's price, currently {percent}. You see the exact amount before you pay, and it does not change once the order is placed."
+      "body": "The deposit is a share of the car's price, currently {percent}, but never more than {max}. You see the exact amount before you pay, and it does not change once the order is placed."
     },
     "hold": {
       "title": "Holding the car while you pay",
@@ -1108,6 +1110,7 @@
       "refunded": "Refunded"
     },
     "refunded": "Refunded {time}",
+    "refundedByHand": "Refunded by hand {time}, transaction number: {reference}",
     "refund": "Refund",
     "refundAgain": "Refund again",
     "refundTitle": "Refund {amount} to the customer?",
@@ -1123,6 +1126,10 @@
       "no_answer": "VNPay did not answer. Sending it again does not refund twice.",
       "other": "error code {code}."
     },
+    "recordRefund": "Refunded by hand",
+    "recordTitle": "Did you refund {amount} to the customer?",
+    "recordText": "Only use this after you sent the customer a bank transfer or refunded them on VNPay's merchant site. The website will not send another refund. This cannot be undone.",
+    "referenceLabel": "Transaction number (the customer can read it)",
     "complete": "Car sold",
     "completeTitle": "Record this car as sold?",
     "completeText": "The order is closed and the car is marked as sold. This cannot be undone.",
@@ -1134,9 +1141,10 @@
     "done": {
       "cancelled": "Order cancelled.",
       "cancelled_refunded": "Order cancelled, and VNPay accepted the refund.",
-      "cancelled_refund_failed": "Order cancelled, but VNPay did not accept the refund. Press Refund again.",
+      "cancelled_refund_failed": "Order cancelled, but VNPay did not accept the refund. Press Refund again, or refund by hand.",
       "completed": "Car recorded as sold.",
-      "refunded": "VNPay accepted the refund."
+      "refunded": "VNPay accepted the refund.",
+      "refund_recorded": "The refund made by hand is recorded."
     },
     "errors": {
       "forbidden": "You are not allowed to do this.",
@@ -1152,11 +1160,13 @@
       "text": "Applies only to orders placed after you save.",
       "percent": "Deposit (% of car price)",
       "percentHint": "From 1 to 50",
+      "max": "Highest deposit (million VND)",
+      "maxHint": "From 1 to 1000",
       "minutes": "Hold while paying (minutes)",
       "minutesHint": "From 5 to 60",
       "save": "Save rules",
       "saved": "Deposit rules saved.",
-      "invalid": "The deposit is 1 to 50% and the hold is 5 to 60 minutes, both whole numbers."
+      "invalid": "The deposit is 1 to 50%, at most 1 to 1000 million VND, and the hold is 5 to 60 minutes, all whole numbers."
     }
   },
   "Bookings": {

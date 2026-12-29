@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { requireCustomer } from "@/lib/auth/customer";
+import { allow } from "@/lib/rate-limit";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 
 const RESULTS = [
@@ -15,7 +16,8 @@ const RESULTS = [
   "too_many",
   "taken",
 ] as const;
-export type BookingError = (typeof RESULTS)[number] | "bad_phone" | "failed";
+export type BookingError =
+  (typeof RESULTS)[number] | "bad_phone" | "too_fast" | "failed";
 export type BookingState = { error: BookingError } | null;
 
 const input = z.object({
@@ -40,6 +42,7 @@ export async function bookTestDrive(
   if (!parsed.success) return { error: "bad_time" };
   const phone = field(formData, "phone").replace(/[\s.()-]/g, "");
   if (!/^\+?[0-9]{9,15}$/.test(phone)) return { error: "bad_phone" };
+  if (!(await allow("booking", user.id))) return { error: "too_fast" };
 
   const { data, error } = await createAdminSupabase()
     .rpc("book_test_drive", {
@@ -65,7 +68,9 @@ export async function bookTestDrive(
   });
 }
 
-export type CancelBookingState = { error: "closed" | "failed" } | null;
+export type CancelBookingState = {
+  error: "closed" | "too_fast" | "failed";
+} | null;
 
 export async function cancelBooking(
   _prev: CancelBookingState,
@@ -74,6 +79,7 @@ export async function cancelBooking(
   const user = await requireCustomer("/account/bookings");
   const id = z.uuid().safeParse(field(formData, "bookingId"));
   if (!id.success) return { error: "closed" };
+  if (!(await allow("bookingCancel", user.id))) return { error: "too_fast" };
   const { data, error } = await createAdminSupabase().rpc("cancel_test_drive", {
     p_booking: id.data,
     p_user: user.id,

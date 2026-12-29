@@ -268,7 +268,8 @@
     "errors": {
       "invalid": "Thông tin chưa hợp lệ, vui lòng kiểm tra lại.",
       "unauthenticated": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
-      "weak_password": "Mật khẩu quá yếu. Dùng ít nhất 8 ký tự, khó đoán hơn."
+      "weak_password": "Mật khẩu quá yếu. Dùng ít nhất 8 ký tự, khó đoán hơn.",
+      "too_fast": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."
     },
     "nav": {
       "label": "Menu tài khoản",
@@ -491,7 +492,8 @@
         "unavailable": "Xe vừa có người khác giữ chỗ hoặc không còn bán. Bạn tải lại trang để xem tình trạng mới.",
         "other_pending": "Bạn đang có một đơn chờ thanh toán cho xe khác. Hãy thanh toán hoặc hủy đơn đó trước.",
         "closed": "Showroom chưa mở đặt cọc trực tuyến.",
-        "failed": "Chưa tạo được đơn. Vui lòng thử lại."
+        "failed": "Chưa tạo được đơn. Vui lòng thử lại.",
+        "too_fast": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."
       }
     },
     "price": "Giá",
@@ -565,7 +567,8 @@
     "add": "Thêm {name} vào yêu thích",
     "remove": "Bỏ {name} khỏi yêu thích",
     "notFound": "Xe này không còn khả dụng.",
-    "failed": "Không lưu được. Vui lòng thử lại."
+    "failed": "Không lưu được. Vui lòng thử lại.",
+    "tooFast": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."
   },
   "AdminCatalog": {
     "common": {
@@ -1016,7 +1019,8 @@
       "errors": {
         "too_late": "Vừa hết hạn 24 giờ nên tiền cọc không còn được hoàn. Đơn của bạn vẫn còn nguyên.",
         "closed": "Đơn này không còn hủy được. Hãy tải lại trang.",
-        "failed": "Chưa hủy được đơn. Hãy thử lại."
+        "failed": "Chưa hủy được đơn. Hãy thử lại.",
+        "too_fast": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."
       }
     },
     "payments": {
@@ -1026,7 +1030,8 @@
       "refund_due": "Chờ hoàn",
       "refunded": "Đã hoàn",
       "pending": "Chưa có kết quả"
-    }
+    },
+    "tooFast": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."
   },
   "DepositTerms": {
     "title": "Quy định đặt cọc",
@@ -1209,7 +1214,8 @@
         "too_many": "Bạn đang có 3 lịch lái thử sắp tới. Hãy hủy bớt một lịch trước khi đặt thêm.",
         "taken": "Giờ này vừa có người đặt. Bạn chọn giờ khác.",
         "bad_phone": "Số điện thoại cần 9 đến 15 chữ số.",
-        "failed": "Chưa gửi được yêu cầu. Vui lòng thử lại."
+        "failed": "Chưa gửi được yêu cầu. Vui lòng thử lại.",
+        "too_fast": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."
       }
     },
     "cancel": {
@@ -1218,7 +1224,8 @@
       "keep": "Giữ lịch",
       "errors": {
         "closed": "Lịch này không còn hủy được. Hãy tải lại trang.",
-        "failed": "Chưa hủy được lịch. Hãy thử lại."
+        "failed": "Chưa hủy được lịch. Hãy thử lại.",
+        "too_fast": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."
       }
     }
   },

@@ -14,13 +14,20 @@ import { refundOrder } from "@/lib/orders/refund";
 import { reconcileOrder } from "@/lib/orders/settle";
 import { orderCode } from "@/lib/orders/state";
 import { getMyOrder } from "@/lib/orders/queries";
-import { clientIp, paymentProvider } from "@/lib/payments";
+import { clientIp } from "@/lib/client-ip";
+import { paymentProvider } from "@/lib/payments";
+import { allow } from "@/lib/rate-limit";
 import { absoluteUrl } from "@/lib/site-url";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 
 export type DepositError =
-  "not_agreed" | "unavailable" | "other_pending" | "closed" | "failed";
-export type CancelError = "too_late" | "closed" | "failed";
+  | "not_agreed"
+  | "unavailable"
+  | "other_pending"
+  | "closed"
+  | "too_fast"
+  | "failed";
+export type CancelError = "too_late" | "closed" | "too_fast" | "failed";
 export type CancelState = { error: CancelError } | null;
 export type DepositState = { error: DepositError; orderId?: string } | null;
 
@@ -73,6 +80,7 @@ export async function placeDeposit(
   if (!carId.success) return { error: "unavailable" };
   if (field(formData, "agree") !== "on") return { error: "not_agreed" };
   if (!paymentProvider()) return { error: "closed" };
+  if (!(await allow("deposit", user.id))) return { error: "too_fast" };
 
   let url: string | null;
   try {
@@ -96,10 +104,18 @@ export async function placeDeposit(
 
 const orderPath = (orderId: string) => `/account/orders/${orderId}`;
 
+/** Back to the order, which says to try again later. */
+const tooFast = async (orderId: string) =>
+  redirect({
+    href: { pathname: orderPath(orderId), query: { busy: "1" } },
+    locale: await getLocale(),
+  });
+
 /** Another try at paying a waiting order. */
 export async function payOrder(formData: FormData): Promise<void> {
   const user = await requireCustomer("/account/orders");
   const orderId = id.parse(field(formData, "orderId"));
+  if (!(await allow("deposit", user.id))) return tooFast(orderId);
   const url = await paymentUrl(user.id, orderId);
   if (url) redirectOut(url);
   redirect({ href: orderPath(orderId), locale: await getLocale() });
@@ -109,6 +125,7 @@ export async function payOrder(formData: FormData): Promise<void> {
 export async function cancelOrder(formData: FormData): Promise<void> {
   const user = await requireCustomer("/account/orders");
   const orderId = id.parse(field(formData, "orderId"));
+  if (!(await allow("orderCancel", user.id))) return tooFast(orderId);
   const { error } = await createAdminSupabase().rpc("cancel_pending_order", {
     p_user: user.id,
     p_order: orderId,
@@ -130,6 +147,7 @@ export async function cancelPaidOrder(
   const user = await requireCustomer("/account/orders");
   const orderId = id.safeParse(field(formData, "orderId"));
   if (!orderId.success) return { error: "closed" };
+  if (!(await allow("orderCancel", user.id))) return { error: "too_fast" };
 
   try {
     const { data, error } = await createAdminSupabase()
@@ -182,6 +200,9 @@ export async function checkOrder(orderId: string): Promise<boolean> {
   if (!order) return false;
   if (order.status !== "pending_payment" && order.status !== "expired")
     return false;
+  // Asked too often: it says what it knows, without asking the gateway.
+  if (!(await allow("orderCheck", user.id)))
+    return order.status === "pending_payment";
   try {
     await reconcileOrder(orderId, clientIp(await headers()));
   } catch (error) {

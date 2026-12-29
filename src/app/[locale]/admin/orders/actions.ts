@@ -9,7 +9,7 @@ import { hasRole } from "@/lib/auth/roles";
 import { expireCarStatus } from "@/lib/catalog/cache";
 import { DEPOSIT_SETTINGS_TAG } from "@/lib/orders/queries";
 import { recordRefund, refundOrder, refundPayment } from "@/lib/orders/refund";
-import { clientIp } from "@/lib/payments";
+import { clientIp } from "@/lib/client-ip";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 

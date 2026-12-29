@@ -9,7 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ActionResult } from "@/lib/action-result";
 
-type Result = ActionResult<"invalid" | "unauthenticated" | "weak_password">;
+type Result = ActionResult<
+  "invalid" | "unauthenticated" | "weak_password" | "too_fast"
+>;
 
 export function PasswordForm() {
   const t = useTranslations("Account");

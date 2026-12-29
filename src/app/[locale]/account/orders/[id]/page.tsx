@@ -41,10 +41,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function Waiting({
   order,
   returned,
+  busy,
 }: {
   order: MyOrder;
   /** Just back from the gateway, which said the payment went through. */
   returned: boolean;
+  /** Pressed a button too often. */
+  busy: boolean;
 }) {
   const t = await getTranslations("Orders");
   return (
@@ -54,6 +57,11 @@ async function Waiting({
         expiresAt={order.expires_at!}
         now={new Date().toISOString()}
       />
+      {busy ? (
+        <Notice tone="error" role="alert">
+          {t("tooFast")}
+        </Notice>
+      ) : null}
       {returned ? (
         <Notice tone="info" role="status">
           {t("confirming")}
@@ -146,7 +154,7 @@ async function Cancelled({ order }: { order: MyOrder }) {
 }
 
 async function OrderBody({ params, searchParams }: Props) {
-  const [{ id }, { returned }, t, locale, user] = await Promise.all([
+  const [{ id }, { returned, busy }, t, locale, user] = await Promise.all([
     params,
     searchParams,
     getTranslations("Orders"),
@@ -193,7 +201,11 @@ async function OrderBody({ params, searchParams }: Props) {
           </Notice>
         ) : null}
         {status === "pending_payment" ? (
-          <Waiting order={order} returned={returned === "1"} />
+          <Waiting
+            order={order}
+            returned={returned === "1"}
+            busy={busy === "1"}
+          />
         ) : status === "deposit_paid" && order.paid_at ? (
           <Paid order={order} paidAt={order.paid_at} />
         ) : status === "cancelled" || status === "refunded" ? (

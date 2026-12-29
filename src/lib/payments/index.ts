@@ -9,8 +9,3 @@ export function paymentProvider(): PaymentProvider | null {
   if (!tmnCode || !hashSecret) return null;
   return vnpayProvider({ tmnCode, hashSecret, payUrl, apiUrl });
 }
-
-/** The visitor's address, which VNPay asks for. */
-export function clientIp(headers: Headers): string {
-  return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
-}

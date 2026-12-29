@@ -6,6 +6,7 @@ import { z } from "zod";
 import { getPathname, redirect } from "@/i18n/navigation";
 import type { ActionResult } from "@/lib/action-result";
 import { safeNextPath } from "@/lib/auth/safe-next";
+import { allow } from "@/lib/rate-limit";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 const carIdSchema = z.uuid();
@@ -14,7 +15,7 @@ const field = (formData: FormData, name: string) =>
   String(formData.get(name) ?? "");
 
 export type ToggleFavoriteResult = ActionResult<
-  "unauthenticated" | "not_found" | "failed"
+  "unauthenticated" | "not_found" | "too_fast" | "failed"
 >;
 
 /** A database error: logged here, shown to the user as a generic failure. */
@@ -57,6 +58,9 @@ export async function toggleFavorite(
   if (!carId.success || (intent !== "add" && intent !== "remove")) {
     return { ok: false, error: "not_found" };
   }
+
+  if (!(await allow("favorite", userId)))
+    return { ok: false, error: "too_fast" };
 
   if (intent === "remove") {
     // Removing never needs the car to be visible (it may have been hidden since).

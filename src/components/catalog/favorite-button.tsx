@@ -60,7 +60,13 @@ export function FavoriteButton({
           role="alert"
           className="bg-background text-destructive rounded px-1.5 py-0.5 text-xs"
         >
-          {t(state.error === "failed" ? "failed" : "notFound")}
+          {t(
+            state.error === "failed"
+              ? "failed"
+              : state.error === "too_fast"
+                ? "tooFast"
+                : "notFound",
+          )}
         </span>
       )}
       <Button

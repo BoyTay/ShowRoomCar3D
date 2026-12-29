@@ -3,7 +3,8 @@ import { connection, NextResponse } from "next/server";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { reconcileOrder } from "@/lib/orders/settle";
-import { clientIp, paymentProvider } from "@/lib/payments";
+import { clientIp } from "@/lib/client-ip";
+import { paymentProvider } from "@/lib/payments";
 import { absoluteUrl } from "@/lib/site-url";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 

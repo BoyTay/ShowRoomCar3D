@@ -16,6 +16,13 @@
 
 Kiểm ngày 2026-12-28: `sandbox.vnpayment.vn` trả lời máy chủ ở Việt Nam, còn máy ở nước khác (kể cả Nhật, nơi demo chạy) bị treo. Trên demo, khách vẫn đặt cọc được vì trình duyệt mở VNPay từ Việt Nam và VNPay tự báo kết quả về, nhưng lệnh hoàn tiền và lệnh hỏi kết quả hết giờ sau 10 giây. Nhân viên hoàn tiền ngoài website rồi bấm **Đã hoàn thủ công** trong đơn.
 
+## Giới hạn tần suất và chính sách CSP
+
+- **Giới hạn tần suất** nằm ở `src/lib/rate-limit.ts`, đếm trong bảng `rate_limits` (khoá là mã băm, không lưu email hay địa chỉ IP). Đăng nhập: 10 lần sai mỗi email từ một địa chỉ trong 15 phút. Bộ đếm lỗi thì khách vẫn đi tiếp, log ghi `rate limit not counted`. Mở khoá tay: `delete from public.rate_limits;`.
+- Không giới hạn thông báo và trang quay về của VNPay: chúng có chữ ký, và chặn nhầm là mất tiền cọc của khách.
+- Địa chỉ khách lấy từ `x-forwarded-for`. Vercel tự ghi tiêu đề này; đổi nơi chạy thì proxy ở đó phải làm như vậy.
+- **CSP** nằm ở `src/lib/security-headers.ts`, chốt lúc build. Thêm dịch vụ ngoài (ảnh, script, cổng thanh toán) thì thêm địa chỉ vào đó, và đổi `VNPAY_PAY_URL` thì phải build lại. Script viết thẳng trong trang vẫn được phép vì trang dựng sẵn không dùng được nonce.
+
 ## Cổng local (từ `supabase status`)
 
 | Dịch vụ | Địa chỉ |

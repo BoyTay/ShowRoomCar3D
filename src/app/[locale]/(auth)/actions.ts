@@ -6,6 +6,7 @@ import { getPathname, redirect } from "@/i18n/navigation";
 import { CURRENT_TERMS_VERSION } from "@/lib/auth/consent";
 import { type AuthErrorKey, mapAuthError } from "@/lib/auth/errors";
 import { safeNextPath } from "@/lib/auth/safe-next";
+import { allow, allowLogin, allowMail, clearLogin } from "@/lib/rate-limit";
 import { absoluteUrl } from "@/lib/site-url";
 import { createServerSupabase } from "@/lib/supabase/server";
 import {
@@ -46,6 +47,8 @@ export async function registerAction(
     acceptTerms: formData.get("acceptTerms") === "on",
   });
   if (!parsed.success) return { status: "error", error: "invalidInput" };
+  if (!(await allowMail(parsed.data.email)))
+    return { status: "error", error: "rateLimited" };
 
   const supabase = await createServerSupabase();
   const { error } = await supabase.auth.signUp({
@@ -79,6 +82,13 @@ export async function loginAction(
       email: field(formData, "email"),
     };
 
+  if (!(await allowLogin(parsed.data.email)))
+    return {
+      status: "error",
+      error: "rateLimited",
+      email: parsed.data.email,
+    };
+
   const supabase = await createServerSupabase();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error)
@@ -88,6 +98,7 @@ export async function loginAction(
       email: parsed.data.email,
     };
 
+  await clearLogin(parsed.data.email);
   const locale = await getLocale();
   const fallback = getPathname({ href: "/account/profile", locale });
   nextRedirect(safeNextPath(field(formData, "next"), fallback));
@@ -125,6 +136,8 @@ export async function resendConfirmationAction(
     email: field(formData, "email"),
   });
   if (!parsed.success) return { status: "error", error: "invalidInput" };
+  if (!(await allowMail(parsed.data.email)))
+    return { status: "error", error: "rateLimited" };
   const supabase = await createServerSupabase();
   const { error } = await supabase.auth.resend({
     type: "signup",
@@ -143,6 +156,8 @@ export async function resetRequestAction(
     email: field(formData, "email"),
   });
   if (!parsed.success) return { status: "error", error: "invalidInput" };
+  if (!(await allowMail(parsed.data.email)))
+    return { status: "error", error: "rateLimited" };
   const supabase = await createServerSupabase();
   const { error } = await supabase.auth.resetPasswordForEmail(
     parsed.data.email,
@@ -175,6 +190,8 @@ export async function updatePasswordAction(
   const supabase = await createServerSupabase();
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) return { status: "error", error: "unauthenticated" };
+  if (!(await allow("password", String(data.claims.sub))))
+    return { status: "error", error: "rateLimited" };
 
   const { error } = await supabase.auth.updateUser({
     password: parsed.data.password,

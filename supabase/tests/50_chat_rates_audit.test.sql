@@ -49,8 +49,8 @@ select tests.login_as('admin@showroom.test');
 select cmp_ok((select count(*) from audit_logs), '>=', 1::bigint, 'admin reads audit logs');
 
 -- Whole schema -------------------------------------------------------------------------
-select is((select count(*)::int from pg_tables where schemaname = 'public'), 22,
-  'schema has the 22 SRS tables');
+select is((select count(*)::int from pg_tables where schemaname = 'public'), 23,
+  'schema has the 22 SRS tables and rate_limits');
 
 select * from finish();
 rollback;

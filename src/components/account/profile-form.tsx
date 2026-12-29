@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { routing } from "@/i18n/routing";
 import type { ActionResult } from "@/lib/action-result";
 
-type Result = ActionResult<"invalid" | "unauthenticated">;
+type Result = ActionResult<"invalid" | "unauthenticated" | "too_fast">;
 
 export function ProfileForm({
   email,

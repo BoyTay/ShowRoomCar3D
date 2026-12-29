@@ -387,6 +387,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"rate_limits": {
+                  Row: {
+                    "expires_at": string,"hits": number,"key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "expires_at": string,"hits": number,"key": string
+                  }
+                  Update: {
+                    "expires_at"?: string,"hits"?: number,"key"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"reviews": {
                   Row: {
                     "car_id": string,"comment": string | null,"created_at": string,"id": string,"is_approved": boolean,"rating": number,"user_id": string
@@ -633,7 +647,10 @@ isOneToOne: false
         to: "payments"
         isOneToOne: false
         isSetofReturn: true
-      } }
+      } },
+"take_rate_limit":
+{ Args: { "p_key": string,"p_max": number,"p_seconds": number }; Returns: boolean
+                           }
           }
           Enums: {
             "body_type": "coupe"|"convertible"|"roadster"|"sedan"|"suv"|"hatchback","booking_status": "pending"|"confirmed"|"rejected"|"cancelled"|"completed","car_condition": "new"|"used","car_status": "available"|"holding"|"reserved"|"sold","conversation_kind": "staff"|"bot","conversation_status": "open"|"handed_off"|"closed","fuel_type": "petrol"|"diesel"|"hybrid"|"electric","inquiry_status": "new"|"in_progress"|"closed","media_type": "image"|"video"|"panorama","option_type": "paint"|"wheel"|"interior","order_status": "pending_payment"|"deposit_paid"|"cancelled"|"expired"|"refunded"|"completed","payment_status": "pending"|"succeeded"|"failed"|"refunded","sender_type": "customer"|"staff"|"bot","user_role": "customer"|"staff"|"admin"

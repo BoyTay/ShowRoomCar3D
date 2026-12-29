@@ -7,6 +7,7 @@ import {
   type AvatarExtension,
   avatarPath,
 } from "@/lib/avatar";
+import { allow } from "@/lib/rate-limit";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { newPasswordSchema } from "@/lib/validation/auth";
@@ -25,12 +26,14 @@ export async function updateProfile(input: {
   fullName: string;
   phone: string;
   locale: string;
-}): Promise<ActionResult<"invalid" | "unauthenticated">> {
+}): Promise<ActionResult<"invalid" | "unauthenticated" | "too_fast">> {
   const parsed = profileSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
 
   const { supabase, userId } = await currentUserId();
   if (!userId) return { ok: false, error: "unauthenticated" };
+  if (!(await allow("profile", userId)))
+    return { ok: false, error: "too_fast" };
 
   const { error } = await supabase
     .from("profiles")
@@ -51,11 +54,13 @@ export async function updateProfile(input: {
  */
 export async function updateAvatar(
   ext: AvatarExtension,
-): Promise<ActionResult<"invalid" | "unauthenticated">> {
+): Promise<ActionResult<"invalid" | "unauthenticated" | "too_fast">> {
   if (!AVATAR_EXTENSIONS.includes(ext)) return { ok: false, error: "invalid" };
 
   const { supabase, userId } = await currentUserId();
   if (!userId) return { ok: false, error: "unauthenticated" };
+  if (!(await allow("profile", userId)))
+    return { ok: false, error: "too_fast" };
 
   const { data } = supabase.storage
     .from("avatars")
@@ -73,12 +78,16 @@ export async function updateAvatar(
 export async function changePassword(input: {
   password: string;
   confirm: string;
-}): Promise<ActionResult<"invalid" | "unauthenticated" | "weak_password">> {
+}): Promise<
+  ActionResult<"invalid" | "unauthenticated" | "weak_password" | "too_fast">
+> {
   const parsed = newPasswordSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
 
   const { supabase, userId } = await currentUserId();
   if (!userId) return { ok: false, error: "unauthenticated" };
+  if (!(await allow("password", userId)))
+    return { ok: false, error: "too_fast" };
 
   const { error } = await supabase.auth.updateUser({
     password: parsed.data.password,

@@ -2,17 +2,25 @@ import "server-only";
 import { writeAudit, type AuditEntry } from "@/lib/audit";
 import { type CurrentUser } from "@/lib/auth/current-user";
 import { ForbiddenError, requireStaff } from "@/lib/auth/require-staff";
+import { allow } from "@/lib/rate-limit";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import type { SaveState } from "./catalog-form";
 
-/** The staff member behind the request, or null when the caller is not staff. */
+/**
+ * The staff member behind the request, or null when the caller is not staff.
+ * Every staff action asks this first, so their limit is counted here; only a
+ * script reaches it, and gets an error.
+ */
 export async function staffOrNull(): Promise<CurrentUser | null> {
+  let user: CurrentUser;
   try {
-    return await requireStaff();
+    user = await requireStaff();
   } catch (error) {
     if (error instanceof ForbiddenError) return null;
     throw error;
   }
+  if (!(await allow("staff", user.id))) throw new Error("too many requests");
+  return user;
 }
 
 type DbError = { code?: string; message: string };

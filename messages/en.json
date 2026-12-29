@@ -268,7 +268,8 @@
     "errors": {
       "invalid": "Some details are not valid, please check them.",
       "unauthenticated": "Your session has expired. Please sign in again.",
-      "weak_password": "That password is too weak. Use at least 8 characters that are hard to guess."
+      "weak_password": "That password is too weak. Use at least 8 characters that are hard to guess.",
+      "too_fast": "Too many attempts. Please try again in a few minutes."
     },
     "nav": {
       "label": "Account menu",
@@ -491,7 +492,8 @@
         "unavailable": "Someone else has just reserved this car, or it is no longer for sale. Reload the page to see its status.",
         "other_pending": "You already have an order waiting for payment on another car. Pay for it or cancel it first.",
         "closed": "The showroom has not opened online deposits yet.",
-        "failed": "We could not create the order. Please try again."
+        "failed": "We could not create the order. Please try again.",
+        "too_fast": "Too many attempts. Please try again in a few minutes."
       }
     },
     "price": "Price",
@@ -565,7 +567,8 @@
     "add": "Add {name} to favorites",
     "remove": "Remove {name} from favorites",
     "notFound": "This car is no longer available.",
-    "failed": "Could not save. Please try again."
+    "failed": "Could not save. Please try again.",
+    "tooFast": "Too many attempts. Please try again in a few minutes."
   },
   "AdminCatalog": {
     "common": {
@@ -1016,7 +1019,8 @@
       "errors": {
         "too_late": "The 24 hours have just run out, so the deposit can no longer be refunded. Your order is unchanged.",
         "closed": "This order can no longer be cancelled. Please reload the page.",
-        "failed": "The order was not cancelled. Please try again."
+        "failed": "The order was not cancelled. Please try again.",
+        "too_fast": "Too many attempts. Please try again in a few minutes."
       }
     },
     "payments": {
@@ -1026,7 +1030,8 @@
       "refund_due": "Waiting for refund",
       "refunded": "Refunded",
       "pending": "No result yet"
-    }
+    },
+    "tooFast": "Too many attempts. Please try again in a few minutes."
   },
   "DepositTerms": {
     "title": "Deposit terms",
@@ -1209,7 +1214,8 @@
         "too_many": "You have 3 test drives coming up. Cancel one before booking another.",
         "taken": "Someone just booked that time. Choose another.",
         "bad_phone": "The phone number needs 9 to 15 digits.",
-        "failed": "Your request was not sent. Please try again."
+        "failed": "Your request was not sent. Please try again.",
+        "too_fast": "Too many attempts. Please try again in a few minutes."
       }
     },
     "cancel": {
@@ -1218,7 +1224,8 @@
       "keep": "Keep it",
       "errors": {
         "closed": "This visit can no longer be cancelled. Reload the page.",
-        "failed": "The visit was not cancelled. Please try again."
+        "failed": "The visit was not cancelled. Please try again.",
+        "too_fast": "Too many attempts. Please try again in a few minutes."
       }
     }
   },

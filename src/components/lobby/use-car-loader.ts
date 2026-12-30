@@ -148,7 +148,7 @@ export function createCarLoader(deps: CarLoaderDeps) {
       cameraPos: getCameraPos(),
       floor: floorOfView(s.view),
       load: s.load,
-      quality: s.quality,
+      quality: s.carQuality,
       autoBytes: s.autoBytes,
       neighboursAllowed: s.neighboursAllowed,
     });

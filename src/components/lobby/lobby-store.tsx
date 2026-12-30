@@ -31,6 +31,11 @@ export type LobbyState = {
   mode: Mode;
   modeReason: ModeReason | "fps" | "context-lost" | "user" | "retry";
   quality: Quality;
+  /**
+   * How many models the device may hold (see load-plan.ts). A slow frame rate
+   * lowers `quality` but not this: the cars already there would turn into covers.
+   */
+  carQuality: Quality;
   focusedIndex: number;
   hoveredSlug: string | null;
   selectedSlug: string | null;
@@ -101,6 +106,7 @@ export function createLobbyStore(
 ): StoreApi<LobbyState> {
   return createStore<LobbyState>()((set, get) => ({
     ...init,
+    carQuality: init.quality,
     focusedIndex: firstCar(init.cars),
     hoveredSlug: null,
     selectedSlug: null,
@@ -129,7 +135,9 @@ export function createLobbyStore(
       set((s) => ({
         mode: "3d",
         modeReason: "retry",
-        ...(s.modeReason === "fps" ? { quality: "low" as const } : {}),
+        ...(s.modeReason === "fps"
+          ? { quality: "low" as const, carQuality: "low" as const }
+          : {}),
       })),
     focus: (focusedIndex) => set({ focusedIndex }),
     hover: (hoveredSlug) => set({ hoveredSlug }),

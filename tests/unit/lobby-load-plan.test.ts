@@ -59,10 +59,11 @@ const slugs = (plan: ReturnType<typeof planLoads>) =>
 
 describe("constants", () => {
   it("uses the values from the spec", () => {
-    expect(AUTO_BYTES_CAP).toBe(12_000_000);
+    expect(AUTO_BYTES_CAP).toEqual({ high: 45_000_000, low: 12_000_000 });
     expect(NEAR_RADIUS).toBe(12);
     expect(CONCURRENCY).toEqual({ high: 2, low: 1 });
-    expect(LIVE_BUDGET).toEqual({ high: 5, low: 3 });
+    // High: the whole hall, or the last cars never show.
+    expect(LIVE_BUDGET).toEqual({ high: 12, low: 3 });
   });
 });
 
@@ -180,8 +181,9 @@ describe("planLoads: start", () => {
     const plan = planLoads(
       input({
         selectedSlug: "a",
-        autoBytes: AUTO_BYTES_CAP,
+        autoBytes: AUTO_BYTES_CAP.high,
         neighboursAllowed: true,
+        load: { c: state("ready") },
       }),
     );
     expect(plan.start).toEqual([{ slug: "a", auto: false }]);
@@ -195,16 +197,41 @@ describe("planLoads: start", () => {
     ]);
   });
 
-  it("starts no auto loads at or above the byte cap", () => {
-    const plan = planLoads(
-      input({ autoBytes: AUTO_BYTES_CAP + 1, neighboursAllowed: true }),
-    );
-    expect(plan.start.some((s) => s.auto)).toBe(false);
-    expect(plan.start).toEqual([]);
+  it("starts only the car the visitor stands at once over the byte cap", () => {
+    const over: Partial<LoadPlanInput> = {
+      quality: "low",
+      autoBytes: AUTO_BYTES_CAP.low,
+      neighboursAllowed: true,
+      cameraPos: [0, 0, 0],
+    };
+    expect(slugs(planLoads(input({ ...over })))).toEqual(["c"]);
+    expect(
+      planLoads(input({ ...over, load: { c: state("ready") } })).start,
+    ).toEqual([]);
+  });
+
+  it("fills a hall of twelve cars on high quality, and stops there", () => {
+    const cars = Array.from({ length: 12 }, (_, n) => car(`n${n}`, n * 6));
+    const load: Record<string, LoadState> = {};
+    for (;;) {
+      const plan = planLoads(
+        input({
+          cars,
+          focusedSlug: "n0",
+          neighboursAllowed: true,
+          autoBytes: Object.keys(load).length * 2_600_000,
+          load,
+        }),
+      );
+      expect(plan.release).toEqual([]);
+      if (plan.start.length === 0) break;
+      for (const { slug } of plan.start) load[slug] = state("ready");
+    }
+    expect(Object.keys(load)).toHaveLength(12);
   });
 
   it("still auto-loads just under the byte cap", () => {
-    const plan = planLoads(input({ autoBytes: AUTO_BYTES_CAP - 1 }));
+    const plan = planLoads(input({ autoBytes: AUTO_BYTES_CAP.high - 1 }));
     expect(plan.start).toEqual([{ slug: "c", auto: true }]);
   });
 
@@ -424,20 +451,15 @@ describe("planLoads: release", () => {
   });
 
   it("does not start a near car into a full budget, so nothing is evicted for it", () => {
-    // 5 ready cars fill the high budget; f is idle and within NEAR_RADIUS.
+    // 3 ready cars fill the low budget; f is idle and within NEAR_RADIUS.
     const cars = [...row(), car("f", 1)];
     const plan = planLoads(
       input({
+        quality: "low",
         cars,
         focusedSlug: "c",
         cameraPos: [0, 0, 0],
-        load: Object.fromEntries([
-          ready("a"),
-          ready("b"),
-          ready("c"),
-          ready("d"),
-          ready("e"),
-        ]),
+        load: Object.fromEntries([ready("b"), ready("c"), ready("d")]),
       }),
     );
     expect(plan).toEqual({ start: [], release: [] });
@@ -447,16 +469,11 @@ describe("planLoads: release", () => {
     const cars = [...row(), car("f", 3)];
     const plan = planLoads(
       input({
+        quality: "low",
         cars,
         focusedSlug: "c",
         neighboursAllowed: true,
-        load: Object.fromEntries([
-          ready("a"),
-          ready("b"),
-          ready("c"),
-          ready("d"),
-          ready("e"),
-        ]),
+        load: Object.fromEntries([ready("b"), ready("c"), ready("d")]),
       }),
     );
     expect(plan).toEqual({ start: [], release: [] });
@@ -466,39 +483,29 @@ describe("planLoads: release", () => {
     const cars = [...row(), car("f", 1)];
     const plan = planLoads(
       input({
+        quality: "low",
         cars,
         focusedSlug: "f",
         cameraPos: [-12, 7, 14],
-        load: Object.fromEntries([
-          ready("a"),
-          ready("b"),
-          ready("c"),
-          ready("d"),
-          ready("e"),
-        ]),
+        load: Object.fromEntries([ready("b"), ready("c"), ready("d")]),
       }),
     );
     expect(plan.start).toEqual([{ slug: "f", auto: true }]);
-    expect(plan.release).toEqual(["e"]);
+    expect(plan.release).toEqual(["d"]);
   });
 
   it("still starts the selected car into a full budget and releases the farthest other", () => {
     const plan = planLoads(
       input({
+        quality: "low",
         selectedSlug: "x",
         cars: [...row(), car("x", 30)],
         focusedSlug: "c",
         cameraPos: [-12, 7, 14],
-        load: Object.fromEntries([
-          ready("a"),
-          ready("b"),
-          ready("c"),
-          ready("d"),
-          ready("e"),
-        ]),
+        load: Object.fromEntries([ready("b"), ready("c"), ready("d")]),
       }),
     );
     expect(plan.start).toEqual([{ slug: "x", auto: false }]);
-    expect(plan.release).toEqual(["e"]);
+    expect(plan.release).toEqual(["d"]);
   });
 });

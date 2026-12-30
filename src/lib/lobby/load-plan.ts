@@ -1,14 +1,23 @@
-import { byWalk, floorOf, type Floor } from "./spots";
+import { byWalk, floorOf, SPOTS, type Floor } from "./spots";
 import type { LoadState, LobbyCar, Quality, Vec3 } from "./types";
 
-/** Once this many bytes were fetched without the visitor asking, stop auto-loading. */
-export const AUTO_BYTES_CAP = 12_000_000;
+/**
+ * Once this many bytes were fetched without the visitor asking, stop loading
+ * cars nobody went to. High: room for a full hall (12 cars are about 31 MB).
+ */
+export const AUTO_BYTES_CAP: Record<Quality, number> = {
+  high: 45_000_000,
+  low: 12_000_000,
+};
 /** Cars within this distance (metres) of the camera are worth loading. */
 export const NEAR_RADIUS = 12;
 /** How many GLBs may be in flight at once. */
 export const CONCURRENCY: Record<Quality, number> = { high: 2, low: 1 };
-/** How many GLBs may be loading or in memory at once. */
-export const LIVE_BUDGET: Record<Quality, number> = { high: 5, low: 3 };
+/** How many GLBs may be loading or in memory at once. High: every place in the hall. */
+export const LIVE_BUDGET: Record<Quality, number> = {
+  high: SPOTS.length,
+  low: 3,
+};
 
 export type LoadPlanInput = {
   cars: Pick<LobbyCar, "slug" | "glbUrl" | "slot">[];
@@ -18,6 +27,7 @@ export type LoadPlanInput = {
   /** The floor the visitor is on. */
   floor: Floor;
   load: Record<string, LoadState>;
+  /** What the device can hold, not how the hall is drawn now. */
   quality: Quality;
   autoBytes: number;
   neighboursAllowed: boolean;
@@ -42,9 +52,9 @@ function distance(a: Vec3, car: PlanCar): number {
  * walking order, only when neighboursAllowed) > cars within NEAR_RADIUS (nearest
  * first). At high quality, once neighboursAllowed, every car counts as near, so
  * the overview shows the whole hall and not only its middle. Cars that are loading, ready or errored are never started, and
- * neither are cars without a glbUrl. The selected car is the only explicit
- * user intent (auto: false); every other start is auto and is dropped once
- * autoBytes reaches AUTO_BYTES_CAP. Only the selected and focused cars may
+ * neither are cars without a glbUrl. Only the selected car counts as asked for
+ * (auto: false). Once autoBytes reaches AUTO_BYTES_CAP, only the selected car
+ * and the focused one, where the visitor stands, still start. Only the selected and focused cars may
  * exceed LIVE_BUDGET; neighbours and near cars start only into free budget
  * slots, or, on the visitor's floor, take the place of a ready car on the other
  * floor. The combined list is cut to the free concurrency slots.
@@ -87,7 +97,7 @@ export function planLoads(i: LoadPlanInput): LoadPlan {
     .sort((a, b) => a.d - b.d);
   for (const c of near) add(c.slug, true);
 
-  const overCap = i.autoBytes >= AUTO_BYTES_CAP;
+  const overCap = i.autoBytes >= AUTO_BYTES_CAP[i.quality];
   const loading = i.cars.filter((c) => statusOf(c.slug) === "loading").length;
   const ready = i.cars.filter((c) => statusOf(c.slug) === "ready");
   const free = Math.max(0, CONCURRENCY[i.quality] - loading);
@@ -107,7 +117,7 @@ export function planLoads(i: LoadPlanInput): LoadPlan {
   // A car that made way is on the other floor and may not evict in turn.
   let toSpare = ready.filter((c) => !kept(c.slug) && !here(c)).length;
   const start = ordered
-    .filter((s) => !(s.auto && overCap))
+    .filter((s) => !overCap || kept(s.slug))
     .filter((s) => {
       if (kept(s.slug)) return true;
       if (roomForOthers === 0) {

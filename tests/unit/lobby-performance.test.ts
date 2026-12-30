@@ -35,6 +35,8 @@ describe("applyPerformanceFallback", () => {
     applyPerformanceFallback(store);
     expect(store.getState()).toMatchObject({
       quality: "low",
+      // The cars already in the hall stay.
+      carQuality: "high",
       mode: "3d",
       modeReason: "default",
     });
@@ -93,7 +95,11 @@ describe("context loss and retry", () => {
     store.getState().setQuality("high");
     store.getState().setMode("2d", "fps");
     store.getState().retry3d();
-    expect(store.getState()).toMatchObject({ mode: "3d", quality: "low" });
+    expect(store.getState()).toMatchObject({
+      mode: "3d",
+      quality: "low",
+      carQuality: "low",
+    });
     expect(setItem).not.toHaveBeenCalledWith(
       MODE_STORAGE_KEY,
       expect.anything(),

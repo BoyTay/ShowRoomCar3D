@@ -84,6 +84,43 @@ Việc script làm thêm, ngoài `optimize.mjs`:
 
 Ba xe 025, 039, 040 không có nội thất nên `interior_main` chỉ báo cảnh báo; tuỳ chọn nội thất của các xe này sẽ không đổi được màu.
 
+## Bảy xe thật của bản demo
+
+Bảy xe này không nằm trong seed, vì kiểm thử dựa vào đúng 5 xe mẫu và các chỗ trống trong sảnh. Dữ liệu ở `supabase/demo/real-cars.sql`; mô hình do `scripts/glb/brand-cars.mjs` chuẩn bị, thêm slug để chỉ làm một xe:
+
+```bash
+node scripts/glb/brand-cars.mjs Models [slug]
+```
+
+Đưa lên demo theo thứ tự:
+
+1. Chạy cả tệp `supabase/demo/real-cars.sql` một lần trong SQL Editor. Chạy lại không làm thay đổi gì. Bảy xe lấp đầy 7 chỗ còn trống, sảnh đủ 12 xe.
+2. Trong admin, mở từng xe, tải `Models/optimized/<slug>.glb` lên mục "Mô hình 3D", rồi tải ảnh bìa. Ảnh bìa chụp bằng nút "Chụp ảnh xe" trong phòng 3D.
+
+| Xe (slug) | Tệp tải về ngày 2026-12-29 | Mô hình (đều CC-BY 4.0) | Nguồn thông số |
+| --- | --- | --- | --- |
+| `lamborghini-gallardo-lp560-4-2010` | `lamborghini_gallardo_2010.glb` | [Artem P](https://sketchfab.com/3d-models/lamborghini-gallardo-2010-ff0eb2242d0e42eb8b7034b4db639e56) | [auto-data.net](https://www.auto-data.net/en/lamborghini-gallardo-lp-560-4-5.2i-v10-560hp-awd-e-gear-34312) |
+| `lamborghini-urus-2019` | `lamborghini_urus.glb` | [sepp](https://sketchfab.com/3d-models/lamborghini-urus-c9c3ed91224e4980b87b340b9239c908) | [ultimatespecs.com](https://www.ultimatespecs.com/car-specs/Lamborghini/123904/2020-Lamborghini-Urus-40-V8.html) |
+| `porsche-911-turbo-1975` | `free_1975_porsche_911_930_turbo.glb` | [Lionsharp Studios](https://sketchfab.com/3d-models/free-1975-porsche-911-930-turbo-8568d9d14a994b9cae59499f0dbed21e) | [auto-data.net](https://www.auto-data.net/en/porsche-911-coupe-type-930-3.0-turbo-260hp-6649) |
+| `mercedes-amg-gt-2015` | `mercedes-benz_amg-gt_2015.glb` | [MMC Works](https://sketchfab.com/3d-models/mercedes-benz-amg-gt-2015-4d9e0a8cf9a844149bf6630da83eb97b) | [auto-data.net](https://www.auto-data.net/en/mercedes-benz-amg-gt-c190-4.0-v8-462hp-dct-20894) |
+| `audi-r8-2008` | `audi_r8_3d_model.glb` | [IPfuentes](https://sketchfab.com/3d-models/audi-r8-3d-model-d999506c52cf4313aad5220f4af2da6c) | [ultimatespecs.com](https://www.ultimatespecs.com/car-specs/Audi/1886/Audi-R8-42-FSI-Quattro-R-Tronic.html) |
+| `nissan-gt-r-2008` | `nissan_gt-r_2008.glb` | [PolyTigr](https://sketchfab.com/3d-models/nissan-gt-r-2008-c8cd27c3c8cf4e2d86da031f1e98f8c8) | [auto-data.net](https://auto-data.net/en/nissan-gt-r-r35-3.8-v6-485hp-awd-dct-841) |
+| `tesla-model-3-2021` | `tesla_m3_model.glb` | [wintrez](https://sketchfab.com/3d-models/tesla-m3-model-3a602469d7874d1397efa67182198705) | [auto-data.net](https://www.auto-data.net/en/tesla-model-3-facelift-2020-long-range-441hp-awd-44514) |
+
+Thông số là của xe thật; giá bán, số km và giá tuỳ chọn là minh hoạ. Công suất GT-R (480 mã lực) lấy theo [Nissan](https://uk.nissannews.com/en-GB/releases/nissan-gt-r-the-supercar-for-anyone-anytime-anywhere). Mô-men xoắn của 911 Turbo mỗi nguồn ghi một khác (329 đến 343 Nm).
+
+Script làm thêm, ngoài `optimize.mjs`:
+
+- **Bỏ phần không phải tác phẩm của người dựng mô hình:** biển số, nhãn dán đại lý, huy hiệu Porsche và Lamborghini dạng ảnh, ảnh chụp khoang máy Gallardo, texture hông lốp có tên hãng lốp. Huy hiệu do người dựng tự tạo hình thì còn.
+- **Đưa về kích thước thật** theo chiều dài của xe (`length`), vì có mô hình không dùng đơn vị mét.
+- **Giảm số tam giác** ở mọi phần trừ thân xe, texture còn 1024 px (GT-R 512 px). Giảm lưới của thân xe làm bóng phản chiếu bị gợn.
+- **Tách vật liệu của Urus**, vì tệp gốc chỉ có một vật liệu cho cả xe.
+- **Đặt ghế** cho GT-R và Model 3. Urus, 911 và R8 không có `interior_main`, nên không có tuỳ chọn nội thất.
+
+Phanh của Gallardo là của Velstyde ([BlendSwap 13152](https://blendswap.com/blend/13152), CC-BY 4.0), nên tên này cũng có trong `model_author`.
+
+Nguồn gốc mô hình dựa vào lời của tác giả trên Sketchfab. Tên vật liệu và tên chi tiết trong 7 tệp không có dấu vết lấy từ game, nhưng đó không phải bằng chứng chắc chắn. Có khiếu nại thì gỡ mô hình của xe đó trong admin.
+
 ## Sảnh 3D
 
 Mỗi xe hiện trong sảnh nhờ một dòng `public.showroom_slots`. Xe chưa có dòng này không xuất hiện trong sảnh 3D (vẫn có trong danh sách `/cars`).

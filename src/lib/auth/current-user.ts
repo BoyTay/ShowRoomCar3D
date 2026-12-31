@@ -25,6 +25,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     .select("*")
     .eq("id", sub)
     .single();
-  if (!profile) return null;
+  // An erased account's session lives on for up to an hour.
+  if (!profile || profile.erased_at) return null;
   return { id: sub, email: profile.email, role: profile.role, profile };
 });

@@ -5,6 +5,7 @@ import {
   IconMessageCircle,
   IconReceipt2,
   IconReceiptRefund,
+  IconUserMinus,
 } from "@tabler/icons-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -14,6 +15,7 @@ import { Thumb } from "@/components/admin/thumb";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import { countOrders } from "@/lib/admin/orders";
+import { listErasureRequests } from "@/lib/admin/erasure";
 import { readStock } from "@/lib/admin/read-stock";
 import { lacks } from "@/lib/admin/stock";
 import { countBookings } from "@/lib/bookings/queries";
@@ -38,11 +40,13 @@ async function Overview() {
     getFormatter(),
   ]);
   if (!user || !hasRole(user.role, "staff")) notFound();
-  const [cars, orders, bookings, inquiries] = await Promise.all([
+  const [cars, orders, bookings, inquiries, erasures] = await Promise.all([
     readStock(),
     countOrders(),
     countBookings(),
     countInquiries(),
+    // Only an admin can do it, on a page only they can open.
+    hasRole(user.role, "admin") ? listErasureRequests() : [],
   ]);
 
   const shown = cars.filter((c) => c.published).length;
@@ -96,6 +100,13 @@ async function Overview() {
       icon: <IconMessageCircle />,
       title: t("inquiries", { count: inquiries.new }),
       text: t("inquiriesText"),
+    },
+    {
+      count: erasures.length,
+      href: "/admin/users",
+      icon: <IconUserMinus />,
+      title: t("erasures", { count: erasures.length }),
+      text: t("erasuresText"),
     },
   ].filter(({ count }) => count > 0);
   const tasks = unfinished.length + (hallTask ? 1 : 0) + orderTasks.length;

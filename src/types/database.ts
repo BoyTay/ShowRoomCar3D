@@ -375,14 +375,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_url": string | null,"created_at": string,"email": string,"full_name": string | null,"id": string,"locale": string,"phone": string | null,"role": Database["public"]['Enums']["user_role"],"terms_accepted_at": string | null,"terms_version": string | null,"updated_at": string
+                    "avatar_url": string | null,"created_at": string,"deletion_requested_at": string | null,"email": string,"erased_at": string | null,"full_name": string | null,"id": string,"locale": string,"phone": string | null,"role": Database["public"]['Enums']["user_role"],"terms_accepted_at": string | null,"terms_version": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"created_at"?: string,"email": string,"full_name"?: string | null,"id": string,"locale"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"terms_accepted_at"?: string | null,"terms_version"?: string | null,"updated_at"?: string
+                    "avatar_url"?: string | null,"created_at"?: string,"deletion_requested_at"?: string | null,"email": string,"erased_at"?: string | null,"full_name"?: string | null,"id": string,"locale"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"terms_accepted_at"?: string | null,"terms_version"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "avatar_url"?: string | null,"created_at"?: string,"email"?: string,"full_name"?: string | null,"id"?: string,"locale"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"terms_accepted_at"?: string | null,"terms_version"?: string | null,"updated_at"?: string
+                    "avatar_url"?: string | null,"created_at"?: string,"deletion_requested_at"?: string | null,"email"?: string,"erased_at"?: string | null,"full_name"?: string | null,"id"?: string,"locale"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"terms_accepted_at"?: string | null,"terms_version"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -604,6 +604,9 @@ isOneToOne: false
 "decide_test_drive":
 { Args: { "p_actor": string,"p_booking": string,"p_note"?: string,"p_to": Database["public"]['Enums']["booking_status"] }; Returns: boolean
                            },
+"erase_account":
+{ Args: { "p_actor": string,"p_user": string }; Returns: string
+                           },
 "finish_refund":
 { Args: { "p_actor": string,"p_error": string,"p_payload": Json,"p_payment": string }; Returns: boolean
                            },
@@ -615,6 +618,9 @@ isOneToOne: false
                            },
 "record_refund":
 { Args: { "p_actor": string,"p_payment": string,"p_reference": string }; Returns: boolean
+                           },
+"request_erasure":
+{ Args: { "p_user": string }; Returns: string
                            },
 "save_config_option":
 { Args: { "p_id"?: string,"p_is_default": boolean,"p_material_key": string,"p_model_id": string,"p_name": unknown,"p_price_delta": number,"p_type": Database["public"]['Enums']["option_type"],"p_value_hex"?: string }; Returns: string
@@ -650,6 +656,9 @@ isOneToOne: false
       } },
 "take_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_seconds": number }; Returns: boolean
+                           },
+"withdraw_erasure":
+{ Args: { "p_user": string }; Returns: boolean
                            }
           }
           Enums: {

@@ -26,6 +26,7 @@ import { publicAssetUrl } from "@/lib/assets";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
 import { formatMoney } from "@/lib/money";
+import { isErased } from "@/lib/auth/erased";
 import { formatDateTime } from "@/lib/orders/format";
 import { getDepositSettings, orderCarName } from "@/lib/orders/queries";
 import { orderCode, shownStatus } from "@/lib/orders/state";
@@ -115,7 +116,9 @@ async function Orders({ searchParams }: { searchParams: Promise<Search> }) {
                 </div>
                 <div className="min-w-0 basis-52 text-[0.9375rem] max-sm:basis-full">
                   <span className="block break-words">
-                    {order.customer?.full_name || order.customer?.email}
+                    {isErased(order.customer?.email)
+                      ? t("erased")
+                      : order.customer?.full_name || order.customer?.email}
                   </span>
                   <span className="text-muted-foreground block text-sm">
                     {order.customer?.phone}

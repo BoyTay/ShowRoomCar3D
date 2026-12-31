@@ -2,12 +2,15 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageHead, Pager, Pill, Row, RowList } from "@/components/admin/parts";
+import { EraseAccount } from "@/components/admin/erase-account";
 import { RoleChange } from "@/components/admin/role-change";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { listErasureRequests } from "@/lib/admin/erasure";
 import { ilikeAnyFilter } from "@/lib/admin/ilike-filter";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { ERASED_EMAIL } from "@/lib/auth/erased";
 import { hasRole } from "@/lib/auth/roles";
 import { initials } from "@/lib/initials";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -37,11 +40,15 @@ async function UsersTable({ searchParams }: { searchParams: Promise<Search> }) {
   let query = supabase
     .from("profiles")
     .select("id, email, full_name, role, created_at", { count: "exact" })
+    .not("email", "like", ERASED_EMAIL)
     .order("created_at", { ascending: false })
     .range(from, from + PAGE_SIZE - 1);
   const filter = ilikeAnyFilter(["email", "full_name"], q);
   if (filter) query = query.or(filter);
-  const { data: rows, count, error } = await query;
+  const [{ data: rows, count, error }, requests] = await Promise.all([
+    query,
+    listErasureRequests(),
+  ]);
   if (error) throw new Error(`profiles query failed: ${error.message}`);
 
   const total = count ?? 0;
@@ -53,6 +60,43 @@ async function UsersTable({ searchParams }: { searchParams: Promise<Search> }) {
 
   return (
     <>
+      {requests.length > 0 ? (
+        <section aria-labelledby="erasure" className="flex flex-col gap-3">
+          <h2 id="erasure" className="text-lg font-semibold">
+            {t("erasure.title")}
+          </h2>
+          <p className="text-muted-foreground max-w-prose">
+            {t("erasure.intro")}
+          </p>
+          <RowList>
+            {requests.map((request) => {
+              const name = request.full_name || request.email;
+              return (
+                <Row key={request.id}>
+                  <div className="min-w-0 flex-1 basis-48">
+                    <span className="block font-semibold break-words">
+                      {name}
+                    </span>
+                    <span className="text-muted-foreground block text-sm break-all">
+                      {request.full_name ? request.email : null}
+                    </span>
+                  </div>
+                  <span className="text-muted-foreground text-sm">
+                    {t("erasure.since", {
+                      date: format.dateTime(
+                        new Date(request.deletion_requested_at!),
+                        DATE_FORMAT,
+                      ),
+                    })}
+                  </span>
+                  <EraseAccount userId={request.id} name={name} />
+                </Row>
+              );
+            })}
+          </RowList>
+        </section>
+      ) : null}
+
       <form className="flex max-w-md items-end gap-2" role="search">
         <label className="flex flex-1 flex-col gap-1 text-sm">
           {t("users.searchLabel")}

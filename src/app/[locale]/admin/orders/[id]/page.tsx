@@ -18,6 +18,7 @@ import { getOrder } from "@/lib/admin/orders";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
 import { formatMoney } from "@/lib/money";
+import { isErased } from "@/lib/auth/erased";
 import { formatDateTime } from "@/lib/orders/format";
 import { orderCarName } from "@/lib/orders/queries";
 import {
@@ -144,10 +145,15 @@ async function Order({ params }: { params: Promise<{ id: string }> }) {
           <Panel title={t("customer")}>
             <Facts
               rows={[
-                [t("name"), customer?.full_name || t("none")],
+                [
+                  t("name"),
+                  isErased(customer?.email)
+                    ? t("erased")
+                    : customer?.full_name || t("none"),
+                ],
                 [
                   t("email"),
-                  customer ? (
+                  customer && !isErased(customer.email) ? (
                     <a
                       href={`mailto:${customer.email}`}
                       className="break-all underline underline-offset-4"

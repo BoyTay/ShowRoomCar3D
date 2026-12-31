@@ -43,7 +43,7 @@ const loadCar = cache(async (slug: string) =>
  * The cached public read. A failure is logged and treated as "not public", so
  * the session-aware path still gets a chance to render the page.
  */
-const loadPublicCar = cache(async (slug: string) => {
+export const loadPublicCar = cache(async (slug: string) => {
   try {
     return await getPublicCarDetail(slug);
   } catch (error) {

@@ -1,5 +1,6 @@
 import { io } from "next/cache";
 import { CarCard } from "@/components/catalog/car-card";
+import { CompareBar } from "@/components/compare/compare-bar";
 import { getFavoriteIds } from "@/lib/catalog/favorites";
 import { tryLobbyCars } from "@/lib/catalog/lobby";
 import type { LobbyCar } from "@/lib/lobby/types";
@@ -28,29 +29,33 @@ export async function LobbyGrid({
   const cars = all.filter((car) => car.id !== except).slice(0, limit);
   const favoriteIds = await getFavoriteIds();
   return (
-    <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
-      {cars.map((car) => (
-        <li key={car.id}>
-          <CarCard
-            car={{
-              id: car.id,
-              slug: car.slug,
-              brand_name: car.brandName,
-              model_name: car.modelName,
-              year: car.year,
-              price: car.priceVnd,
-              status: car.status,
-              // Already built by publicAssetUrl, which leaves such URLs alone.
-              thumbnail_url: car.thumbnailUrl,
-            }}
-            specs={{
-              horsepower: car.specs.horsepower,
-              accel_0_100: car.specs.accel0100,
-            }}
-            favorited={favoriteIds.has(car.id)}
-          />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+        {cars.map((car) => (
+          <li key={car.id}>
+            <CarCard
+              car={{
+                id: car.id,
+                slug: car.slug,
+                brand_name: car.brandName,
+                model_name: car.modelName,
+                year: car.year,
+                price: car.priceVnd,
+                status: car.status,
+                // Already built by publicAssetUrl, which leaves such URLs alone.
+                thumbnail_url: car.thumbnailUrl,
+              }}
+              specs={{
+                horsepower: car.specs.horsepower,
+                accel_0_100: car.specs.accel0100,
+              }}
+              favorited={favoriteIds.has(car.id)}
+            />
+          </li>
+        ))}
+      </ul>
+      {/* On a car's page, clear of the phone's dock with the price. */}
+      <CompareBar className={except ? "mt-8 max-lg:bottom-20" : "mt-8"} />
+    </>
   );
 }

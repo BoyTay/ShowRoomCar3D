@@ -2,6 +2,7 @@ import { IconSearch } from "@tabler/icons-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { HpMark } from "@/components/hp-mark";
+import { Bell } from "@/components/notifications/bell";
 import {
   LoginLink,
   Settings,
@@ -37,6 +38,9 @@ export async function SiteHeader() {
             <SiteNav place="bar" />
           </Suspense>
         </div>
+        <Suspense>
+          <Bell />
+        </Suspense>
         <div className="hidden items-center gap-2 lg:flex">
           <Suspense>
             <LoginLink place="bar" />

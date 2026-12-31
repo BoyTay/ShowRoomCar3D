@@ -285,7 +285,8 @@
       "favorites": "Favorites",
       "configs": "Configurations",
       "orders": "Deposit orders",
-      "bookings": "Test drives"
+      "bookings": "Test drives",
+      "notifications": "Notifications"
     }
   },
   "Admin": {
@@ -1287,6 +1288,21 @@
         "failed": "The visit was not cancelled. Please try again.",
         "too_fast": "Too many attempts. Please try again in a few minutes."
       }
+    }
+  },
+  "Notifications": {
+    "title": "Notifications",
+    "bell": "{count, plural, =0 {Notifications} other {Notifications, # unread}}",
+    "new": "New",
+    "empty": "You have no notifications yet.",
+    "emptyHint": "The showroom will let you know here about your deposits and test drives.",
+    "types": {
+      "deposit_paid": "Deposit received",
+      "order_cancelled": "The showroom cancelled your deposit order",
+      "deposit_refunded": "Deposit refunded",
+      "booking_confirmed": "Test drive confirmed",
+      "booking_moved": "Test drive moved to another time",
+      "booking_rejected": "The showroom declined your test drive"
     }
   },
   "AdminBookings": {

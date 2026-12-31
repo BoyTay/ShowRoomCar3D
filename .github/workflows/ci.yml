@@ -71,7 +71,7 @@ jobs:
       - name: Keep the Supabase ports free
         run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - name: Start local Supabase (with auth email in Mailpit)
-        run: npx supabase start -x realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
+        run: npx supabase start -x imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
       - name: Write .env.local from the local stack
         run: npx supabase status -o json | node scripts/ci/write-env-local.mjs
       - run: npm run build

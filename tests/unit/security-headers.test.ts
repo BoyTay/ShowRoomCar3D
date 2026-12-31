@@ -31,6 +31,9 @@ describe("contentSecurityPolicy", () => {
     for (const name of ["img-src", "media-src", "connect-src"])
       expect(part(policy, name)).toContain("https://abc.supabase.co");
   });
+  it("hears from the database over a socket", () => {
+    expect(part(policy, "connect-src")).toContain("wss://abc.supabase.co");
+  });
   it("cannot be framed", () => {
     expect(part(policy, "frame-ancestors")).toEqual(["'none'"]);
   });

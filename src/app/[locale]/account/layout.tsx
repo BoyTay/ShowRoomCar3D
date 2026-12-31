@@ -26,6 +26,7 @@ async function AccountGate({ children }: { children: React.ReactNode }) {
             { href: "/account/configs", label: t("configs") },
             { href: "/account/orders", label: t("orders") },
             { href: "/account/bookings", label: t("bookings") },
+            { href: "/account/notifications", label: t("notifications") },
           ]}
         />
       </div>

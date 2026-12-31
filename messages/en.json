@@ -287,6 +287,25 @@
       "orders": "Deposit orders",
       "bookings": "Test drives",
       "notifications": "Notifications"
+    },
+    "erasure": {
+      "title": "Delete account",
+      "text": "The showroom will delete your profile, favourites, saved configurations, test drives, notifications and the questions you sent. If you ever paid a deposit, the order and its payment are kept for our books, without your name, email or phone number.",
+      "ask": "Request account deletion",
+      "confirmTitle": "Request account deletion?",
+      "confirmText": "Our staff will review and carry out the request. You can withdraw it until the account is deleted. A deleted account cannot be restored.",
+      "keep": "Keep account",
+      "confirm": "Send request",
+      "requested": "You asked for your account to be deleted on {date}.",
+      "requestedText": "You can keep using it until the showroom deletes it.",
+      "withdraw": "Withdraw request",
+      "errors": {
+        "staff": "A staff account must be changed back to a customer first.",
+        "order": "You have a deposit order in progress. Cancel it or wait until it is completed, then ask again.",
+        "refund": "The showroom still owes you a deposit refund. Please ask again once you have received it.",
+        "too_fast": "Too many attempts. Please try again in a few minutes.",
+        "failed": "That did not work. Please try again."
+      }
     }
   },
   "Admin": {
@@ -341,7 +360,9 @@
       "bookings": "{count, plural, one {# test drive} other {# test drives}} to confirm",
       "bookingsText": "Customers are waiting for an answer",
       "inquiries": "{count, plural, one {# new customer question} other {# new customer questions}}",
-      "inquiriesText": "Customers are waiting for an answer"
+      "inquiriesText": "Customers are waiting for an answer",
+      "erasures": "{count, plural, one {# account deletion request} other {# account deletion requests}}",
+      "erasuresText": "Customers who want their personal data deleted"
     },
     "users": {
       "title": "Users",
@@ -380,7 +401,24 @@
       "not_found": "This user was not found.",
       "invalid": "The request is not valid."
     },
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "erasure": {
+      "title": "Account deletion requests",
+      "intro": "These customers asked for their account and personal data to be deleted. Deposit orders are kept without the customer's details.",
+      "since": "Requested on {date}",
+      "erase": "Delete account",
+      "eraseFor": "Delete the account of {name}",
+      "confirm": "The customer's profile, test drives, questions and all other personal data will be deleted. This cannot be undone.",
+      "done": "The account of {name} was deleted.",
+      "errors": {
+        "forbidden": "You are not allowed to do this.",
+        "not_requested": "The customer withdrew the request, or the account is already deleted. Please reload the page.",
+        "staff": "This person is a member of staff. Change them back to a customer first.",
+        "order": "The customer has a deposit order in progress.",
+        "refund": "The showroom still owes the customer a deposit refund.",
+        "failed": "The account was not deleted. Please try again."
+      }
+    }
   },
   "Cars": {
     "title": "Cars for sale",
@@ -1233,7 +1271,8 @@
       "save": "Save rules",
       "saved": "Deposit rules saved.",
       "invalid": "The deposit is 1 to 50%, at most 1 to 1000 million VND, and the hold is 5 to 60 minutes, all whole numbers."
-    }
+    },
+    "erased": "Customer deleted their account"
   },
   "Bookings": {
     "title": "Test drives",

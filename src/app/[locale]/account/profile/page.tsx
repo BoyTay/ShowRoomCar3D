@@ -1,6 +1,7 @@
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { AvatarUpload } from "@/components/account/avatar-upload";
+import { Erasure } from "@/components/account/erasure";
 import { PasswordForm } from "@/components/account/password-form";
 import { ProfileForm } from "@/components/account/profile-form";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -15,8 +16,9 @@ function initialsOf(name: string | null, email: string) {
 }
 
 async function ProfileSections() {
-  const [t, user] = await Promise.all([
+  const [t, format, user] = await Promise.all([
     getTranslations("Account"),
+    getFormatter(),
     getCurrentUser(),
   ]);
   // The account layout already redirected signed-out visitors.
@@ -46,6 +48,20 @@ async function ProfileSections() {
         <h2 className="text-lg font-semibold">{t("password.title")}</h2>
         <PasswordForm />
       </section>
+      {user.role === "customer" ? (
+        <section className="grid gap-4 border-t pt-8 md:grid-cols-[16rem_minmax(0,28rem)] md:gap-10">
+          <h2 className="text-lg font-semibold">{t("erasure.title")}</h2>
+          <Erasure
+            requestedOn={
+              profile.deletion_requested_at
+                ? format.dateTime(new Date(profile.deletion_requested_at), {
+                    dateStyle: "medium",
+                  })
+                : null
+            }
+          />
+        </section>
+      ) : null}
     </>
   );
 }

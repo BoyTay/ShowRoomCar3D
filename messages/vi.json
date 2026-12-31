@@ -287,6 +287,25 @@
       "orders": "Đơn đặt cọc",
       "bookings": "Lịch lái thử",
       "notifications": "Thông báo"
+    },
+    "erasure": {
+      "title": "Xóa tài khoản",
+      "text": "Showroom sẽ xóa hồ sơ, xe yêu thích, cấu hình đã lưu, lịch lái thử, thông báo và các câu hỏi bạn đã gửi. Nếu bạn từng đặt cọc, đơn và khoản thanh toán được giữ lại để đối soát, không còn kèm tên, email hay số điện thoại của bạn.",
+      "ask": "Yêu cầu xóa tài khoản",
+      "confirmTitle": "Gửi yêu cầu xóa tài khoản?",
+      "confirmText": "Nhân viên sẽ xem và thực hiện yêu cầu. Bạn có thể rút lại khi tài khoản chưa bị xóa. Sau khi xóa thì không khôi phục được.",
+      "keep": "Giữ tài khoản",
+      "confirm": "Gửi yêu cầu",
+      "requested": "Bạn đã yêu cầu xóa tài khoản ngày {date}.",
+      "requestedText": "Bạn vẫn dùng tài khoản bình thường cho tới khi showroom xóa.",
+      "withdraw": "Rút lại yêu cầu",
+      "errors": {
+        "staff": "Tài khoản nhân viên cần được đổi về vai trò khách hàng trước.",
+        "order": "Bạn đang có đơn đặt cọc chưa kết thúc. Hãy hủy đơn hoặc chờ đơn hoàn tất rồi gửi lại yêu cầu.",
+        "refund": "Showroom còn phải hoàn tiền cọc cho bạn. Hãy gửi lại yêu cầu sau khi nhận được tiền.",
+        "too_fast": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
+        "failed": "Chưa thực hiện được. Vui lòng thử lại."
+      }
     }
   },
   "Admin": {
@@ -341,7 +360,9 @@
       "bookings": "{count} lịch lái thử chờ xác nhận",
       "bookingsText": "Khách đang chờ showroom trả lời",
       "inquiries": "{count} câu hỏi mới của khách",
-      "inquiriesText": "Khách đang chờ showroom trả lời"
+      "inquiriesText": "Khách đang chờ showroom trả lời",
+      "erasures": "{count} yêu cầu xóa tài khoản",
+      "erasuresText": "Khách muốn xóa dữ liệu cá nhân"
     },
     "users": {
       "title": "Người dùng",
@@ -380,7 +401,24 @@
       "not_found": "Không tìm thấy người dùng này.",
       "invalid": "Yêu cầu không hợp lệ."
     },
-    "cancel": "Huỷ"
+    "cancel": "Huỷ",
+    "erasure": {
+      "title": "Yêu cầu xóa tài khoản",
+      "intro": "Khách đã yêu cầu xóa tài khoản và dữ liệu cá nhân. Đơn đặt cọc được giữ lại, không còn thông tin của khách.",
+      "since": "Yêu cầu ngày {date}",
+      "erase": "Xóa tài khoản",
+      "eraseFor": "Xóa tài khoản của {name}",
+      "confirm": "Hồ sơ, lịch lái thử, câu hỏi và mọi dữ liệu cá nhân của khách sẽ bị xóa. Không thể hoàn tác.",
+      "done": "Đã xóa tài khoản của {name}.",
+      "errors": {
+        "forbidden": "Bạn không có quyền làm việc này.",
+        "not_requested": "Khách đã rút lại yêu cầu, hoặc tài khoản đã được xóa. Hãy tải lại trang.",
+        "staff": "Người này đang là nhân viên. Hãy đổi về vai trò khách hàng trước.",
+        "order": "Khách đang có đơn đặt cọc chưa kết thúc.",
+        "refund": "Showroom còn phải hoàn tiền cọc cho khách.",
+        "failed": "Chưa xóa được. Hãy thử lại."
+      }
+    }
   },
   "Cars": {
     "title": "Xe đang bán",
@@ -1233,7 +1271,8 @@
       "save": "Lưu quy định",
       "saved": "Đã lưu quy định đặt cọc.",
       "invalid": "Tiền cọc từ 1 đến 50%, tối đa từ 1 đến 1000 triệu đồng, giữ xe từ 5 đến 60 phút, đều là số nguyên."
-    }
+    },
+    "erased": "Khách đã xóa tài khoản"
   },
   "Bookings": {
     "title": "Lịch lái thử",

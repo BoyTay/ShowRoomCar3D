@@ -21,6 +21,7 @@ const RULES = {
   mailAddress: [30, HOUR],
   password: [10, HOUR],
   profile: [30, 10 * MINUTE],
+  erasure: [20, HOUR],
   favorite: [60, MINUTE],
   config: [30, MINUTE],
   /** Marking them as seen. */

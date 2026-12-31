@@ -101,11 +101,18 @@
     "photo": "Take a photo",
     "share": "Share this configuration",
     "skip": "Skip",
+    "save": "Save this configuration",
+    "viewSaved": "See saved configurations",
     "notices": {
       "copied": "Link to this configuration copied.",
       "copyFailed": "The link was not copied. Copy it from the browser's address bar.",
       "saved": "Photo saved to your downloads.",
-      "photoFailed": "The photo was not taken. Try again."
+      "photoFailed": "The photo was not taken. Try again.",
+      "configSaved": "Configuration saved to your account.",
+      "not_found": "This car is no longer on show, so it was not saved.",
+      "full": "You have saved 50 configurations. Remove some, then save again.",
+      "too_fast": "Too many attempts. Please try again in a few minutes.",
+      "failed": "The configuration was not saved. Try again."
     }
   },
   "LocaleSwitcher": {
@@ -275,6 +282,7 @@
       "label": "Account menu",
       "profile": "Profile",
       "favorites": "Favorites",
+      "configs": "Configurations",
       "orders": "Deposit orders",
       "bookings": "Test drives"
     }
@@ -597,6 +605,24 @@
     "empty": "No cars to compare yet.",
     "emptyHint": "Open the list of cars and press Compare on up to {max} of them.",
     "browse": "Browse cars"
+  },
+  "Configs": {
+    "title": "Saved configurations",
+    "empty": "You have not saved any configuration yet.",
+    "emptyHint": "Open a car in 3D, choose its paint, wheels and interior, then press Save this configuration.",
+    "browse": "Browse cars",
+    "options": "Options",
+    "open": "Open in 3D",
+    "openNamed": "Open in 3D: {what}",
+    "remove": "Remove configuration {what}",
+    "savedOn": "Saved on {date}",
+    "priceThen": "Price when saved: {amount}",
+    "gone": "An option is no longer sold. The price above leaves it out.",
+    "hiddenCar": "Car no longer on show",
+    "errors": {
+      "failed": "It was not removed. Please try again.",
+      "too_fast": "Too many attempts. Please try again in a few minutes."
+    }
   },
   "AdminCatalog": {
     "common": {

@@ -22,6 +22,7 @@ const RULES = {
   password: [10, HOUR],
   profile: [30, 10 * MINUTE],
   favorite: [60, MINUTE],
+  config: [30, MINUTE],
   /** Starting to pay, for a new order or a waiting one. */
   deposit: [20, HOUR],
   /** Apart from `deposit`: having paid a lot must not keep anyone from cancelling. */

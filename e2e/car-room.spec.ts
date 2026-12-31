@@ -9,7 +9,13 @@ import {
   THREE_MARKER,
 } from "./helpers/chunks";
 import { chooseCurrency } from "./helpers/settings";
-import { adminClient, randomToken, SOLVANE_MODEL_ID } from "./helpers/supabase";
+import {
+  adminClient,
+  GUEST_A,
+  randomToken,
+  SEED_PASSWORD,
+  SOLVANE_MODEL_ID,
+} from "./helpers/supabase";
 
 const FIXTURES = path.join(__dirname, "..", "tests", "fixtures", "glb");
 /** A plain car: no lamps, no doors. */
@@ -430,4 +436,69 @@ test("phòng 3D: slug không có thật thì báo không tìm thấy", async ({
     "content",
     /noindex/,
   );
+});
+
+test("phòng 3D: khách đăng nhập rồi lưu cấu hình, mở lại và xóa", async ({
+  page,
+  context,
+}) => {
+  await context.route("**/*.glb", (r) => r.fulfill({ path: GLB_WITH_PARTS }));
+  await page.goto(url);
+  await expectReady(page);
+  await page.getByRole("radio", { name: /Đen bóng/ }).check();
+  await page.getByLabel("Phong cảnh").selectOption("light");
+  const save = page.getByRole("button", { name: "Lưu cấu hình" });
+  await save.click();
+
+  // Off to sign in, and back to the same room.
+  await expect(page).toHaveURL(/\/login/);
+  await page.getByLabel("Email").fill(GUEST_A);
+  await page.getByLabel("Mật khẩu").fill(SEED_PASSWORD);
+  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expectReady(page);
+  await expect(page.getByRole("radio", { name: /Đen bóng/ })).toBeChecked();
+
+  // The same configuration twice is kept once.
+  for (let press = 0; press < 2; press++) {
+    await save.click();
+    await expect(
+      page.getByText("Đã lưu cấu hình vào tài khoản."),
+    ).toBeVisible();
+    await page.reload();
+    await expectReady(page);
+  }
+
+  await page.goto("/account/configs");
+  const row = page
+    .getByRole("main")
+    .getByRole("listitem")
+    .filter({ has: page.locator(`a[href="/cars/${slug}"]`) });
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText("Đen bóng");
+  await expect(row).toContainText("12.150.000.000");
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(WCAG_TAGS)
+    .analyze();
+  expect(violations).toEqual([]);
+
+  // The showroom changed the price since.
+  const setPrice = (price: number) =>
+    adminClient().from("cars").update({ price }).eq("id", carId);
+  await setPrice(11_000_000_000);
+  try {
+    await page.reload();
+    await expect(row).toContainText("11.150.000.000");
+    await expect(row).toContainText(/Giá lúc lưu: 12\.150\.000\.000/);
+  } finally {
+    await setPrice(12_000_000_000);
+  }
+
+  await row.getByRole("link", { name: /^Mở trong 3D/ }).click();
+  await expectReady(page);
+  await expect(page.getByRole("radio", { name: /Đen bóng/ })).toBeChecked();
+  await expect(page.getByLabel("Phong cảnh")).toHaveValue("light");
+
+  await page.goto("/account/configs");
+  await row.getByRole("button", { name: /^Xóa cấu hình/ }).click();
+  await expect(row).toHaveCount(0);
 });

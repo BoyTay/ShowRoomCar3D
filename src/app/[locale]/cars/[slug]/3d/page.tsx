@@ -11,10 +11,8 @@ import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { publicAssetUrl } from "@/lib/assets";
 import { carStaticParams, loadAnyCar } from "@/lib/catalog/load-car";
-import { tryModelOptions } from "@/lib/catalog/options";
-import type { RoomOption } from "@/lib/configurator/options";
+import { toRoomOptions, tryModelOptions } from "@/lib/catalog/options";
 import { getCurrency } from "@/lib/currency";
-import { pickLocale, toI18nText } from "@/lib/i18n-text";
 import { preconnectModels } from "@/lib/preconnect-models";
 import { getRequestRates } from "@/lib/rates/display";
 
@@ -94,27 +92,19 @@ async function Room({ params }: { params: Params }) {
     );
   }
 
-  const options: RoomOption[] = rows.map((o) => ({
-    id: o.id,
-    type: o.type,
-    materialKey: o.material_key,
-    name: pickLocale(toI18nText(o.name), locale),
-    priceDelta: Number(o.price_delta),
-    hex: o.value_hex,
-    isDefault: o.is_default,
-  }));
-
   return (
     <>
       <CarRoom
         // Another car is another room: nothing chosen carries over.
         key={car.id}
+        // A draft is for staff to look at, not to keep.
+        saveAs={car.is_published ? car.id : null}
         slug={car.slug}
         name={name}
         year={car.year}
         priceVnd={Number(car.price)}
         glbUrl={publicAssetUrl("car-models", car.glb_url)}
-        options={options}
+        options={toRoomOptions(rows, locale)}
         pricing={loadPricing()}
       />
       <div className="mx-auto w-full max-w-6xl px-6 py-4">

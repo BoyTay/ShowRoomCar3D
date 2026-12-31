@@ -14,7 +14,9 @@ import {
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function expectNoViolations(page: Page) {
-  // Something half faded in has the wrong colours: let it finish.
+  // Something half faded in has the wrong colours: let it finish. A dialog that
+  // has only just opened has no animation yet, just its starting style.
+  await expect(page.locator("[data-starting-style]")).toHaveCount(0);
   await page.waitForFunction(() =>
     document
       .getAnimations()

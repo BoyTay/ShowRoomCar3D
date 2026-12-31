@@ -350,12 +350,15 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
               </Suspense>
             ) : null}
             {car.is_published ? (
-              <CompareToggle
-                slug={car.slug}
-                name={`${name} ${car.year}`}
-                link
-                className="pl-3"
-              />
+              // Its own boundary, though it waits for nothing: see below.
+              <Suspense fallback={<div className="h-11 lg:h-9" />}>
+                <CompareToggle
+                  slug={car.slug}
+                  name={`${name} ${car.year}`}
+                  link
+                  className="pl-3"
+                />
+              </Suspense>
             ) : null}
             <p
               className="text-muted-foreground text-sm"

@@ -2,6 +2,7 @@
 
 import {
   IconArmchair,
+  IconBookmark,
   IconCamera,
   IconChevronDown,
   IconChevronLeft,
@@ -16,6 +17,7 @@ import {
 } from "@tabler/icons-react";
 import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
+import { unstable_rethrow } from "next/navigation";
 import {
   Suspense,
   use,
@@ -24,7 +26,12 @@ import {
   useMemo,
   useRef,
   useState,
+  useTransition,
 } from "react";
+import {
+  saveConfig,
+  type SaveConfigResult,
+} from "@/app/[locale]/account/configs/actions";
 import { FallbackBoundary } from "@/components/lobby/fallback-boundary";
 import { readDevice } from "@/components/lobby/read-device";
 import {
@@ -71,7 +78,11 @@ export type RoomPricing = {
   rates: Partial<Record<ForeignCurrency, number>>;
 };
 
+type SaveError = Extract<SaveConfigResult, { ok: false }>["error"];
+
 type Props = {
+  /** The car to keep configurations of, or null when it cannot be kept. */
+  saveAs: string | null;
   slug: string;
   name: string;
   year: number;
@@ -93,7 +104,7 @@ const NO_MODEL: RoomModel = { materials: [], doors: false, seats: [] };
 /** Getting in and out is a cut through black; one way takes this long (ms). */
 const BLINK = 200;
 /** How long a message about a photo or a link stays (ms). */
-const NOTICE = 5000;
+const NOTICE = 8000;
 /** Cars whose opening was seen; a reload plays it again. */
 const opened = new Set<string>();
 /** The lamps' names in a GLB; the drawing half (three/lights) lights them. */
@@ -126,6 +137,7 @@ function ApproxPrice({
  * after mount; everything else is in the page's HTML.
  */
 export function CarRoom({
+  saveAs,
   slug,
   name,
   year,
@@ -167,8 +179,15 @@ export function CarRoom({
   const [restored, setRestored] = useState(false);
   const [opening, setOpening] = useState(false);
   const [notice, setNotice] = useState<
-    "copied" | "copyFailed" | "saved" | "photoFailed" | null
+    | "copied"
+    | "copyFailed"
+    | "saved"
+    | "photoFailed"
+    | "configSaved"
+    | SaveError
+    | null
   >(null);
+  const [saving, startSaving] = useTransition();
   const shutter = useRef<Shutter>(null);
   const [canFullscreen, setCanFullscreen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -378,6 +397,24 @@ export function CarRoom({
     }
   }
 
+  function save(carId: string) {
+    startSaving(async () => {
+      try {
+        const result = await saveConfig({
+          carId,
+          path: location.pathname + location.search,
+          shown: groups.map((group) => group.type),
+        });
+        setNotice(result.ok ? "configSaved" : result.error);
+      } catch (error) {
+        // Not Next's own signal: signed-out visitors leave for /login.
+        unstable_rethrow(error);
+        console.error("car room: saving failed", error);
+        setNotice("failed");
+      }
+    });
+  }
+
   function toggleFullscreen() {
     const change = fullscreen
       ? document.exitFullscreen()
@@ -386,6 +423,18 @@ export function CarRoom({
       console.error("car room: fullscreen refused", error),
     );
   }
+
+  const message = !ready
+    ? null
+    : notice
+      ? t(`notices.${notice}`)
+      : sceneFailed
+        ? t("scenes.failed")
+        : scene !== shownScene
+          ? t("scenes.loading")
+          : seat && !looked
+            ? t("seats.hint")
+            : null;
 
   return (
     <section
@@ -490,6 +539,19 @@ export function CarRoom({
         {ready && !opening ? (
           // Out of the rows below, where a phone would hide them off screen.
           <div className="absolute top-4 right-5 flex gap-1 max-sm:flex-col lg:right-[max(2.5rem,calc(50%-40rem))]">
+            {saveAs ? (
+              <Button
+                type="button"
+                variant="scene"
+                size="icon"
+                aria-label={t("save")}
+                title={t("save")}
+                loading={saving}
+                onClick={() => save(saveAs)}
+              >
+                {saving ? null : <IconBookmark aria-hidden="true" />}
+              </Button>
+            ) : null}
             <Button
               type="button"
               variant="scene"
@@ -531,19 +593,22 @@ export function CarRoom({
 
         <p
           role="status"
-          className="pointer-events-none absolute inset-x-0 bottom-36 z-10 px-6 text-center text-sm [text-shadow:0_0_10px_var(--background)] sm:bottom-28 xl:bottom-20"
+          className="pointer-events-none absolute inset-x-0 bottom-36 z-10 px-6 text-center text-sm sm:bottom-28 xl:bottom-20"
         >
-          {!ready
-            ? ""
-            : notice
-              ? t(`notices.${notice}`)
-              : sceneFailed
-                ? t("scenes.failed")
-                : scene !== shownScene
-                  ? t("scenes.loading")
-                  : seat && !looked
-                    ? t("seats.hint")
-                    : ""}
+          {message ? (
+            // Its own ground: a white car may stand right behind it.
+            <span className="bg-scene inline-flex flex-wrap items-center justify-center gap-x-2 rounded-md px-3 py-1.5">
+              {message}
+              {notice === "configSaved" ? (
+                <Link
+                  href="/account/configs"
+                  className="pointer-events-auto inline-flex min-h-11 items-center font-medium underline underline-offset-4 lg:min-h-0"
+                >
+                  {t("viewSaved")}
+                </Link>
+              ) : null}
+            </span>
+          ) : null}
         </p>
 
         {quality === "none" ? (

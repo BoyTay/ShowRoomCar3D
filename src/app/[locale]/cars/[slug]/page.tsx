@@ -1,4 +1,8 @@
-import { IconChevronLeft, IconCube } from "@tabler/icons-react";
+import {
+  IconChevronLeft,
+  IconCube,
+  IconMessageCircle,
+} from "@tabler/icons-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -352,12 +356,21 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
             {car.is_published ? (
               // Its own boundary, though it waits for nothing: see below.
               <Suspense fallback={<div className="h-11 lg:h-9" />}>
-                <CompareToggle
-                  slug={car.slug}
-                  name={`${name} ${car.year}`}
-                  link
-                  className="pl-3"
-                />
+                <div className="flex flex-wrap items-center gap-x-2">
+                  <CompareToggle
+                    slug={car.slug}
+                    name={`${name} ${car.year}`}
+                    link
+                    className="pl-3"
+                  />
+                  <Link
+                    href={`/contact?car=${car.slug}`}
+                    className={buttonVariants({ variant: "ghost", size: "sm" })}
+                  >
+                    <IconMessageCircle aria-hidden="true" />
+                    {t("ask")}
+                  </Link>
+                </div>
               </Suspense>
             ) : null}
             <p

@@ -77,12 +77,12 @@ async function Visit() {
           >
             {t("directions")}
           </a>
-          <a
-            href={`mailto:${SHOWROOM.email}`}
+          <Link
+            href="/contact"
             className={buttonVariants({ variant: "outline", size: "lg" })}
           >
-            {t("sendEmail")}
-          </a>
+            {t("ask")}
+          </Link>
         </div>
       </address>
     </div>

@@ -42,10 +42,13 @@ select is((select count(*) from favorites where user_id = tests.uid('khach.a@sho
 
 -- Inquiries ------------------------------------------------------------------------
 select tests.login_as_anon();
-select lives_ok($$insert into inquiries (car_id, name, email, message)
+select throws_ok($$insert into inquiries (car_id, name, email, message)
   values ('30000000-0000-0000-0000-00000000000a', 'Khách', 'k@example.test', 'Xe còn không?')$$,
-  'anon sends an inquiry');
+  '42501', null, 'inquiries come in through the server, which counts them');
 select throws_ok($$select count(*) from inquiries$$, '42501', null, 'anon cannot read inquiries');
+select tests.logout();
+insert into inquiries (car_id, name, email, message)
+  values ('30000000-0000-0000-0000-00000000000a', 'Khách', 'k@example.test', 'Xe còn không?');
 select tests.login_as('staff@showroom.test');
 select cmp_ok((select count(*) from inquiries), '>=', 1::bigint, 'staff reads inquiries');
 

@@ -149,10 +149,10 @@
     "hours": "Giờ mở cửa",
     "hoursText": "Thứ hai đến thứ bảy, 8:00 đến 17:00. Nghỉ chủ nhật.",
     "directions": "Chỉ đường",
-    "sendEmail": "Gửi email",
     "mapAlt": "Bản đồ đầu đường Khe Sanh, gần vòng xoay Hùng Vương và Trần Hưng Đạo, Đà Lạt",
     "mapCredit": "Bản đồ: OpenFreeMap, © OpenMapTiles, dữ liệu từ <link>OpenStreetMap</link>",
-    "depositTerms": "Quy định đặt cọc"
+    "depositTerms": "Quy định đặt cọc",
+    "ask": "Gửi câu hỏi"
   },
   "NotFound": {
     "title": "Không tìm thấy trang",
@@ -306,7 +306,8 @@
       "system": "Hệ thống",
       "users": "Người dùng",
       "components": "Thành phần",
-      "bookings": "Lịch lái thử"
+      "bookings": "Lịch lái thử",
+      "inquiries": "Câu hỏi của khách"
     },
     "home": {
       "title": "Tổng quan",
@@ -336,7 +337,9 @@
       "paidOrders": "{count} đơn đã đặt cọc",
       "paidOrdersText": "Liên hệ khách để làm thủ tục",
       "bookings": "{count} lịch lái thử chờ xác nhận",
-      "bookingsText": "Khách đang chờ showroom trả lời"
+      "bookingsText": "Khách đang chờ showroom trả lời",
+      "inquiries": "{count} câu hỏi mới của khách",
+      "inquiriesText": "Khách đang chờ showroom trả lời"
     },
     "users": {
       "title": "Người dùng",
@@ -564,7 +567,8 @@
     "others": {
       "title": "Xe khác trong sảnh",
       "all": "Xem tất cả xe"
-    }
+    },
+    "ask": "Hỏi về xe này"
   },
   "Favorites": {
     "title": "Xe yêu thích",
@@ -1324,6 +1328,59 @@
       "closed": "Lịch đã đổi trạng thái. Trang vừa được tải lại.",
       "taken": "Giờ này đã có lịch khác của xe. Hãy chọn giờ khác.",
       "bad_time": "Giờ này không còn đặt được. Hãy chọn giờ khác.",
+      "failed": "Chưa lưu được. Hãy thử lại."
+    }
+  },
+  "Contact": {
+    "title": "Gửi câu hỏi",
+    "intro": "Bạn không cần tài khoản. Showroom sẽ trả lời qua email hoặc điện thoại trong giờ mở cửa.",
+    "about": "Bạn đang hỏi về xe <strong>{name}</strong>.",
+    "name": "Họ và tên",
+    "email": "Email",
+    "phone": "Số điện thoại (không bắt buộc)",
+    "message": "Câu hỏi của bạn",
+    "privacy": "Chúng tôi chỉ dùng thông tin này để trả lời bạn. Xem <link>Chính sách quyền riêng tư</link>.",
+    "submit": "Gửi câu hỏi",
+    "sent": "Đã gửi câu hỏi. Showroom sẽ trả lời qua email hoặc điện thoại bạn vừa điền.",
+    "errors": {
+      "name": "Hãy điền họ và tên, tối đa 100 ký tự.",
+      "email": "Email chưa đúng. Ví dụ đúng: ten@example.com.",
+      "phone": "Số điện thoại chưa đúng. Số cần có 9 đến 15 chữ số.",
+      "message": "Hãy viết câu hỏi, tối đa 2.000 ký tự.",
+      "too_fast": "Bạn đã gửi nhiều câu hỏi liên tiếp. Vui lòng thử lại sau một giờ, hoặc gọi cho showroom.",
+      "failed": "Chưa gửi được câu hỏi. Hãy thử lại."
+    }
+  },
+  "AdminInquiries": {
+    "title": "Câu hỏi của khách",
+    "intro": "Bấm vào email hoặc số điện thoại để trả lời, rồi chuyển câu hỏi sang mục phù hợp.",
+    "tabs": "Lọc câu hỏi",
+    "show": {
+      "new": "Mới",
+      "in_progress": "Đang xử lý",
+      "closed": "Đã xong"
+    },
+    "empty": {
+      "new": "Không có câu hỏi mới.",
+      "in_progress": "Không có câu hỏi nào đang xử lý.",
+      "closed": "Chưa có câu hỏi nào đã xong."
+    },
+    "firstPage": "Trang này trống. Về trang đầu",
+    "pageOf": "Trang {page}/{pages}, {total} câu hỏi",
+    "prev": "Trang trước",
+    "next": "Trang sau",
+    "subject": "Trả lời câu hỏi của bạn",
+    "subjectCar": "Trả lời câu hỏi về {car}",
+    "move": {
+      "new": "Mới",
+      "in_progress": "Đang xử lý",
+      "closed": "Đã xong"
+    },
+    "reopen": "Mở lại",
+    "moved": "Đã chuyển sang mục {tab}.",
+    "errors": {
+      "forbidden": "Bạn không có quyền làm việc này.",
+      "changed": "Người khác vừa đổi câu hỏi này. Trang vừa được tải lại.",
       "failed": "Chưa lưu được. Hãy thử lại."
     }
   }

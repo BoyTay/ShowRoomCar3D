@@ -87,7 +87,14 @@ export async function getDepositSettings(): Promise<{
 }
 
 /** "Solvane Aria GT 2025"; null once the showroom hid the car. */
-export function orderCarName({ car }: Pick<MyOrder, "car">): string | null {
+export function orderCarName({
+  car,
+}: {
+  car: {
+    year: number;
+    model: { name: string; brand: { name: string } | null } | null;
+  } | null;
+}): string | null {
   return car?.model
     ? `${car.model.brand?.name ?? ""} ${car.model.name} ${car.year}`.trim()
     : null;

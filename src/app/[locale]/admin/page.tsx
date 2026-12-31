@@ -2,6 +2,7 @@ import {
   IconCalendarEvent,
   IconChevronRight,
   IconLayoutGrid,
+  IconMessageCircle,
   IconReceipt2,
   IconReceiptRefund,
 } from "@tabler/icons-react";
@@ -18,6 +19,7 @@ import { lacks } from "@/lib/admin/stock";
 import { countBookings } from "@/lib/bookings/queries";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
+import { countInquiries } from "@/lib/inquiries/queries";
 import { SPOT_IDS } from "@/lib/lobby/spots";
 
 /** Rows at most in each list; the rest are on the cars page. */
@@ -36,10 +38,11 @@ async function Overview() {
     getFormatter(),
   ]);
   if (!user || !hasRole(user.role, "staff")) notFound();
-  const [cars, orders, bookings] = await Promise.all([
+  const [cars, orders, bookings, inquiries] = await Promise.all([
     readStock(),
     countOrders(),
     countBookings(),
+    countInquiries(),
   ]);
 
   const shown = cars.filter((c) => c.published).length;
@@ -86,6 +89,13 @@ async function Overview() {
       icon: <IconCalendarEvent />,
       title: t("bookings", { count: bookings.pending }),
       text: t("bookingsText"),
+    },
+    {
+      count: inquiries.new,
+      href: "/admin/inquiries",
+      icon: <IconMessageCircle />,
+      title: t("inquiries", { count: inquiries.new }),
+      text: t("inquiriesText"),
     },
   ].filter(({ count }) => count > 0);
   const tasks = unfinished.length + (hallTask ? 1 : 0) + orderTasks.length;

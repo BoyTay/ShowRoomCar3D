@@ -28,6 +28,8 @@ const RULES = {
   /** Apart from `deposit`: having paid a lot must not keep anyone from cancelling. */
   orderCancel: [20, HOUR],
   orderCheck: [30, MINUTE],
+  inquiry: [5, HOUR],
+  inquiryAddress: [30, HOUR],
   booking: [20, HOUR],
   bookingCancel: [20, HOUR],
   /** Far above what a person does: stops a script on a stolen staff account. */
@@ -95,6 +97,15 @@ export async function allowMail(email: string): Promise<boolean> {
   const both = await Promise.all([
     allow("mailAddress", await address()),
     allow("mail", email.toLowerCase()),
+  ]);
+  return both.every(Boolean);
+}
+
+/** A question sent with the contact form. */
+export async function allowInquiry(email: string): Promise<boolean> {
+  const both = await Promise.all([
+    allow("inquiryAddress", await address()),
+    allow("inquiry", email.toLowerCase()),
   ]);
   return both.every(Boolean);
 }

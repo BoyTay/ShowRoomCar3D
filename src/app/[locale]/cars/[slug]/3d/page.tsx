@@ -15,6 +15,7 @@ import { toRoomOptions, tryModelOptions } from "@/lib/catalog/options";
 import { getCurrency } from "@/lib/currency";
 import { preconnectModels } from "@/lib/preconnect-models";
 import { getRequestRates } from "@/lib/rates/display";
+import { carShareImage, shareMeta } from "@/lib/share";
 
 // Same reads and caching as the car's detail page (see ../page.tsx): a published
 // car is prerendered, a draft is read with the session, anything else is a
@@ -39,9 +40,15 @@ export async function generateMetadata({
   ]);
   if (!detail) return { title: t("fallbackTitle") };
   const { car, brand, model } = detail;
+  const name = `${brand.name} ${model.name} ${car.year}`;
+  const title = t("title", { name });
+  const description = t("description", { name });
   return {
-    title: t("title", { name: `${brand.name} ${model.name} ${car.year}` }),
-    ...(car.is_published ? {} : { robots: { index: false, follow: false } }),
+    title,
+    description,
+    ...(car.is_published
+      ? shareMeta({ title, description, image: carShareImage(locale, car) })
+      : { robots: { index: false, follow: false } }),
   };
 }
 

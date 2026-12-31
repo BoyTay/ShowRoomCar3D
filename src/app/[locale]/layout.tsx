@@ -9,6 +9,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { routing } from "@/i18n/routing";
 import { siteMessages } from "@/i18n/site-messages";
+import { shareMeta } from "@/lib/share";
+import { absoluteUrl } from "@/lib/site-url";
 import { fontMono, fontSans } from "../fonts";
 import "../globals.css";
 
@@ -25,6 +27,8 @@ export async function generateMetadata({
   return {
     title: { default: t("title"), template: `%s | ${t("name")}` },
     description: t("description"),
+    metadataBase: new URL(absoluteUrl("/")),
+    ...shareMeta(),
   };
 }
 

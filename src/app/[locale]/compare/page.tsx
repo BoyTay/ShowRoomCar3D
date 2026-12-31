@@ -17,6 +17,7 @@ import { loadPublicCar } from "@/lib/catalog/load-car";
 import type { CarDetail } from "@/lib/catalog/queries";
 import { bestOf, compareHref, MAX_COMPARE, parseCompare } from "@/lib/compare";
 import { formatMoney } from "@/lib/money";
+import { shareMeta } from "@/lib/share";
 import { cn } from "@/lib/utils";
 
 // The address names the cars (?car=…&car=…), so a comparison can be sent to
@@ -28,9 +29,12 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "Compare" });
+  const title = t("title");
+  const description = t("description");
   return {
-    title: t("title"),
-    description: t("description"),
+    title,
+    description,
+    ...shareMeta({ title, description }),
     // Any mix of cars has an address: nothing for a search engine to list.
     robots: { index: false },
   };

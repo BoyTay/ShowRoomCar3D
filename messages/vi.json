@@ -50,6 +50,7 @@
   },
   "Room": {
     "title": "Trải nghiệm 3D: {name}",
+    "description": "Xem {name} ở chế độ 3D: đổi màu sơn, mâm, nội thất và ngồi thử vào trong xe.",
     "fallbackTitle": "Trải nghiệm 3D",
     "back": "Thông tin xe",
     "stage": "Mô hình 3D của {name}, kéo để xoay",
@@ -465,7 +466,8 @@
   "Car": {
     "back": "Về danh sách xe",
     "meta": {
-      "fallbackTitle": "Chi tiết xe"
+      "fallbackTitle": "Chi tiết xe",
+      "description": "Ảnh, thông số, giá và lịch lái thử của {name} tại showroom Hiếu Phan."
     },
     "heroPlaceholderAlt": "Chưa có ảnh xe",
     "draft": {

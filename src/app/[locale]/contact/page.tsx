@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/share";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -15,7 +16,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "Contact" });
-  return { title: t("title"), description: t("intro") };
+  const title = t("title");
+  const description = t("intro");
+  return { title, description, ...shareMeta({ title, description }) };
 }
 
 async function Form({ searchParams }: Pick<Props, "searchParams">) {

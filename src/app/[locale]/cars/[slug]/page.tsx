@@ -4,6 +4,7 @@ import {
   IconMessageCircle,
 } from "@tabler/icons-react";
 import type { Metadata } from "next";
+import { carShareImage, shareMeta } from "@/lib/share";
 import { hasLocale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -76,10 +77,15 @@ export async function generateMetadata({
   ]);
   if (!detail) return { title: t("meta.fallbackTitle") };
   const { car, brand, model } = detail;
+  const title = `${brand.name} ${model.name} ${car.year}`;
+  const description = t("meta.description", { name: title });
   return {
-    title: `${brand.name} ${model.name} ${car.year}`,
+    title,
+    description,
     // Staff can open drafts; keep them out of search engines.
-    ...(car.is_published ? {} : { robots: { index: false, follow: false } }),
+    ...(car.is_published
+      ? shareMeta({ title, description, image: carShareImage(locale, car) })
+      : { robots: { index: false, follow: false } }),
   };
 }
 

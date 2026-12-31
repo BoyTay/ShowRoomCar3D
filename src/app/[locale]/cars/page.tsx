@@ -1,5 +1,6 @@
 import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
 import type { Metadata } from "next";
+import { shareMeta } from "@/lib/share";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -39,7 +40,9 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "Cars" });
-  return { title: t("meta.title"), description: t("meta.description") };
+  const title = t("meta.title");
+  const description = t("meta.description");
+  return { title, description, ...shareMeta({ title, description }) };
 }
 
 const hrefFor = (qs: string) => (qs ? `/cars?${qs}` : "/cars");

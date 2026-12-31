@@ -34,7 +34,14 @@ export function contentSecurityPolicy({
     "media-src": ["'self'", "blob:", ...supabase],
     "font-src": ["'self'"],
     // blob: and data: are read back by the 3D loader (textures, the decoder).
-    "connect-src": ["'self'", "data:", "blob:", ...supabase],
+    // ws: is how the database tells the page about new notifications.
+    "connect-src": [
+      "'self'",
+      "data:",
+      "blob:",
+      ...supabase,
+      ...supabase.map((site) => site.replace(/^http/, "ws")),
+    ],
     "worker-src": ["'self'", "blob:"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

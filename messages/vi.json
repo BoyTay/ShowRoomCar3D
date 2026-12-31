@@ -285,7 +285,8 @@
       "favorites": "Yêu thích",
       "configs": "Cấu hình xe",
       "orders": "Đơn đặt cọc",
-      "bookings": "Lịch lái thử"
+      "bookings": "Lịch lái thử",
+      "notifications": "Thông báo"
     }
   },
   "Admin": {
@@ -1287,6 +1288,21 @@
         "failed": "Chưa hủy được lịch. Hãy thử lại.",
         "too_fast": "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."
       }
+    }
+  },
+  "Notifications": {
+    "title": "Thông báo",
+    "bell": "{count, plural, =0 {Thông báo} other {Thông báo, # chưa đọc}}",
+    "new": "Mới",
+    "empty": "Bạn chưa có thông báo nào.",
+    "emptyHint": "Showroom sẽ báo ở đây khi có tin về đơn đặt cọc hoặc lịch lái thử của bạn.",
+    "types": {
+      "deposit_paid": "Đã nhận tiền cọc",
+      "order_cancelled": "Showroom đã hủy đơn đặt cọc",
+      "deposit_refunded": "Đã hoàn tiền cọc",
+      "booking_confirmed": "Lịch lái thử đã được xác nhận",
+      "booking_moved": "Lịch lái thử đã đổi giờ",
+      "booking_rejected": "Showroom từ chối lịch lái thử"
     }
   },
   "AdminBookings": {

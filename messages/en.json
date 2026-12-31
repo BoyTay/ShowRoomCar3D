@@ -50,6 +50,7 @@
   },
   "Room": {
     "title": "3D experience: {name}",
+    "description": "See the {name} in 3D: change its paint, wheels and interior, and take a seat inside.",
     "fallbackTitle": "3D experience",
     "back": "Car details",
     "stage": "3D model of {name}, drag to turn",
@@ -465,7 +466,8 @@
   "Car": {
     "back": "Back to cars",
     "meta": {
-      "fallbackTitle": "Car details"
+      "fallbackTitle": "Car details",
+      "description": "Photos, figures, price and test drives of the {name} at the Hiếu Phan showroom."
     },
     "heroPlaceholderAlt": "No photo available",
     "draft": {

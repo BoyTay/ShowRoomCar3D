@@ -52,7 +52,7 @@ Thêm hoặc đổi cảnh: đặt tệp `.hdr` gốc vào `Models/scenes/` (kh�
 
 ### Phông chữ
 
-Sáu tệp trong `src/app/fonts-archivo/` là phông Archivo do Google Fonts chia sẵn, © 2020 The Archivo Project Authors (<https://github.com/Omnibus-Type/Archivo>), theo [SIL Open Font License 1.1](https://openfontlicense.org). Ghi chú bản quyền có sẵn trong từng tệp. Các tệp đã được cắt gọn bằng `fontTools` để tải nhanh: chữ thường giữ độ đậm 400 đến 700 ở bề rộng thường, tiêu đề (`wide-*`) chỉ giữ độ đậm 600 ở bề rộng 118%, bỏ hinting. Giấy phép cho phép sửa như vậy, tên phông này không bị giữ riêng. Không bán riêng phông.
+Sáu tệp trong `src/app/fonts-archivo/` là phông Archivo do Google Fonts chia sẵn, © 2020 The Archivo Project Authors (<https://github.com/Omnibus-Type/Archivo>), theo [SIL Open Font License 1.1](https://openfontlicense.org). Ghi chú bản quyền có sẵn trong từng tệp. Các tệp đã được cắt gọn bằng `fontTools` để tải nhanh: chữ thường giữ độ đậm 400 đến 700 ở bề rộng thường, tiêu đề (`wide-*`) chỉ giữ độ đậm 600 ở bề rộng 118%, bỏ hinting. Giấy phép cho phép sửa như vậy, tên phông này không bị giữ riêng. Không bán riêng phông. Hai tệp `src/assets/share/wide-*.ttf` là hai tệp `wide-*` tương ứng đổi sang TTF, dùng để vẽ ảnh xem trước khi chia sẻ đường dẫn.
 
 ### Âm thanh trong sảnh
 

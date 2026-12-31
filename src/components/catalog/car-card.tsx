@@ -4,6 +4,7 @@ import { Suspense, ViewTransition } from "react";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
 import { Price } from "@/components/catalog/price";
 import { StatusBadge } from "@/components/catalog/status-badge";
+import { CompareToggle } from "@/components/compare/compare-toggle";
 import { Link } from "@/i18n/navigation";
 import { publicAssetUrl } from "@/lib/assets";
 import { cardFacts } from "@/lib/catalog/card-facts";
@@ -105,6 +106,11 @@ export function CarCard({
           ))}
         </ul>
       ) : null}
+      <CompareToggle
+        slug={car.slug}
+        name={`${name} ${car.year}`}
+        className="relative z-10 col-span-2 mt-1 justify-self-start"
+      />
     </article>
   );
 }

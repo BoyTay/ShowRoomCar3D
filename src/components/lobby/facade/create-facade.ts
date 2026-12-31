@@ -707,6 +707,7 @@ export function createFacade(
       car.model = model;
       if (!model) return;
       const plain = plainGlass(model);
+      const soft = softenGloss(model);
       for (const { color, to } of colorChanges(model, car.paint))
         color.copy(to);
       car.lamps = createCarLamps(model, disc, UNMIRRORED);
@@ -714,6 +715,7 @@ export function createFacade(
       const upstairs = car.spot.y >= UPPER;
       if (upstairs) model.traverse((node) => node.layers.set(UNMIRRORED));
       car.restore = () => {
+        soft();
         plain();
         if (upstairs) model.traverse((node) => node.layers.set(0));
       };
@@ -790,6 +792,31 @@ function letGo(car: Placed) {
   car.restore();
   car.restore = () => {};
   car.model = null;
+}
+
+/** The least roughness of what lamps shine on in the hall. */
+const LEAST_ROUGHNESS = 0.35;
+
+/**
+ * Paint and chrome smoother than this turn a lamp's reflection into a tiny spot
+ * so bright that the bloom makes a white glare of it. Returns how to put it back.
+ */
+function softenGloss(model: Object3D): () => void {
+  const undo: (() => void)[] = [];
+  eachMaterial(model, (material) => {
+    const m = material as MeshPhysicalMaterial;
+    if (!m.isMeshStandardMaterial) return;
+    const { roughness, clearcoatRoughness } = m;
+    m.roughness = Math.max(roughness, LEAST_ROUGHNESS);
+    // Only physical materials have a clear coat.
+    if (m.isMeshPhysicalMaterial)
+      m.clearcoatRoughness = Math.max(clearcoatRoughness, LEAST_ROUGHNESS);
+    undo.push(() => {
+      m.roughness = roughness;
+      if (m.isMeshPhysicalMaterial) m.clearcoatRoughness = clearcoatRoughness;
+    });
+  });
+  return () => undo.forEach((run) => run());
 }
 
 /**

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { listCardSpecs } from "@/lib/catalog/queries";
 import { CarCard } from "@/components/catalog/car-card";
 import { CarGridSkeleton } from "@/components/catalog/car-grid-skeleton";
+import { CompareBar } from "@/components/compare/compare-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -58,6 +59,7 @@ async function FavoriteCars() {
           </li>
         ))}
       </ul>
+      <CompareBar />
     </>
   );
 }

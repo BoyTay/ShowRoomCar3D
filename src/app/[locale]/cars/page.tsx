@@ -9,6 +9,7 @@ import { CarGridSkeleton } from "@/components/catalog/car-grid-skeleton";
 import { CarFilterForm, FILTERS_ID } from "@/components/catalog/car-filters";
 import { FilterChips } from "@/components/catalog/filter-chips";
 import { SortSelect } from "@/components/catalog/sort-select";
+import { CompareBar } from "@/components/compare/compare-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -167,6 +168,7 @@ async function CarsResults({
             ) : null}
           </nav>
         ) : null}
+        <CompareBar />
       </section>
     </div>
   );

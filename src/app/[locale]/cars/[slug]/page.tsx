@@ -14,6 +14,7 @@ import { LobbyGrid } from "@/components/lobby/lobby-grid";
 import { PanoramaViewer } from "@/components/catalog/panorama-viewer";
 import { Price } from "@/components/catalog/price";
 import { StatusBadge } from "@/components/catalog/status-badge";
+import { CompareToggle } from "@/components/compare/compare-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import {
   TestDrive,
@@ -346,6 +347,17 @@ async function CarDetailContent({ detail }: { detail: CarDetail }) {
             {car.is_published && car.status !== "sold" ? (
               <Suspense fallback={<TestDrivePlaceholder />}>
                 <TestDrive car={{ id: car.id, slug: car.slug, name }} />
+              </Suspense>
+            ) : null}
+            {car.is_published ? (
+              // Its own boundary, though it waits for nothing: see below.
+              <Suspense fallback={<div className="h-11 lg:h-9" />}>
+                <CompareToggle
+                  slug={car.slug}
+                  name={`${name} ${car.year}`}
+                  link
+                  className="pl-3"
+                />
               </Suspense>
             ) : null}
             <p

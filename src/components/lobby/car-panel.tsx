@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Suspense, useEffect, useRef } from "react";
 import { FavoriteButton } from "@/components/catalog/favorite-button";
+import { CompareToggle } from "@/components/compare/compare-toggle";
 import { PaintSample } from "@/components/paint-sample";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { getPathname, Link } from "@/i18n/navigation";
@@ -236,6 +237,7 @@ function CarPanelBody({ car }: { car: LobbyCar }) {
       ) : null}
 
       <div className="mt-auto flex flex-col gap-2">
+        <CompareToggle slug={car.slug} name={name} link className="pl-3" />
         {car.glbUrl ? (
           <Link
             href={`/cars/${car.slug}/3d${paint ? `?paint=${paint}` : ""}`}

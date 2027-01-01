@@ -189,7 +189,11 @@ function LobbyStage() {
   }, [mode, LobbyCanvas]);
 
   return (
-    <div className="contents" data-gate={mode === "2d" ? "flat" : phase}>
+    <div
+      className="contents"
+      data-gate={mode === "2d" ? "flat" : phase}
+      data-foot="tall"
+    >
       <LobbyHall active={inside}>
         {mode === "3d" && idle && LobbyCanvas ? (
           <FallbackBoundary

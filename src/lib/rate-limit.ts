@@ -33,6 +33,9 @@ const RULES = {
   orderCheck: [30, MINUTE],
   inquiry: [5, HOUR],
   inquiryAddress: [30, HOUR],
+  /** Messages of one customer: a fast writer fits, a script does not. */
+  chat: [20, MINUTE],
+  chatHour: [200, HOUR],
   booking: [20, HOUR],
   bookingCancel: [20, HOUR],
   /** Far above what a person does: stops a script on a stolen staff account. */

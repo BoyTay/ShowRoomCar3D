@@ -23,6 +23,7 @@ export function CompareBar({ className }: { className?: string }) {
   return (
     <section
       aria-label={t("bar")}
+      data-foot="tall"
       className={cn(
         "bg-card sticky bottom-4 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border p-3 shadow-lg sm:px-4",
         className,

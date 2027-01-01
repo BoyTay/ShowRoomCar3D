@@ -328,7 +328,8 @@
       "users": "Người dùng",
       "components": "Thành phần",
       "bookings": "Lịch lái thử",
-      "inquiries": "Câu hỏi của khách"
+      "inquiries": "Câu hỏi của khách",
+      "chats": "Chat với khách"
     },
     "home": {
       "title": "Tổng quan",
@@ -362,7 +363,9 @@
       "inquiries": "{count} câu hỏi mới của khách",
       "inquiriesText": "Khách đang chờ showroom trả lời",
       "erasures": "{count} yêu cầu xóa tài khoản",
-      "erasuresText": "Khách muốn xóa dữ liệu cá nhân"
+      "erasuresText": "Khách muốn xóa dữ liệu cá nhân",
+      "chats": "{count} khách đang chờ trả lời chat",
+      "chatsText": "Mở cuộc trò chuyện để trả lời"
     },
     "users": {
       "title": "Người dùng",
@@ -1440,5 +1443,60 @@
       "changed": "Người khác vừa đổi câu hỏi này. Trang vừa được tải lại.",
       "failed": "Chưa lưu được. Hãy thử lại."
     }
+  },
+  "Chat": {
+    "open": "{count, plural, =0 {Chat với showroom} other {Chat với showroom, # tin chưa đọc}}",
+    "title": "Chat với showroom",
+    "hours": "Nhân viên trả lời trong giờ mở cửa",
+    "close": "Đóng khung chat",
+    "loading": "Đang tải tin nhắn",
+    "empty": "Hãy viết câu hỏi của bạn về xe, đặt cọc hoặc lái thử.",
+    "guest": "Đăng nhập để chat với nhân viên và xem lại tin nhắn cũ. Bạn cũng có thể gửi câu hỏi mà không cần tài khoản.",
+    "signIn": "Đăng nhập để chat",
+    "contact": "Gửi câu hỏi",
+    "messages": "Tin nhắn",
+    "field": "Tin nhắn của bạn",
+    "placeholder": "Viết tin nhắn",
+    "send": "Gửi tin nhắn",
+    "seen": "đã xem",
+    "you": "Bạn:",
+    "from": {
+      "customer": "Khách:",
+      "staff": "Nhân viên:",
+      "bot": "Trợ lý tự động:"
+    },
+    "errors": {
+      "too_fast": "Bạn gửi quá nhanh. Vui lòng thử lại sau ít phút.",
+      "failed": "Tin nhắn chưa gửi được. Vui lòng thử lại.",
+      "forbidden": "Bạn không có quyền làm việc này.",
+      "offline": "Chưa tải được tin nhắn mới. Hãy tải lại trang."
+    }
+  },
+  "AdminChats": {
+    "title": "Chat với khách",
+    "intro": "Chọn một khách để đọc và trả lời. Tin nhắn mới tự hiện ra.",
+    "tabs": "Lọc cuộc trò chuyện",
+    "show": {
+      "open": "Chờ trả lời",
+      "closed": "Đã trả lời"
+    },
+    "empty": {
+      "open": "Không có khách nào đang chờ.",
+      "closed": "Chưa có cuộc trò chuyện nào đã trả lời."
+    },
+    "status": {
+      "open": "Khách đang chờ trả lời",
+      "closed": "Đã trả lời"
+    },
+    "answered": "Showroom: {text}",
+    "noMessages": "Chưa có tin nhắn.",
+    "firstPage": "Trang này trống. Về trang đầu",
+    "pageOf": "Trang {page} trên {pages}, {total} cuộc trò chuyện",
+    "prev": "Trang trước",
+    "next": "Trang sau",
+    "back": "Tất cả cuộc trò chuyện",
+    "settle": "Không cần trả lời",
+    "settled": "Đã chuyển sang mục Đã trả lời.",
+    "notSettled": "Chưa lưu được. Hãy thử lại."
   }
 }

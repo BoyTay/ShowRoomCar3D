@@ -3,6 +3,7 @@ import {
   IconChevronRight,
   IconLayoutGrid,
   IconMessageCircle,
+  IconMessages,
   IconReceipt2,
   IconReceiptRefund,
   IconUserMinus,
@@ -21,6 +22,7 @@ import { lacks } from "@/lib/admin/stock";
 import { countBookings } from "@/lib/bookings/queries";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { hasRole } from "@/lib/auth/roles";
+import { countChats } from "@/lib/chat/queries";
 import { countInquiries } from "@/lib/inquiries/queries";
 import { SPOT_IDS } from "@/lib/lobby/spots";
 
@@ -40,14 +42,16 @@ async function Overview() {
     getFormatter(),
   ]);
   if (!user || !hasRole(user.role, "staff")) notFound();
-  const [cars, orders, bookings, inquiries, erasures] = await Promise.all([
-    readStock(),
-    countOrders(),
-    countBookings(),
-    countInquiries(),
-    // Only an admin can do it, on a page only they can open.
-    hasRole(user.role, "admin") ? listErasureRequests() : [],
-  ]);
+  const [cars, orders, bookings, inquiries, chats, erasures] =
+    await Promise.all([
+      readStock(),
+      countOrders(),
+      countBookings(),
+      countInquiries(),
+      countChats("open"),
+      // Only an admin can do it, on a page only they can open.
+      hasRole(user.role, "admin") ? listErasureRequests() : [],
+    ]);
 
   const shown = cars.filter((c) => c.published).length;
   const worth = cars.reduce((sum, c) => sum + c.price, 0) / 1e9;
@@ -100,6 +104,13 @@ async function Overview() {
       icon: <IconMessageCircle />,
       title: t("inquiries", { count: inquiries.new }),
       text: t("inquiriesText"),
+    },
+    {
+      count: chats,
+      href: "/admin/chats",
+      icon: <IconMessages />,
+      title: t("chats", { count: chats }),
+      text: t("chatsText"),
     },
     {
       count: erasures.length,

@@ -70,6 +70,29 @@ test("hết 24 giờ trong lúc hỏi thì hỏi lại; hủy muộn mất cọc
     .update({ paid_at: new Date(Date.now() - 24 * 3_600_000).toISOString() })
     .eq("id", id)
     .throwOnError();
+  // A notification refreshes the page under the open question, which must not
+  // turn into the other one.
+  const paid = page.getByRole("definition", { includeHidden: true });
+  const before = await paid.allTextContents();
+  const { data: order } = await adminClient()
+    .from("orders")
+    .select("user_id")
+    .eq("id", id)
+    .single()
+    .throwOnError();
+  await expect(async () => {
+    await adminClient()
+      .from("notifications")
+      .insert({
+        user_id: order!.user_id,
+        type: "deposit_paid",
+        payload: { order_id: id },
+      })
+      .throwOnError();
+    await expect
+      .poll(() => paid.allTextContents(), { timeout: 2000 })
+      .not.toEqual(before);
+  }).toPass();
   const dialog = page.getByRole("alertdialog");
   await dialog.getByRole("button", { name: "Hủy và nhận lại" }).click();
   await expect(dialog.getByRole("alert")).toContainText("Vừa hết hạn 24 giờ");

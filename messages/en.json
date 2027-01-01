@@ -328,7 +328,8 @@
       "users": "Users",
       "components": "Components",
       "bookings": "Test drives",
-      "inquiries": "Customer questions"
+      "inquiries": "Customer questions",
+      "chats": "Customer chats"
     },
     "home": {
       "title": "Overview",
@@ -362,7 +363,9 @@
       "inquiries": "{count, plural, one {# new customer question} other {# new customer questions}}",
       "inquiriesText": "Customers are waiting for an answer",
       "erasures": "{count, plural, one {# account deletion request} other {# account deletion requests}}",
-      "erasuresText": "Customers who want their personal data deleted"
+      "erasuresText": "Customers who want their personal data deleted",
+      "chats": "{count, plural, one {# customer is waiting in the chat} other {# customers are waiting in the chat}}",
+      "chatsText": "Open the conversation to answer"
     },
     "users": {
       "title": "Users",
@@ -1440,5 +1443,60 @@
       "changed": "Someone else just changed this question. The page was reloaded.",
       "failed": "It was not saved. Please try again."
     }
+  },
+  "Chat": {
+    "open": "{count, plural, =0 {Chat with the showroom} one {Chat with the showroom, # unread message} other {Chat with the showroom, # unread messages}}",
+    "title": "Chat with the showroom",
+    "hours": "Our staff answer during opening hours",
+    "close": "Close the chat",
+    "loading": "Loading messages",
+    "empty": "Write your question about a car, a deposit or a test drive.",
+    "guest": "Sign in to chat with our staff and read earlier messages. You can also send a question without an account.",
+    "signIn": "Sign in to chat",
+    "contact": "Send a question",
+    "messages": "Messages",
+    "field": "Your message",
+    "placeholder": "Write a message",
+    "send": "Send message",
+    "seen": "seen",
+    "you": "You:",
+    "from": {
+      "customer": "Customer:",
+      "staff": "Staff:",
+      "bot": "Automatic assistant:"
+    },
+    "errors": {
+      "too_fast": "You are sending too fast. Please try again in a few minutes.",
+      "failed": "The message was not sent. Please try again.",
+      "forbidden": "You are not allowed to do this.",
+      "offline": "New messages could not be loaded. Please reload the page."
+    }
+  },
+  "AdminChats": {
+    "title": "Customer chats",
+    "intro": "Choose a customer to read and answer. New messages appear by themselves.",
+    "tabs": "Filter conversations",
+    "show": {
+      "open": "Waiting",
+      "closed": "Answered"
+    },
+    "empty": {
+      "open": "No customer is waiting.",
+      "closed": "No conversations are answered yet."
+    },
+    "status": {
+      "open": "The customer is waiting for an answer",
+      "closed": "Answered"
+    },
+    "answered": "Showroom: {text}",
+    "noMessages": "No messages yet.",
+    "firstPage": "This page is empty. Go to the first page",
+    "pageOf": "Page {page} of {pages}, {total} conversations",
+    "prev": "Previous page",
+    "next": "Next page",
+    "back": "All conversations",
+    "settle": "No answer needed",
+    "settled": "Moved to Answered.",
+    "notSettled": "It was not saved. Please try again."
   }
 }

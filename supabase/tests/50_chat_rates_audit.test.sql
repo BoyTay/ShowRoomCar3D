@@ -2,34 +2,31 @@ begin;
 \ir _helpers.psql
 select plan(14);
 
--- Conversations and messages -----------------------------------------------------------
-select tests.login_as('khach.a@showroom.test');
-select lives_ok(format($$insert into conversations (id, customer_id, kind)
-  values ('50000000-0000-0000-0000-000000000001', %L, 'staff')$$, tests.uid('khach.a@showroom.test')),
-  'customer opens own conversation');
+-- Conversations and messages: the server writes, each side reads -------------------------
+insert into conversations (id, customer_id, kind)
+  values ('50000000-0000-0000-0000-000000000001', tests.uid('khach.a@showroom.test'), 'staff');
+insert into messages (conversation_id, sender_type, sender_id, content)
+  values ('50000000-0000-0000-0000-000000000001', 'customer', tests.uid('khach.a@showroom.test'), 'Xin chào');
 select throws_ok(format($$insert into conversations (customer_id, kind) values (%L, 'staff')$$,
-  tests.uid('khach.b@showroom.test')), '42501', null, 'customer cannot open a conversation for someone else');
-select lives_ok(format($$insert into messages (conversation_id, sender_type, sender_id, content)
+  tests.uid('khach.a@showroom.test')), '23505', null, 'one conversation with staff per customer');
+select throws_ok($$insert into messages (conversation_id, sender_type, content)
+  values ('50000000-0000-0000-0000-000000000001', 'customer', '')$$, '23514', null, 'empty message is rejected');
+
+select tests.login_as('khach.a@showroom.test');
+select is((select count(*) from messages), 1::bigint, 'customer reads own messages');
+select throws_ok(format($$insert into conversations (customer_id, kind) values (%L, 'bot')$$,
+  tests.uid('khach.a@showroom.test')), '42501', null, 'customer cannot open a conversation past the server');
+select throws_ok(format($$insert into messages (conversation_id, sender_type, sender_id, content)
   values ('50000000-0000-0000-0000-000000000001', 'customer', %L, 'Xin chào')$$,
-  tests.uid('khach.a@showroom.test')), 'customer writes in own conversation');
-select throws_ok(format($$insert into messages (conversation_id, sender_type, sender_id, content)
-  values ('50000000-0000-0000-0000-000000000001', 'staff', %L, 'giả nhân viên')$$,
-  tests.uid('khach.a@showroom.test')), '42501', null, 'customer cannot post as staff');
-select throws_ok(format($$insert into messages (conversation_id, sender_type, sender_id, content)
-  values ('50000000-0000-0000-0000-000000000001', 'customer', %L, '')$$,
-  tests.uid('khach.a@showroom.test')), '23514', null, 'empty message is rejected');
+  tests.uid('khach.a@showroom.test')), '42501', null, 'customer cannot write past the server');
+select throws_ok('update messages set read_at = now()', '42501', null, 'customer cannot mark messages past the server');
 
 select tests.login_as('khach.b@showroom.test');
 select is((select count(*) from messages), 0::bigint, 'B cannot read A''s messages');
-select throws_ok(format($$insert into messages (conversation_id, sender_type, sender_id, content)
-  values ('50000000-0000-0000-0000-000000000001', 'customer', %L, 'xen ngang')$$,
-  tests.uid('khach.b@showroom.test')), '42501', null, 'B cannot write into A''s conversation');
+select is((select count(*) from conversations), 0::bigint, 'B cannot see A''s conversation');
 
 select tests.login_as('staff@showroom.test');
 select cmp_ok((select count(*) from messages), '>=', 1::bigint, 'staff reads conversations');
-select lives_ok(format($$insert into messages (conversation_id, sender_type, sender_id, content)
-  values ('50000000-0000-0000-0000-000000000001', 'staff', %L, 'Chào anh')$$,
-  tests.uid('staff@showroom.test')), 'staff replies');
 
 -- Exchange rates ---------------------------------------------------------------------
 select tests.logout();

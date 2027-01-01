@@ -3,6 +3,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense, ViewTransition } from "react";
+import { ChatBox } from "@/components/chat/chat-box";
 import { SettingsPanel } from "@/components/settings";
 import { SiteEffects } from "@/components/site-effects";
 import { SiteFooter } from "@/components/site-footer";
@@ -58,6 +59,9 @@ export default async function LocaleLayout({
           <SiteFooter />
           <Suspense fallback={null}>
             <SettingsPanel />
+          </Suspense>
+          <Suspense fallback={null}>
+            <ChatBox />
           </Suspense>
           <SiteEffects />
         </NextIntlClientProvider>

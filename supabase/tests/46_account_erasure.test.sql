@@ -69,7 +69,7 @@ select request_erasure(b) from ids;
 select is(erase_account(b, ad), 'erased', 'another customer') from ids;
 select is((select count(*) from auth.users, ids where id = b), 0::bigint, '... leaves nothing behind');
 select is((select count(*) from profiles, ids where id = b), 0::bigint, '... no profile either');
-select results_eq($$select details from audit_logs where action = 'account.erased' order by id$$,
+select results_eq($$select details from audit_logs, ids where action = 'account.erased' and entity_id in (a::text, b::text) order by id$$,
   $$values ('{"orders_kept": true}'::jsonb), ('{"orders_kept": false}'::jsonb)$$, 'both are on record, without names');
 
 select * from finish();

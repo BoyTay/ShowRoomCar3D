@@ -560,11 +560,34 @@
   z-index: 3;
 }
 
+/* Bars at the foot of the screen lift the chat's button. */
+body:has([data-foot]) {
+  --foot: 4.5rem;
+  @media (width < 40rem) {
+    &:has([data-foot="tall"]) {
+      --foot: 7.5rem;
+    }
+  }
+  @media (width >= 40rem) {
+    &:has([data-gate="inside"]) {
+      --foot: 9.5rem;
+    }
+  }
+}
+/* The 3D room has controls along its foot and its top: between them. */
+body:has([data-testid="car-room"]) {
+  --foot: 50dvh;
+}
+body:has([data-testid="lobby-car-panel"]) > [data-chat] {
+  display: none;
+}
+
 /* The admin has a frame of its own: no header or footer of the site. A page Next
    keeps for later is hidden with an inline style and does not count. */
 body:has([data-area="admin"]:not([style*="display"])) {
   & > header,
-  & > footer {
+  & > footer,
+  & > [data-chat] {
     display: none;
   }
   /* The settings open under the button of the admin's bar. */

@@ -2,7 +2,7 @@
 
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   cancelPaidOrder,
   type CancelState,
@@ -29,8 +29,17 @@ export function CancelPaid({
     cancelPaidOrder,
     null,
   );
+  // The page may refresh itself while the question is open. What the customer
+  // is about to agree to must not change under their finger: it stays as it was
+  // asked until the server has told them that the time ran out.
+  const [asked, setAsked] = useState(free);
+  const refund = state?.error === "too_late" ? free : asked;
   return (
-    <AlertDialog.Root>
+    <AlertDialog.Root
+      onOpenChange={(open) => {
+        if (open) setAsked(free);
+      }}
+    >
       <AlertDialog.Trigger render={<Button size="lg" variant="outline" />}>
         {tOrder("cancel")}
       </AlertDialog.Trigger>
@@ -41,7 +50,7 @@ export function CancelPaid({
             {t("title")}
           </AlertDialog.Title>
           <AlertDialog.Description className="leading-relaxed">
-            {t(free ? "askFree" : "askLate", { amount })}
+            {t(refund ? "askFree" : "askLate", { amount })}
           </AlertDialog.Description>
           {state ? (
             <Notice tone="error" role="alert">
@@ -53,14 +62,14 @@ export function CancelPaid({
             className="mt-1 flex flex-wrap justify-end gap-2.5"
           >
             <input type="hidden" name="orderId" value={orderId} />
-            <input type="hidden" name="refund" value={free ? "1" : "0"} />
+            <input type="hidden" name="refund" value={refund ? "1" : "0"} />
             <AlertDialog.Close
               render={<Button type="button" variant="outline" />}
             >
               {t("keep")}
             </AlertDialog.Close>
             <Button type="submit" variant="destructive" loading={pending}>
-              {t(free ? "confirmFree" : "confirmLate")}
+              {t(refund ? "confirmFree" : "confirmLate")}
             </Button>
           </form>
         </AlertDialog.Popup>

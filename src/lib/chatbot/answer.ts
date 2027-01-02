@@ -13,6 +13,7 @@ import { depositOf } from "@/lib/orders/state";
 import { SHOWROOM } from "@/lib/showroom";
 import { createPublicSupabase } from "@/lib/supabase/public";
 import { carsIn, ceilingOf, names, topicOf } from "./match";
+import { carsMeant, rankings } from "./rank";
 
 /** More would not fit in what the free model reads at once. */
 const MAX_CARS = 50;
@@ -92,6 +93,10 @@ export async function readKnowledge(locale: Locale) {
       name,
       model: row.car_models.name,
       price: row.price,
+      priceText: money(row.price),
+      topSpeed: specs?.top_speed_kmh ?? null,
+      accel: specs?.accel_0_100 ?? null,
+      power: specs?.horsepower ?? null,
       /** Null while the car can be bought. */
       taken: row.status === "available" ? null : status,
       short: line(short),
@@ -140,12 +145,21 @@ export async function readKnowledge(locale: Locale) {
      * For the language model. All there is to say about the cars being talked
      * about, less about the others: a free quota is counted in words.
      */
-    facts(talk: string): string {
+    facts(question: string, answers: string[], talk: string): string {
+      const meant = carsMeant(answers, known);
+      // Cars asked about by name are compared as they are.
+      const those = meant.length > 1 && named(question).length === 0;
       const line = (car: (typeof known)[number]) =>
         `- ${named(talk).includes(car) ? car.full : car.basic}`;
       return [
         `${t("cars")}\n${known.map(line).join("\n")}`,
         rows.length === MAX_CARS && t("moreCars"),
+        rankings("RANKING OF ALL CARS", known),
+        those &&
+          rankings(
+            'RANKING OF THE CARS LISTED EARLIER IN THIS CONVERSATION ("those", "trong số đó", "mấy xe đó")',
+            meant,
+          ),
         text.deposit,
         text.cancel,
         terms("refund.body"),

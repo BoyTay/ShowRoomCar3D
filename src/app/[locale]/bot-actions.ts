@@ -108,9 +108,17 @@ export async function askBot(input: unknown): Promise<BotResult> {
   try {
     const knowledge = await readKnowledge(locale);
     const talk = [...history.map(({ text }) => text), question].join("\n");
+    const answers = history.flatMap(({ from, text }) =>
+      from === "bot" ? [text] : [],
+    );
     const written =
       model && (await allow("botModel", who))
-        ? await askModel(question, history, knowledge.facts(talk), locale)
+        ? await askModel(
+            question,
+            history,
+            knowledge.facts(question, answers, talk),
+            locale,
+          )
         : null;
     const answer = written
       ? { ...written, text: knowledge.withStatus(written.text) }

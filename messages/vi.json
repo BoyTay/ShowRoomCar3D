@@ -240,7 +240,7 @@
     },
     "privacy": {
       "title": "Chính sách quyền riêng tư",
-      "body": "Chúng tôi chỉ thu thập email, họ tên, số điện thoại, lịch sử đơn và nội dung trao đổi cần cho việc tư vấn. Bạn có thể xem, sửa hoặc yêu cầu xoá dữ liệu của mình bất cứ lúc nào. Chúng tôi không lưu thông tin thẻ hay tài khoản ngân hàng."
+      "body": "Chúng tôi chỉ thu thập email, họ tên, số điện thoại, lịch sử đơn và nội dung trao đổi cần cho việc tư vấn. Bạn có thể xem, sửa hoặc yêu cầu xoá dữ liệu của mình bất cứ lúc nào. Chúng tôi không lưu thông tin thẻ hay tài khoản ngân hàng. Nếu bạn đồng ý dùng AI trong khung chat, câu hỏi gửi cho trợ lý tự động được chuyển tới nhà cung cấp AI ghi ở đó để viết câu trả lời; bạn có thể ngừng bất cứ lúc nào."
     }
   },
   "Account": {
@@ -1471,6 +1471,44 @@
       "forbidden": "Bạn không có quyền làm việc này.",
       "offline": "Chưa tải được tin nhắn mới. Hãy tải lại trang."
     }
+  },
+  "Chatbot": {
+    "tabs": {
+      "label": "Bạn muốn hỏi ai?",
+      "bot": "Trợ lý tự động",
+      "staff": "Nhân viên"
+    },
+    "empty": "Hỏi về xe đang bán, giá, đặt cọc, lái thử hoặc giờ mở cửa.",
+    "waiting": "Trợ lý đang trả lời…",
+    "note": "Trợ lý có thể sai. Giá và tình trạng đúng là trên trang xe.",
+    "handoff": "Hỏi nhân viên",
+    "consent": {
+      "title": "Dùng AI để trả lời?",
+      "text": "Câu hỏi của bạn trong khung này sẽ được gửi tới {provider}, một dịch vụ AI ở nước ngoài, để viết câu trả lời. Đừng ghi họ tên, số điện thoại hay thông tin riêng. Nếu không đồng ý, bạn vẫn nhận được câu trả lời soạn sẵn.",
+      "yes": "Đồng ý dùng AI",
+      "no": "Chỉ dùng câu trả lời soạn sẵn"
+    },
+    "using": "Đang dùng AI của {provider}.",
+    "stop": "Ngừng dùng AI",
+    "notUsing": "Đang dùng câu trả lời soạn sẵn.",
+    "start": "Dùng AI",
+    "errors": {
+      "too_fast": "Bạn hỏi quá nhanh. Vui lòng thử lại sau ít phút.",
+      "failed": "Trợ lý chưa trả lời được. Hãy thử lại hoặc hỏi nhân viên."
+    }
+  },
+  "BotAnswers": {
+    "cars": "Xe tại showroom:",
+    "moreCars": "Còn nhiều xe khác ở trang Xe đang bán.",
+    "price": "giá {price}",
+    "available": "đang bán, chưa có người đặt cọc",
+    "depositOf": "tiền cọc {amount}",
+    "torque": "mô-men xoắn {value, number} Nm",
+    "topSpeed": "tốc độ tối đa {value, number} km/h",
+    "deposit": "Để đặt cọc, bạn đăng nhập, mở trang của xe và bấm Đặt cọc, rồi thanh toán qua VNPay.",
+    "testDrive": "Để lái thử, bạn đăng nhập, mở trang của xe và bấm Đặt lịch lái thử. Mỗi lượt 1 giờ tại showroom, từ thứ hai đến thứ bảy, {from} đến {to}. Bạn đặt được trong {days} ngày tới và trước giờ hẹn ít nhất {notice} giờ. Lịch có hiệu lực khi nhân viên xác nhận.",
+    "staff": "Bạn có thể nhắn trực tiếp cho nhân viên. Nhân viên trả lời trong giờ mở cửa.",
+    "unknown": "Mình chưa có câu trả lời cho câu này. Nhân viên showroom có thể giúp bạn."
   },
   "AdminChats": {
     "title": "Chat với khách",

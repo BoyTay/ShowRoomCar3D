@@ -47,6 +47,13 @@ Website chỉ dùng cổng **thử nghiệm** (sandbox) của VNPay, không có 
 - Mọi lần hủy, hoàn tiền, ghi nhận đã bán và đổi quy định đều ghi vào `audit_logs`.
 - Đơn quá hạn được `pg_cron` đóng mỗi phút trong cơ sở dữ liệu (việc `expire-orders`).
 
+## Chatbot
+
+- Có `CHATBOT_API_KEY` ([tạo ở Groq](https://console.groq.com/keys)) thì trợ lý trả lời bằng AI, sau khi khách đồng ý. Không có khóa, hết hạn mức hoặc lỗi thì dùng câu trả lời soạn sẵn từ dữ liệu xe.
+- Đổi nhà cung cấp: đặt thêm `CHATBOT_API_URL` (dịch vụ theo kiểu chat completions của OpenAI), `CHATBOT_MODEL` và `CHATBOT_PROVIDER`. Tên ở biến cuối hiện cho khách khi xin đồng ý.
+- Câu trả lời của AI có số tiền hoặc phần trăm không nằm trong dữ liệu thì bị bỏ, khách nhận câu soạn sẵn.
+- Thử không cần khóa: `node scripts/fake-ai.mjs`, các biến nằm đầu tệp đó.
+
 ## Lịch lái thử
 
 - Khách đặt từ trang xe: mỗi lượt 1 giờ, thứ hai đến thứ bảy, 8:00 đến 17:00 (giờ Việt Nam), trước ít nhất 2 giờ và tối đa 14 ngày. Mỗi khách có tối đa 3 lịch sắp tới, mỗi xe một lịch.

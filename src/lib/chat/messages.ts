@@ -1,5 +1,7 @@
 /** Characters in one message. The database would take 4000. */
 export const MAX_MESSAGE = 1000;
+/** Characters in one question to the chatbot. */
+export const MAX_QUESTION = 500;
 /** The latest ones shown; older ones stay in the database. */
 export const SHOWN_MESSAGES = 100;
 

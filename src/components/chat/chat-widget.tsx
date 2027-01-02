@@ -5,25 +5,38 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { markChatSeen, sendMessage } from "@/app/[locale]/chat-actions";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Segmented } from "@/components/ui/segmented";
 import { Link } from "@/i18n/navigation";
-import { unseen } from "@/lib/chat/messages";
+import { MAX_QUESTION, unseen } from "@/lib/chat/messages";
+import { BotConsent } from "./bot-consent";
 import { Thread } from "./thread";
+import { useBotChat } from "./use-bot-chat";
 import { useLiveMessages } from "./use-live-messages";
 
-/** The button in the corner and the conversation it opens. */
+const TABS = ["bot", "staff"] as const;
+
+/** The button in the corner and what it opens: the assistant and the staff. */
 export function ChatWidget({
   signedIn,
+  provider,
   chat,
 }: {
   signedIn: boolean;
+  /** Who runs the assistant's language model; null: it has prepared answers only. */
+  provider: string | null;
   chat: { id: string; unread: number } | null;
 }) {
   const t = useTranslations("Chat");
+  const tb = useTranslations("Chatbot");
   const [open, setOpen] = useState(false);
   // The connection starts with the first opening and then stays, so that an
   // answer shows on the closed button too.
   const [used, setUsed] = useState(false);
   const [started, setStarted] = useState<string | null>(null);
+  // Who already writes with the staff comes back to them.
+  const [tab, setTab] = useState<(typeof TABS)[number]>(chat ? "staff" : "bot");
+  const [draft, setDraft] = useState("");
+  const bot = useBotChat(signedIn, provider);
   const conversation = chat?.id ?? started;
   const { messages, failed, reload } = useLiveMessages(conversation, used);
   const unread = messages
@@ -33,15 +46,26 @@ export function ChatWidget({
   const panel = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
 
-  const loading = conversation !== null && !messages && !failed;
+  const loading =
+    tab === "bot"
+      ? !bot.messages
+      : conversation !== null && !messages && !failed;
+  const focus = () => (field.current ?? panel.current)?.focus();
   useEffect(() => {
-    if (open) (field.current ?? panel.current)?.focus();
+    // Not away from the choice between the two, once it is being used.
+    const at = document.activeElement;
+    if (open && (at === panel.current || !panel.current?.contains(at))) focus();
   }, [open, loading]);
 
   const close = () => {
     setOpen(false);
     // The button is back once this has rendered.
     requestAnimationFrame(() => button.current?.focus());
+  };
+  const choose = (yes: boolean) => {
+    bot.choose(yes);
+    // The button that was pressed is gone.
+    requestAnimationFrame(focus);
   };
   const path = () => location.pathname + location.search;
 
@@ -73,11 +97,82 @@ export function ChatWidget({
               <IconX aria-hidden="true" />
             </Button>
           </div>
-          {signedIn ? (
+          <div className="border-b px-3 py-2">
+            <Segmented
+              label={tb("tabs.label")}
+              hideLabel
+              value={tab}
+              options={TABS.map((value) => ({
+                value,
+                label: tb(`tabs.${value}`),
+              }))}
+              onChange={setTab}
+            />
+          </div>
+          {tab === "bot" ? (
+            loading ? (
+              <p className="text-muted-foreground m-auto">{t("loading")}</p>
+            ) : bot.model === null && provider ? (
+              <BotConsent provider={provider} onChoose={choose} />
+            ) : (
+              <Thread
+                key="bot"
+                side="customer"
+                messages={bot.messages ?? []}
+                failed={false}
+                empty={tb("empty")}
+                field={field}
+                max={MAX_QUESTION}
+                waiting={tb("waiting")}
+                errors={{
+                  too_fast: tb("errors.too_fast"),
+                  failed: tb("errors.failed"),
+                }}
+                note={
+                  <>
+                    {bot.handoff ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          setDraft(bot.handoff ?? "");
+                          setTab("staff");
+                          requestAnimationFrame(focus);
+                        }}
+                      >
+                        {tb("handoff")}
+                      </Button>
+                    ) : null}
+                    <p className="text-muted-foreground text-sm">
+                      {tb("note")}{" "}
+                      {provider ? (
+                        <>
+                          {bot.model
+                            ? tb("using", { provider })
+                            : tb("notUsing")}{" "}
+                          <button
+                            type="button"
+                            className="text-foreground underline underline-offset-4"
+                            onClick={() => bot.choose(!bot.model)}
+                          >
+                            {bot.model ? tb("stop") : tb("start")}
+                          </button>
+                        </>
+                      ) : null}
+                    </p>
+                  </>
+                }
+                onSend={bot.ask}
+                onSeen={async () => {}}
+              />
+            )
+          ) : signedIn ? (
             loading ? (
               <p className="text-muted-foreground m-auto">{t("loading")}</p>
             ) : (
               <Thread
+                key="staff"
+                draft={draft}
                 side="customer"
                 messages={messages ?? []}
                 failed={failed}
@@ -89,6 +184,7 @@ export function ChatWidget({
                   // In this order, or "loading" would take the field away.
                   await reload(result.conversation);
                   setStarted(result.conversation);
+                  setDraft("");
                   return null;
                 }}
                 onSeen={markChatSeen}
@@ -129,6 +225,7 @@ export function ChatWidget({
             onClick={() => {
               setUsed(true);
               setOpen(true);
+              void bot.start();
             }}
           >
             <IconMessageCircle aria-hidden="true" className="size-6" />

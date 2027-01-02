@@ -51,3 +51,21 @@ export const vnpayEnv = () =>
     payUrl: process.env.VNPAY_PAY_URL,
     apiUrl: process.env.VNPAY_API_URL,
   });
+
+const chatbotEnvSchema = z.object({
+  key: optional,
+  // Any service that speaks the same language as OpenAI's chat completions.
+  url: urlOr("https://api.groq.com/openai/v1/chat/completions"),
+  model: z.preprocess(orUnset, z.string().default("openai/gpt-oss-120b")),
+  /** Shown to the customer, who agrees to send the questions there. */
+  provider: z.preprocess(orUnset, z.string().default("Groq")),
+});
+
+/** The chatbot's language model. Without a key it has its prepared answers. */
+export const chatbotEnv = () =>
+  chatbotEnvSchema.parse({
+    key: process.env.CHATBOT_API_KEY,
+    url: process.env.CHATBOT_API_URL,
+    model: process.env.CHATBOT_MODEL,
+    provider: process.env.CHATBOT_PROVIDER,
+  });

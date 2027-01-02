@@ -42,13 +42,19 @@ test("khách thấy chuông báo ngay khi nhân viên xác nhận lịch lái th
     .throwOnError();
 
   await signIn(page, GUEST_A);
-  const connected = page.waitForEvent("websocket").then((socket) =>
-    // The database confirms that it listens for this customer's rows.
-    socket.waitForEvent("framereceived", {
-      predicate: ({ payload }) =>
-        String(payload).includes("Subscribed to PostgreSQL"),
-    }),
-  );
+  // The database confirms that it listens for this customer's rows. Only on the
+  // page under test: the one after signing in may still open a socket of its own.
+  const connected = new Promise<void>((resolve) => {
+    page.on("websocket", (socket) =>
+      socket.on("framereceived", ({ payload }) => {
+        if (
+          String(payload).includes("Subscribed to PostgreSQL") &&
+          new URL(page.url()).pathname === "/cars"
+        )
+          resolve();
+      }),
+    );
+  });
   await page.goto("/cars");
   const bell = page
     .getByRole("banner")

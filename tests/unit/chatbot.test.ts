@@ -5,6 +5,7 @@ vi.mock("server-only", () => ({}));
 import { onlyKnownAmounts } from "@/lib/chatbot/guard";
 import { carsIn, ceilingOf, names, topicOf } from "@/lib/chatbot/match";
 import { askModel, modelProvider } from "@/lib/chatbot/model";
+import { carsMeant, rankings } from "@/lib/chatbot/rank";
 
 describe("topicOf", () => {
   it.each([
@@ -60,6 +61,36 @@ describe("names", () => {
   it("sees through other hyphens and never takes part of a word", () => {
     expect(names("Nissan GT\u2011R 2008", "GT-R")).toBe(true);
     expect(names("Audi R80", "R8")).toBe(false);
+  });
+});
+
+describe("rankings", () => {
+  const car = (model: string, price: number, topSpeed: number | null) => ({
+    name: `Brand ${model}`,
+    model,
+    price,
+    priceText: `${price} ₫`,
+    taken: model === "Nox" ? "Đã đặt cọc" : null,
+    topSpeed,
+    accel: null,
+    power: null,
+  });
+  const cars = [car("Vesper", 22, 341), car("Urus", 13, 305), car("Nox", 9, 0)];
+  it("means the last answer that listed several cars", () => {
+    const answers = ["Brand Vesper, Brand Nox", "Urus: 13 ₫\nNox: 9 ₫", "Urus"];
+    expect(carsMeant(answers, cars).map(({ model }) => model)).toEqual([
+      "Urus",
+      "Nox",
+    ]);
+    expect(carsMeant(["Urus"], cars)).toEqual([]);
+  });
+  it("puts the cars in order, leaves out what is not known, says who is taken", () => {
+    const text = rankings("THOSE", [...cars, car("Lumen", 7, null)]);
+    expect(text).toContain(
+      "Fastest (top speed): Brand Vesper (341 km/h); Brand Urus (305 km/h); Brand Nox (0 km/h, Đã đặt cọc)\n",
+    );
+    expect(text).toContain("Cheapest: Brand Lumen (7 ₫); Brand Nox (9 ₫, Đã");
+    expect(text).not.toContain("Most powerful");
   });
 });
 

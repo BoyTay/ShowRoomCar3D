@@ -12,7 +12,7 @@ import { getDepositSettings } from "@/lib/orders/queries";
 import { depositOf } from "@/lib/orders/state";
 import { SHOWROOM } from "@/lib/showroom";
 import { createPublicSupabase } from "@/lib/supabase/public";
-import { carsIn, topicOf } from "./match";
+import { carsIn, ceilingOf, names, topicOf } from "./match";
 
 /** More would not fit in what the free model reads at once. */
 const MAX_CARS = 50;
@@ -65,27 +65,38 @@ export async function readKnowledge(locale: Locale) {
       specs?.accel_0_100 != null &&
         cars("facts.accel", { value: specs.accel_0_100 }),
     ];
-    const more = [
-      row.status === "available" &&
-        t("depositOf", {
-          amount: money(depositOf(row.price, deposit.rate, deposit.max).amount),
-        }),
+    const basic = [
       cars(`filters.bodyTypes.${row.car_models.body_type}`),
       cars(`filters.fuels.${row.fuel_type}`),
       row.condition === "new"
         ? cars("facts.new")
         : cars("facts.mileage", { value: row.mileage_km }),
-      specs?.torque_nm != null && t("torque", { value: specs.torque_nm }),
       specs?.top_speed_kmh != null &&
         t("topSpeed", { value: specs.top_speed_kmh }),
+    ];
+    const more = [
+      // Said of a reserved car too: left out, the model fills it in itself.
+      row.status === "available"
+        ? t("depositOf", {
+            amount: money(
+              depositOf(row.price, deposit.rate, deposit.max).amount,
+            ),
+          })
+        : t("noDeposit"),
+      specs?.torque_nm != null && t("torque", { value: specs.torque_nm }),
       specs?.transmission,
     ];
     const line = (parts: unknown[]) =>
       `${name}: ${parts.filter(Boolean).join(", ")}.`;
     return {
       name,
+      model: row.car_models.name,
+      price: row.price,
+      /** Null while the car can be bought. */
+      taken: row.status === "available" ? null : status,
       short: line(short),
-      full: line([...short, ...more]),
+      basic: line([...short, ...basic]),
+      full: line([...short, ...basic, ...more]),
     };
   });
 
@@ -117,26 +128,63 @@ export async function readKnowledge(locale: Locale) {
     ].join("\n"),
   };
 
+  const named = (talk: string) => [
+    ...new Set([
+      ...carsIn(talk, known),
+      ...known.filter((car) => names(talk, car.model)),
+    ]),
+  ];
+
   return {
-    facts: [
-      `${t("cars")}\n${known.map((car) => `- ${car.full}`).join("\n")}`,
-      rows.length === MAX_CARS && t("moreCars"),
-      text.deposit,
-      text.cancel,
-      terms("refund.body"),
-      terms("sandbox"),
-      text.testDrive,
-      text.contact,
-    ]
-      .filter(Boolean)
-      .join("\n\n"),
+    /**
+     * For the language model. All there is to say about the cars being talked
+     * about, less about the others: a free quota is counted in words.
+     */
+    facts(talk: string): string {
+      const line = (car: (typeof known)[number]) =>
+        `- ${named(talk).includes(car) ? car.full : car.basic}`;
+      return [
+        `${t("cars")}\n${known.map(line).join("\n")}`,
+        rows.length === MAX_CARS && t("moreCars"),
+        text.deposit,
+        text.cancel,
+        terms("refund.body"),
+        terms("sandbox"),
+        text.testDrive,
+        text.contact,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+    },
+
+    /** Adds what an answer leaves out: that a car it names is taken. */
+    withStatus(answer: string): string {
+      const lines = answer.split("\n");
+      const missing = known.filter(
+        (car) =>
+          car.taken &&
+          lines.some(
+            (line) =>
+              names(line, car.model) &&
+              !line.toLowerCase().includes(car.taken!.toLowerCase()),
+          ),
+      );
+      return [
+        answer,
+        ...missing.map((car) =>
+          t("taken", { name: car.name, status: car.taken! }),
+        ),
+      ].join("\n");
+    },
 
     /** A prepared answer to a common question; anything else goes to the staff. */
     prepared(question: string): { text: string; handoff: boolean } {
       const topic = topicOf(question);
       if (topic === "staff") return { text: t("staff"), handoff: true };
-      const named = carsIn(question, known).slice(0, LISTED);
-      const about = named.map((car) => car.full).join("\n");
+      const about = named(question)
+        .slice(0, LISTED)
+        .map((car) => car.full)
+        .join("\n");
       if (topic === "deposit" || topic === "cancel" || topic === "testDrive")
         return {
           text: [about, text[topic]].filter(Boolean).join("\n\n"),
@@ -144,12 +192,14 @@ export async function readKnowledge(locale: Locale) {
         };
       if (about) return { text: about, handoff: false };
       if (topic === "contact") return { text: text.contact, handoff: false };
-      if (topic === "cars")
+      const ceiling = ceilingOf(question);
+      const fitting = known.filter((car) => car.price <= (ceiling ?? Infinity));
+      if ((topic === "cars" || ceiling) && fitting.length > 0)
         return {
           text: [
             t("cars"),
-            ...known.slice(0, LISTED).map((car) => car.short),
-            known.length > LISTED && t("moreCars"),
+            ...fitting.slice(0, LISTED).map((car) => car.short),
+            fitting.length > LISTED && t("moreCars"),
           ]
             .filter(Boolean)
             .join("\n"),

@@ -388,11 +388,26 @@ export function Facade({
     }
   }
 
+  /** The car under the mouse, and everything that stands over the cars. */
+  function point(facade: Scene) {
+    if (mouse.current && !dragging.current)
+      pointAt(store, pointed, facade.carAt(mouse.current.x, mouse.current.y));
+    followLabel(facade);
+    followDots(facade);
+  }
+
   useFrame((_, delta) => {
     const facade = scene.current;
     if (!facade) return;
     const flew = facade.flying();
-    if (!facade.frame(still ? 0 : Math.min(delta, LONGEST_FRAME))) return;
+    const drew = facade.frame(still ? 0 : Math.min(delta, LONGEST_FRAME));
+    // Made anew, for a simpler hall: a slow machine takes many seconds, and the
+    // last picture stays until then. Its cars can still be pointed at.
+    if (!drew && facade.inside() && gate.getState().drawn) {
+      camera.updateMatrixWorld();
+      point(facade);
+    }
+    if (!drew) return;
     if (flew && !facade.flying()) store.getState().setCameraMoving(false);
     const s = gate.getState();
     if (!s.drawn) {
@@ -401,10 +416,7 @@ export function Facade({
     }
     if (facade.inside()) {
       if (s.veil) s.setVeil(false);
-      if (mouse.current && !dragging.current)
-        pointAt(store, pointed, facade.carAt(mouse.current.x, mouse.current.y));
-      followLabel(facade);
-      followDots(facade);
+      point(facade);
     }
     const walked = facade.walked();
     if (walked !== null && !facade.inside()) {

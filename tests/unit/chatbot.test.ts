@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { onlyKnownAmounts } from "@/lib/chatbot/guard";
-import { carsIn, topicOf } from "@/lib/chatbot/match";
+import { carsIn, ceilingOf, names, topicOf } from "@/lib/chatbot/match";
 import { askModel, modelProvider } from "@/lib/chatbot/model";
 
 describe("topicOf", () => {
@@ -42,6 +42,24 @@ describe("carsIn", () => {
   });
   it("finds none when none is named", () => {
     expect(names("Có xe GT nào không?")).toEqual([]);
+  });
+});
+
+describe("ceilingOf", () => {
+  it.each([
+    ["Có xe nào dưới 20 tỷ?", 20e9],
+    ["xe duoi 1,5 ty", 1.5e9],
+    ["Anything under 900 million?", 900e6],
+    ["Xe 20 tỷ có không?", null],
+  ])("%s", (question, ceiling) => {
+    expect(ceilingOf(question)).toBe(ceiling);
+  });
+});
+
+describe("names", () => {
+  it("sees through other hyphens and never takes part of a word", () => {
+    expect(names("Nissan GT\u2011R 2008", "GT-R")).toBe(true);
+    expect(names("Audi R80", "R8")).toBe(false);
   });
 });
 
@@ -114,8 +132,19 @@ describe("askModel", () => {
     expect(await ask()).toBeNull();
     fetched.mockResolvedValue(new Response("", { status: 429 }));
     expect(await ask()).toBeNull();
+    // One try for each model.
+    expect(fetched).toHaveBeenCalledTimes(4);
     fetched.mockRejectedValue(new Error("timeout"));
     expect(await ask()).toBeNull();
+  });
+  it("asks the next model when a quota is used up", async () => {
+    answers("Dạ còn.");
+    fetched.mockResolvedValueOnce(new Response("", { status: 429 }));
+    expect(await ask()).toEqual({ text: "Dạ còn.", handoff: false });
+    const models = fetched.mock.calls.map(
+      ([, init]) => JSON.parse(init.body).model,
+    );
+    expect(new Set(models).size).toBe(2);
   });
   it("is off without a key", async () => {
     vi.stubEnv("CHATBOT_API_KEY", "");

@@ -19,6 +19,9 @@ function answer(messages) {
     return "Showroom bán cho bạn với giá 1.000.000 ₫.";
   if (question.includes("trả góp"))
     return "Nhân viên sẽ tư vấn trả góp cho bạn. [STAFF]";
+  // A car somebody reserved, without saying so.
+  const taken = /^- (.+?): .*Đã đặt cọc/m.exec(messages[0].content)?.[1];
+  if (question.includes("đã cọc")) return `Showroom có ${taken}.`;
   return `Trả lời từ AI, lượt ${messages.length - 1}. ${firstCar}.`;
 }
 

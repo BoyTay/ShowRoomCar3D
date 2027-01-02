@@ -462,6 +462,39 @@ test("nhãn xe khi focus, đổi tiền tệ và rê chuột", async ({ page }) 
     .not.toBe("pointer");
 });
 
+test("nhãn xe vẫn hiện khi sảnh đang dựng lại bản nhẹ hơn", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __decline?: () => void; __busy?: boolean };
+    // The flag's steps (see CanvasGuard), taken by hand.
+    const every = window.setInterval.bind(window);
+    window.setInterval = ((run: () => void, ms?: number) => {
+      if (ms !== 800) return every(run, ms);
+      w.__decline = run;
+      return 0;
+    }) as typeof window.setInterval;
+    // A graphics card that does not get to the end of its work.
+    const ask = WebGL2RenderingContext.prototype.getSyncParameter;
+    WebGL2RenderingContext.prototype.getSyncParameter = function (sync, name) {
+      return w.__busy ? this.UNSIGNALED : ask.call(this, sync, name);
+    };
+  });
+  await openHall(page, "/?adapt=force-decline");
+  await expect(hall(page)).toHaveAttribute("data-camera-moving", "false");
+  await page.evaluate(() => {
+    const w = window as unknown as { __decline: () => void; __busy: boolean };
+    w.__busy = true;
+    w.__decline();
+  });
+  await expect(page.locator('[data-quality="low"]')).toHaveCount(1);
+  const box = (await page.getByTestId("lobby-canvas").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+    steps: 4,
+  });
+  await expect(page.getByTestId("lobby-label")).toBeVisible();
+});
+
 // Kịch bản 1: picking a car opens its panel and moves the URL to its page.
 const SOLVANE = "solvane-aria-gt-2025";
 const SOLVANE_NAME = "Solvane Aria GT 2025";

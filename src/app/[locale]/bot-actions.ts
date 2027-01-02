@@ -107,10 +107,14 @@ export async function askBot(input: unknown): Promise<BotResult> {
 
   try {
     const knowledge = await readKnowledge(locale);
-    const answer =
-      (model && (await allow("botModel", who))
-        ? await askModel(question, history, knowledge.facts, locale)
-        : null) ?? knowledge.prepared(question);
+    const talk = [...history.map(({ text }) => text), question].join("\n");
+    const written =
+      model && (await allow("botModel", who))
+        ? await askModel(question, history, knowledge.facts(talk), locale)
+        : null;
+    const answer = written
+      ? { ...written, text: knowledge.withStatus(written.text) }
+      : knowledge.prepared(question);
     if (user)
       await remember(user.id, question, askedAt, answer).catch((error) =>
         console.error("bot chat not kept", error),

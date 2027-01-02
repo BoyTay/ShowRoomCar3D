@@ -13,7 +13,7 @@ const TOPICS = [
   ["staff", /\b(nhan vien|tu van vien|nguoi that|staff|human|real person)\b/],
   [
     "cancel",
-    /\b(hoan (tien|coc|lai)|huy|mat coc|refund(s|ed|able)?|cancel(s|led|ling)?)\b/,
+    /\b(hoan (tien|coc|lai)|huy|doi y|mat coc|refund(s|ed|able)?|cancel(s|led|ling)?|change my mind)\b/,
   ],
   ["deposit", /\b(coc|deposits?|reserve|giu xe)\b/],
   ["testDrive", /\b(lai thu|chay thu|test drives?|try the car)\b/],
@@ -53,4 +53,24 @@ export function carsIn<T extends { name: string }>(
   return best === 0
     ? []
     : scored.filter(({ score }) => score === best).map(({ car }) => car);
+}
+
+/** Whether a text names this model, however its hyphens are written. */
+export const names = (text: string, model: string) =>
+  ` ${plain(text)} `.includes(` ${plain(model)} `);
+
+const AT_MOST =
+  /(?:duoi|toi da|khong qua|under|below|less than|up to)\s+(\d+(?:[.,]\d+)?)\s*(ty|ti|trieu|billion|million)\b/;
+
+/** "dưới 1,5 tỷ" is 1500000000; null when a question sets no ceiling. */
+export function ceilingOf(question: string): number | null {
+  const text = question
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/đ/g, "d");
+  const [, amount, unit] = AT_MOST.exec(text) ?? [];
+  if (!amount || !unit) return null;
+  const size = unit === "trieu" || unit === "million" ? 1e6 : 1e9;
+  return Number(amount.replace(",", ".")) * size;
 }

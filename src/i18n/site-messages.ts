@@ -16,6 +16,7 @@ const SERVER_ONLY = [
   "AdminHall",
   "AdminInquiries",
   "AdminOrders",
+  "BotAnswers",
   "Footer",
   "Legal",
   "Metadata",

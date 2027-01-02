@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+import { FAKE_AI_ENV } from "./scripts/fake-ai.mjs";
 import { FAKE_VNPAY_ENV } from "./scripts/fake-vnpay.mjs";
 
 // Local runs read the Supabase keys from .env.local; CI exports them instead.
@@ -37,7 +38,7 @@ export default defineConfig({
     },
   ],
   // Tests run against the production build: `npm run build` first.
-  // The payment gateway is a stand-in, never the real one.
+  // The payment gateway and the language model are stand-ins, never the real ones.
   webServer: [
     {
       command: "node scripts/fake-vnpay.mjs",
@@ -45,8 +46,13 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
     },
     {
+      command: "node scripts/fake-ai.mjs",
+      url: "http://localhost:4011",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
       command: "npm run start",
-      env: FAKE_VNPAY_ENV,
+      env: { ...FAKE_VNPAY_ENV, ...FAKE_AI_ENV },
       url: "http://localhost:3000",
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,

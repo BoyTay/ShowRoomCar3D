@@ -42,6 +42,7 @@ Kiểm ngày 2026-12-28: `sandbox.vnpayment.vn` trả lời máy chủ ở Việ
 | `SUPABASE_SECRET_KEY` | **không** | `.env.local` | như trên | |
 | `CRON_SECRET` | **không** | `.env.local` | Production | `CRON_SECRET` |
 | `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` | **không** | `.env.local` (để trống thì nút Đặt cọc khoá) | Production, khoá thử nghiệm | (không) |
+| `CHATBOT_API_KEY` | **không** | `.env.local` (để trống thì chatbot chỉ dùng câu trả lời soạn sẵn) | Production | (không) |
 
 Dùng **publishable key** (`sb_publishable_…`) và **secret key** (`sb_secret_…`) mới trong Dashboard → Project Settings → API Keys, không dùng `anon`/`service_role` JWT cũ. Lấy giá trị local bằng `npx supabase status`.
 

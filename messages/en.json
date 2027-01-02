@@ -240,7 +240,7 @@
     },
     "privacy": {
       "title": "Privacy policy",
-      "body": "We only collect your email, name, phone number, order history and conversations needed to advise you. You can view, edit or ask us to delete your data at any time. We never store card or bank account details."
+      "body": "We only collect your email, name, phone number, order history and conversations needed to advise you. You can view, edit or ask us to delete your data at any time. We never store card or bank account details. If you agree to use AI in the chat box, your questions to the automatic assistant are passed to the AI provider named there to write the answers; you can stop at any time."
     }
   },
   "Account": {
@@ -1471,6 +1471,44 @@
       "forbidden": "You are not allowed to do this.",
       "offline": "New messages could not be loaded. Please reload the page."
     }
+  },
+  "Chatbot": {
+    "tabs": {
+      "label": "Who would you like to ask?",
+      "bot": "Automatic assistant",
+      "staff": "Staff"
+    },
+    "empty": "Ask about the cars for sale, prices, deposits, test drives or opening hours.",
+    "waiting": "The assistant is answering…",
+    "note": "The assistant can be wrong. The car's page has the correct price and status.",
+    "handoff": "Ask the staff",
+    "consent": {
+      "title": "Use AI for the answers?",
+      "text": "What you ask here will be sent to {provider}, an AI service abroad, to write the answer. Do not include your name, phone number or other private details. If you do not agree, you still get prepared answers.",
+      "yes": "Agree to use AI",
+      "no": "Prepared answers only"
+    },
+    "using": "Using AI from {provider}.",
+    "stop": "Stop using AI",
+    "notUsing": "Using prepared answers.",
+    "start": "Use AI",
+    "errors": {
+      "too_fast": "You are asking too fast. Please try again in a few minutes.",
+      "failed": "The assistant could not answer. Try again or ask the staff."
+    }
+  },
+  "BotAnswers": {
+    "cars": "Cars at the showroom:",
+    "moreCars": "There are more cars on the Cars page.",
+    "price": "price {price}",
+    "available": "for sale, no deposit taken yet",
+    "depositOf": "deposit {amount}",
+    "torque": "torque {value, number} Nm",
+    "topSpeed": "top speed {value, number} km/h",
+    "deposit": "To pay a deposit, sign in, open the car's page and choose Reserve with deposit, then pay with VNPay.",
+    "testDrive": "For a test drive, sign in, open the car's page and choose Book a test drive. Each one takes 1 hour at the showroom, Monday to Saturday, {from} to {to}. You can book up to {days} days ahead and at least {notice} hours before. The visit is set once our staff confirm it.",
+    "staff": "You can write to our staff directly. They answer during opening hours.",
+    "unknown": "I have no answer to this one. Our staff can help you."
   },
   "AdminChats": {
     "title": "Customer chats",

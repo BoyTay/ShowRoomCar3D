@@ -1,0 +1,161 @@
+import "server-only";
+import { getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
+import {
+  DAYS_AHEAD,
+  FIRST_HOUR,
+  LAST_HOUR,
+  NOTICE_HOURS,
+} from "@/lib/bookings/slots";
+import { formatMoney } from "@/lib/money";
+import { getDepositSettings } from "@/lib/orders/queries";
+import { depositOf } from "@/lib/orders/state";
+import { SHOWROOM } from "@/lib/showroom";
+import { createPublicSupabase } from "@/lib/supabase/public";
+import { carsIn, topicOf } from "./match";
+
+/** More would not fit in what the free model reads at once. */
+const MAX_CARS = 50;
+/** As many as a small window shows well. */
+const LISTED = 12;
+
+/**
+ * Published cars as any guest may see them. Read anew for each question: an
+ * answer must not call a car available that was reserved a minute ago.
+ */
+async function readCars() {
+  const { data, error } = await createPublicSupabase()
+    .from("cars")
+    .select(
+      "year, price, status, condition, fuel_type, mileage_km, car_models!inner(name, body_type, brands!inner(name)), car_specs(horsepower, torque_nm, top_speed_kmh, accel_0_100, transmission)",
+    )
+    .eq("is_published", true)
+    // The enum's order: available first, sold last.
+    .order("status")
+    .order("price")
+    .limit(MAX_CARS);
+  if (error) throw new Error("chatbot cars read failed", { cause: error });
+  return data;
+}
+
+/** What the assistant knows, and its answers without a language model. */
+export async function readKnowledge(locale: Locale) {
+  const [t, terms, footer, cars, rows, deposit] = await Promise.all([
+    getTranslations({ locale, namespace: "BotAnswers" }),
+    getTranslations({ locale, namespace: "DepositTerms" }),
+    getTranslations({ locale, namespace: "Footer" }),
+    getTranslations({ locale, namespace: "Cars" }),
+    readCars(),
+    getDepositSettings(),
+  ]);
+  const money = (vnd: number) => formatMoney(vnd, "VND", locale);
+
+  const known = rows.map((row) => {
+    const specs = row.car_specs;
+    const name = `${row.car_models.brands.name} ${row.car_models.name} ${row.year}`;
+    const status =
+      row.status === "available"
+        ? t("available")
+        : cars(`status.${row.status}`);
+    const short = [
+      t("price", { price: money(row.price) }),
+      status,
+      specs?.horsepower != null &&
+        cars("facts.horsepower", { value: specs.horsepower }),
+      specs?.accel_0_100 != null &&
+        cars("facts.accel", { value: specs.accel_0_100 }),
+    ];
+    const more = [
+      row.status === "available" &&
+        t("depositOf", {
+          amount: money(depositOf(row.price, deposit.rate, deposit.max).amount),
+        }),
+      cars(`filters.bodyTypes.${row.car_models.body_type}`),
+      cars(`filters.fuels.${row.fuel_type}`),
+      row.condition === "new"
+        ? cars("facts.new")
+        : cars("facts.mileage", { value: row.mileage_km }),
+      specs?.torque_nm != null && t("torque", { value: specs.torque_nm }),
+      specs?.top_speed_kmh != null &&
+        t("topSpeed", { value: specs.top_speed_kmh }),
+      specs?.transmission,
+    ];
+    const line = (parts: unknown[]) =>
+      `${name}: ${parts.filter(Boolean).join(", ")}.`;
+    return {
+      name,
+      short: line(short),
+      full: line([...short, ...more]),
+    };
+  });
+
+  const values = {
+    percent: new Intl.NumberFormat(locale, {
+      style: "percent",
+      maximumFractionDigits: 2,
+    }).format(deposit.rate),
+    max: money(deposit.max),
+    minutes: deposit.holdMinutes,
+  };
+  const text = {
+    deposit: [
+      t("deposit"),
+      terms("amount.body", values),
+      terms("hold.body", values),
+    ].join("\n"),
+    cancel: [terms("cancel.body"), terms("showroom.body")].join("\n"),
+    testDrive: t("testDrive", {
+      from: `${FIRST_HOUR}:00`,
+      to: `${LAST_HOUR + 1}:00`,
+      days: DAYS_AHEAD,
+      notice: NOTICE_HOURS,
+    }),
+    contact: [
+      `${footer("address")}: ${footer("addressText")}.`,
+      `${footer("phone")}: ${SHOWROOM.phoneShown}.`,
+      `${footer("hours")}: ${footer("hoursText")}`,
+    ].join("\n"),
+  };
+
+  return {
+    facts: [
+      `${t("cars")}\n${known.map((car) => `- ${car.full}`).join("\n")}`,
+      rows.length === MAX_CARS && t("moreCars"),
+      text.deposit,
+      text.cancel,
+      terms("refund.body"),
+      terms("sandbox"),
+      text.testDrive,
+      text.contact,
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
+
+    /** A prepared answer to a common question; anything else goes to the staff. */
+    prepared(question: string): { text: string; handoff: boolean } {
+      const topic = topicOf(question);
+      if (topic === "staff") return { text: t("staff"), handoff: true };
+      const named = carsIn(question, known).slice(0, LISTED);
+      const about = named.map((car) => car.full).join("\n");
+      if (topic === "deposit" || topic === "cancel" || topic === "testDrive")
+        return {
+          text: [about, text[topic]].filter(Boolean).join("\n\n"),
+          handoff: false,
+        };
+      if (about) return { text: about, handoff: false };
+      if (topic === "contact") return { text: text.contact, handoff: false };
+      if (topic === "cars")
+        return {
+          text: [
+            t("cars"),
+            ...known.slice(0, LISTED).map((car) => car.short),
+            known.length > LISTED && t("moreCars"),
+          ]
+            .filter(Boolean)
+            .join("\n"),
+          handoff: false,
+        };
+      return { text: t("unknown"), handoff: true };
+    },
+  };
+}

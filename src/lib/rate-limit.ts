@@ -7,6 +7,7 @@ import { createAdminSupabase } from "@/lib/supabase/admin";
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
 
 /**
  * How many tries in how many seconds. Phones on one network often share an
@@ -36,6 +37,11 @@ const RULES = {
   /** Messages of one customer: a fast writer fits, a script does not. */
   chat: [20, MINUTE],
   chatHour: [200, HOUR],
+  /** Questions to the chatbot, per account or, for guests, per address. */
+  bot: [20, MINUTE],
+  botDay: [300, DAY],
+  /** Those the language model answers: nobody uses up the day's quota alone. */
+  botModel: [25, DAY],
   booking: [20, HOUR],
   bookingCancel: [20, HOUR],
   /** Far above what a person does: stops a script on a stolen staff account. */

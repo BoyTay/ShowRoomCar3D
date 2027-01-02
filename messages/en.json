@@ -1502,6 +1502,8 @@
     "moreCars": "There are more cars on the Cars page.",
     "price": "price {price}",
     "available": "for sale, no deposit taken yet",
+    "noDeposit": "no longer takes a deposit",
+    "taken": "Please note, {name}: {status}.",
     "depositOf": "deposit {amount}",
     "torque": "torque {value, number} Nm",
     "topSpeed": "top speed {value, number} km/h",

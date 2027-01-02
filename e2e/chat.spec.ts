@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { addCar, removeCars } from "./helpers/orders";
 import { adminClient, GUEST_A, signIn, STAFF } from "./helpers/supabase";
 
 async function clearChats() {
@@ -181,6 +182,21 @@ test("trợ lý hỏi trước khi gửi cho AI, rồi trả lời từ dữ li�
   await field.fill("quá tải, cho hỏi cách đặt cọc");
   await field.press("Enter");
   await expect(log).toContainText("bấm Đặt cọc");
+
+  // That a car is taken is added when the model leaves it out.
+  const car = await addCar();
+  try {
+    await adminClient()
+      .from("cars")
+      .update({ status: "reserved" })
+      .eq("id", car.id)
+      .throwOnError();
+    await field.fill("Kể xe đã cọc");
+    await field.press("Enter");
+    await expect(log).toContainText(/Lưu ý, .+: Đã đặt cọc\./);
+  } finally {
+    await removeCars([car.id]);
+  }
 
   // The choice is kept, and can be taken back.
   await page.reload();

@@ -56,7 +56,15 @@ const chatbotEnvSchema = z.object({
   key: optional,
   // Any service that speaks the same language as OpenAI's chat completions.
   url: urlOr("https://api.groq.com/openai/v1/chat/completions"),
-  model: z.preprocess(orUnset, z.string().default("openai/gpt-oss-120b")),
+  // Separated by commas. The next one is asked when a quota is used up: Groq
+  // counts each model apart.
+  models: z.preprocess(
+    orUnset,
+    z
+      .string()
+      .default("openai/gpt-oss-120b,openai/gpt-oss-20b")
+      .transform((list) => list.split(",").map((name) => name.trim())),
+  ),
   /** Shown to the customer, who agrees to send the questions there. */
   provider: z.preprocess(orUnset, z.string().default("Groq")),
 });
@@ -66,6 +74,6 @@ export const chatbotEnv = () =>
   chatbotEnvSchema.parse({
     key: process.env.CHATBOT_API_KEY,
     url: process.env.CHATBOT_API_URL,
-    model: process.env.CHATBOT_MODEL,
+    models: process.env.CHATBOT_MODEL,
     provider: process.env.CHATBOT_PROVIDER,
   });

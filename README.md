@@ -50,7 +50,7 @@ Website chỉ dùng cổng **thử nghiệm** (sandbox) của VNPay, không có 
 ## Chatbot
 
 - Có `CHATBOT_API_KEY` ([tạo ở Groq](https://console.groq.com/keys)) thì trợ lý trả lời bằng AI, sau khi khách đồng ý. Không có khóa, hết hạn mức hoặc lỗi thì dùng câu trả lời soạn sẵn từ dữ liệu xe.
-- Đổi nhà cung cấp: đặt thêm `CHATBOT_API_URL` (dịch vụ theo kiểu chat completions của OpenAI), `CHATBOT_MODEL` và `CHATBOT_PROVIDER`. Tên ở biến cuối hiện cho khách khi xin đồng ý.
+- Đổi nhà cung cấp: đặt thêm `CHATBOT_API_URL` (dịch vụ theo kiểu chat completions của OpenAI), `CHATBOT_MODEL` (nhiều mô hình cách nhau bằng dấu phẩy, hết hạn mức thì hỏi mô hình kế tiếp) và `CHATBOT_PROVIDER`. Tên ở biến cuối hiện cho khách khi xin đồng ý.
 - Câu trả lời của AI có số tiền hoặc phần trăm không nằm trong dữ liệu thì bị bỏ, khách nhận câu soạn sẵn.
 - Thử không cần khóa: `node scripts/fake-ai.mjs`, các biến nằm đầu tệp đó.
 

@@ -1502,6 +1502,8 @@
     "moreCars": "Còn nhiều xe khác ở trang Xe đang bán.",
     "price": "giá {price}",
     "available": "đang bán, chưa có người đặt cọc",
+    "noDeposit": "không nhận cọc nữa",
+    "taken": "Lưu ý, {name}: {status}.",
     "depositOf": "tiền cọc {amount}",
     "torque": "mô-men xoắn {value, number} Nm",
     "topSpeed": "tốc độ tối đa {value, number} km/h",
